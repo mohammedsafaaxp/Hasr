@@ -25,8 +25,21 @@ class HasrCountSession(Document):
 			return
 		before = self.get_doc_before_save()
 		if self.status == "Draft" and (not before or before.status == "Draft"):
+			self.clear_system_fields()
 			return
 		frappe.throw(_("A stock count is changed with its buttons once counting has started."), frappe.PermissionError)
+
+	def clear_system_fields(self):
+		"""A draft set up in Desk holds only what to count and who counts. Counts, results and hand-overs are
+		written by hasr's actions alone, so none can be planted before the count starts (a supervisor could
+		otherwise add counts in someone else's name and approve them)."""
+		self.set("lines", [])
+		self.set("entries", [])
+		for zone in self.zones:
+			zone.handed_over = 0
+			zone.handed_over_at = None
+		for field in ("frozen_until", "started_at", "closed_at", "approved_by", "approved_at", "stock_reconciliation"):
+			self.set(field, None)
 
 	def after_insert(self):
 		from hasr import activity

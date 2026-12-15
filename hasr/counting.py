@@ -242,6 +242,7 @@ def start(name):
 		roles = set(frappe.get_roles(z.counter))
 		if not roles & {"Hasr Counter", "Hasr Supervisor", "System Manager"}:
 			frappe.throw(_("{0} needs the Hasr Counter role to count.").format(z.counter))
+	doc.clear_system_fields()  # counting starts from nothing, whatever the draft held
 	build_lines(doc)
 	if not doc.lines:
 		frappe.throw(_("Nothing to count: no stock items match this scope in {0}.").format(doc.warehouse))
