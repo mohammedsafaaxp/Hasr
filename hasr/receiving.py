@@ -314,8 +314,9 @@ def session_payload(doc):
 				stock_uom=item.get("stock_uom"),
 				has_batch_no=item.get("has_batch_no"),
 				image=item.get("image"),
-				suggested_rate=erp.suggested_purchase_rate(doc.purchase_order, u.item_code),
 			)
+			if is_supervisor():  # purchase prices are not for the phone
+				u.suggested_rate = erp.suggested_purchase_rate(doc.purchase_order, u.item_code)
 	po = erp.get_purchase_order(doc.purchase_order) or {}
 	return {
 		"name": doc.name,
@@ -340,6 +341,7 @@ def session_payload(doc):
 		"unknown_barcodes": unknown,
 		"invoices": get_invoices(doc.name),
 		"approval_block_reason": approval_block_reason(doc),
+		"approve_block_reason": approve_block_reason(doc),
 		"mismatches": get_mismatches(doc.name),
 		"expiry_warning_pct": flt(frappe.get_cached_doc("Hasr Settings").expiry_warning_pct),
 		"free_qty_enabled": free_qty_enabled(),
@@ -565,8 +567,10 @@ def push_scans(scans):
 
 def _duplicate_result(client_uuid):
 	prev = frappe.db.get_value(
-		"Hasr Scan", {"client_uuid": client_uuid}, ["status", "message", "po_item", "item_code"], as_dict=True
+		"Hasr Scan", {"client_uuid": client_uuid}, ["status", "message", "po_item", "item_code", "user"], as_dict=True
 	) or {}
+	if prev and prev.get("user") != frappe.session.user:
+		prev = {}  # someone else's scan: tell nothing about it
 	return {
 		"client_uuid": client_uuid,
 		"status": "duplicate",
@@ -921,9 +925,11 @@ def report_unknown_barcode(session, barcode, qty=1, note=None, photo=None, clien
 	if barcodes.resolve(barcode):
 		frappe.throw(_("Barcode {0} is linked to an item now. Scan it again.").format(barcode))
 	if client_uuid:
-		existing = frappe.db.get_value("Hasr Unknown Barcode", {"client_uuid": client_uuid})
+		existing = frappe.db.get_value("Hasr Unknown Barcode", {"client_uuid": client_uuid}, ["name", "session", "reported_by"], as_dict=True)
 		if existing:
-			return frappe.get_doc("Hasr Unknown Barcode", existing)
+			if existing.session != doc.name or existing.reported_by != frappe.session.user:
+				frappe.throw(_("This report was already sent from another shipment."))
+			return frappe.get_doc("Hasr Unknown Barcode", existing.name)
 
 	unknown = frappe.get_doc(
 		{
@@ -1281,6 +1287,9 @@ def add_to_order(name, qty, rate=None, expiry_date=None):
 	unknown.status = "Added to order"
 	unknown.po_item = po_item
 	unknown.save(ignore_permissions=True)
+	# the quantity and rate are the approver's own numbers: someone else approves this shipment
+	adders = set(filter(None, (doc.added_to_order_by or "").split("\n"))) | {frappe.session.user}
+	doc.db_set("added_to_order_by", "\n".join(sorted(adders)), update_modified=False)
 	return doc
 
 
@@ -1327,6 +1336,18 @@ def _apply_decision(doc, line, decision):
 	doc.recompute_line(line)
 
 
+def approve_block_reason(doc, user=None) -> str | None:
+	"""Why `user` may not approve this shipment: the decision rules, and nobody approves quantities they set
+	themselves by adding an item to the purchase order."""
+	user = user or frappe.session.user
+	reason = approval_block_reason(doc, user)
+	if reason:
+		return reason
+	if user in (doc.added_to_order_by or "").split("\n"):
+		return _("You added items to the purchase order on this shipment. Another approver has to approve it.")
+	return None
+
+
 def _require_pending(doc):
 	if doc.status != "Pending Approval":
 		frappe.throw(_("Session {0} is {1}, not waiting for approval.").format(doc.name, _(doc.status)))
@@ -1335,7 +1356,9 @@ def _require_pending(doc):
 def approve(session, decisions=None, submit=False):
 	doc = get_session_doc(session, for_update=True)
 	_require_pending(doc)
-	check_approver(doc)
+	reason = approve_block_reason(doc)
+	if reason:
+		frappe.throw(reason, frappe.PermissionError)
 
 	if not frappe.has_permission("Purchase Receipt", "create"):
 		frappe.throw(_("You need permission to create Purchase Receipts."), frappe.PermissionError)
@@ -1474,7 +1497,7 @@ def todays_shipments():
 				"purchase_receipt": doc.purchase_receipt,
 				"matches": doc.status == "Pending Approval" and not problems,
 				"problems": problems,
-				"approval_block_reason": approval_block_reason(doc) if doc.status == "Pending Approval" else None,
+				"approval_block_reason": approve_block_reason(doc) if doc.status == "Pending Approval" else None,
 			}
 		)
 	return out

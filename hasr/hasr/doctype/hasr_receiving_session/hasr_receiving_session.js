@@ -39,7 +39,13 @@ frappe.ui.form.on("Hasr Receiving Session", {
 			if (frm.doc.status === "Pending Approval") {
 				if (can_act) {
 					frm.add_custom_button(__("Send back"), () => hasr_send_back(frm));
-					frm.page.set_primary_action(__("Approve and create Purchase Receipt"), () => hasr_approve(frm));
+					if (data.approve_block_reason) {
+						frm.dashboard.set_headline(
+							`<span class="text-muted">${frappe.utils.escape_html(data.approve_block_reason)}</span>`
+						);
+					} else {
+						frm.page.set_primary_action(__("Approve and create Purchase Receipt"), () => hasr_approve(frm));
+					}
 				} else {
 					frm.dashboard.set_headline(
 						`<span class="text-muted">${frappe.utils.escape_html(data.approval_block_reason)}</span>`

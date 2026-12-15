@@ -716,3 +716,8 @@ Activity,النشاط
 The activity log is written by hasr and cannot be edited.,سجل النشاط يكتبه حصر ولا يمكن تعديله.
 The stock freeze reached its maximum time and was lifted.,بلغ تجميد المخزون أقصى مدته فرُفع.
 Stock Reconciliation {0} is being posted in the background. The freeze ends when it is posted.,تُرحَّل تسوية المخزون {0} في الخلفية. ينتهي التجميد عند ترحيلها.
+Barcode {0} added with hasr by {1}.,أُضيف الباركود {0} عبر حصر بواسطة {1}.
+You added items to the purchase order on this shipment. Another approver has to approve it.,أضفت أصنافًا إلى أمر الشراء في هذه الشحنة. يجب أن يعتمدها معتمد آخر.
+This report was already sent from another shipment.,أُرسل هذا البلاغ من شحنة أخرى.
+Added to the Order By,أضافه إلى الأمر
+Approvers who added items to the purchase order from the review. They cannot approve this shipment.,المعتمدون الذين أضافوا أصنافًا إلى أمر الشراء من المراجعة. لا يمكنهم اعتماد هذه الشحنة.
