@@ -192,6 +192,8 @@ def start_session(purchase_order):
 			"shipment_no": shipment_no,
 			"received_by": frappe.session.user,
 			"started_at": now_datetime(),
+			# fixed for the whole shipment: changing the setting later does not flip a shipment being received
+			"blind": blind_for_supplier(po.supplier),
 			"lines": lines,
 		}
 	)
@@ -204,6 +206,47 @@ def start_session(purchase_order):
 			title=_("Session already open"),
 		)
 	return doc
+
+
+# ---------------------------------------------------------------- blind receiving
+
+SUPPLIER_BLIND_FIELD = "hasr_blind_receiving"
+# what the worker must not see on a blind shipment: what was ordered, and so whether it is over or short
+BLIND_LINE_FIELDS = ("ordered_qty", "already_received_qty", "pending_qty", "allowed_qty", "over_allowance_state")
+# a blind shipment stays blind to its worker until it is approved or cancelled
+BLIND_STATUSES = ("Open", "Sent Back", "Pending Approval")
+
+
+def blind_for_supplier(supplier) -> int:
+	"""Blind receiving for a new shipment: the supplier's choice, else Hasr Settings (off by default)."""
+	choice = frappe.db.get_value("Supplier", supplier, SUPPLIER_BLIND_FIELD) if supplier else None
+	if choice == "Blind":
+		return 1
+	if choice == "Not blind":
+		return 0
+	return cint(frappe.get_cached_doc("Hasr Settings").get("blind_receiving"))
+
+
+def is_blind_to(doc, user=None) -> bool:
+	"""The worker who receives a blind shipment does not see the ordered quantities while it is open or waiting
+	for approval, even a supervisor receiving it themselves (they cannot approve it). Everyone else sees them."""
+	user = user or frappe.session.user
+	return bool(cint(doc.get("blind")) and doc.received_by == user and doc.status in BLIND_STATUSES)
+
+
+def mask_line(line: dict) -> dict:
+	for field in BLIND_LINE_FIELDS:
+		line[field] = None
+	return line
+
+
+def receiving_query_conditions(user=None):
+	"""Desk lists and reports (child-table columns included) leave out the blind shipments the user is receiving,
+	so the ordered quantities cannot be read there; the shipment's form and review are masked for them instead."""
+	user = frappe.db.escape(user or frappe.session.user)
+	statuses = ", ".join(frappe.db.escape(s) for s in BLIND_STATUSES)
+	return f"""not (`tabHasr Receiving Session`.blind = 1 and `tabHasr Receiving Session`.received_by = {user}
+		and `tabHasr Receiving Session`.status in ({statuses}))"""
 
 
 def get_session_doc(name, for_update=False):
@@ -322,9 +365,13 @@ def session_payload(doc):
 			)
 			if is_supervisor():  # purchase prices are not for the phone
 				u.suggested_rate = erp.suggested_purchase_rate(doc.purchase_order, u.item_code)
+	blind = is_blind_to(doc)
+	if blind:
+		lines = [mask_line(l) for l in lines]
 	po = erp.get_purchase_order(doc.purchase_order) or {}
 	return {
 		"name": doc.name,
+		"blind": blind,
 		"purchase_order": doc.purchase_order,
 		"supplier": doc.supplier,
 		"supplier_name": po.get("supplier_name") or doc.supplier,
@@ -828,7 +875,7 @@ def apply_item_qty(doc, scan, uuid, resolved, qty):
 		"conversion_factor": cf,
 		"qty_stock_uom": qty_stock,
 		"received_qty": flt(line.received_qty),
-		"over_allowance_state": line.over_allowance_state,
+		"over_allowance_state": None if is_blind_to(doc) else line.over_allowance_state,
 		"message": _("Added {0} {1} of {2}").format(f"{qty:g}", _(resolved.uom), resolved.item_name),
 	}
 
@@ -1687,6 +1734,10 @@ def get_review(session):
 		as_dict=True,
 	)
 	payload["scan_counts"] = {s.status: s.n for s in scans}
+	if payload["blind"]:
+		# the problems name ordered quantities; the supervisor's review has them
+		payload["allowance"], payload["match_problems"] = {}, []
+		return payload
 	payload["allowance"] = {l.po_item: erp.get_over_receipt_allowance(l.item_code) for l in doc.lines}
 	payload["match_problems"] = match_problems(doc)
 	return payload

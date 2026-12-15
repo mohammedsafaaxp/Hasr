@@ -72,6 +72,17 @@ class HasrReceivingSession(Document):
 	def is_editable(self):
 		return self.status in EDITABLE_STATUSES
 
+	def apply_fieldlevel_read_permissions(self):
+		"""Every read of the whole shipment (Desk form, /api/resource, frappe.client.get) passes here: the worker
+		receiving a blind shipment gets it without the ordered quantities."""
+		super().apply_fieldlevel_read_permissions()
+		from hasr.receiving import BLIND_LINE_FIELDS, is_blind_to
+
+		if is_blind_to(self):
+			for line in self.lines:
+				for field in BLIND_LINE_FIELDS:
+					line.set(field, None)
+
 
 def sync_single_batch(line):
 	"""With one expiry date on the line, later scans belong to it: the worker enters the date once and keeps scanning."""

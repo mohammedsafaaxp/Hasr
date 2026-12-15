@@ -12,6 +12,7 @@
   "require_supplier_invoice_no",
   "enable_free_qty",
   "rejected_warehouse",
+  "blind_receiving",
   "approval_section",
   "approver_roles",
   "quick_approve_submits",
@@ -74,6 +75,13 @@
    "options": "Warehouse",
    "label": "Rejected Goods Warehouse",
    "description": "Damaged or refused goods are received into this warehouse (quarantine), apart from good stock. Leave empty to turn off recording rejected goods on the phone."
+  },
+  {
+   "fieldname": "blind_receiving",
+   "fieldtype": "Check",
+   "default": "0",
+   "label": "Blind Receiving",
+   "description": "The worker does not see the ordered quantity: they count what arrived and type it. Over and short are shown only to the supervisor, who decides as usual. A supplier can override this (Supplier → Blind Receiving). Fixed when a shipment starts: changing it later does not change open shipments."
   },
   {
    "fieldname": "approval_section",
@@ -190,7 +198,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 16:00:00.000000",
+ "modified": "2026-12-15 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Settings",

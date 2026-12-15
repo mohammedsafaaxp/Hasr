@@ -22,6 +22,7 @@
   "supplier_delivery_note",
   "remaining_expected",
   "close_rest_of_order",
+  "blind",
   "purchase_receipt",
   "open_lock",
   "added_to_order_by",
@@ -149,6 +150,14 @@
    "description": "Set by the approver when the supplier will not send the rest: the purchase order is closed when the Purchase Receipt is submitted."
   },
   {
+   "fieldname": "blind",
+   "fieldtype": "Check",
+   "label": "Blind Receiving",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Set when the shipment started, from Hasr Settings or the supplier: the worker did not see the ordered quantities."
+  },
+  {
    "fieldname": "purchase_receipt",
    "fieldtype": "Link",
    "label": "Purchase Receipt",
@@ -206,7 +215,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 16:00:00.000000",
+ "modified": "2026-12-15 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Receiving Session",

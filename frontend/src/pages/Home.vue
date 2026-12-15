@@ -194,7 +194,11 @@ function canOpen(o) {
 
 function badge(o) {
   if (o.open_session) {
-    if (o.open_session_by === session.user) return { theme: 'blue', label: __('In progress') }
+    if (o.open_session_by === session.user) {
+      // the supervisor sent it back: the worker has something to fix
+      if (o.open_session_status === 'Sent Back') return { theme: 'red', label: __('Sent back – fix it') }
+      return { theme: 'blue', label: __('In progress') }
+    }
     return { theme: 'gray', label: __('Being received') }
   }
   if (!o.items_left) {

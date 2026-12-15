@@ -45,6 +45,8 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - **Unknown barcodes and items that do not match their photo** are reported with a picture.
 - **Supplier offers** (a setting): enter how many of the received units were free.
 - **Damaged and rejected goods** (a setting): how many, why and a photo; they go to a quarantine warehouse.
+- **Blind receiving** (optional, per supplier too): the worker counts what arrived without seeing the order.
+- **Sent back** shipments show in red with the supervisor's note; the screen stays on while receiving or counting.
 - **Supplier invoice:** the invoice number (required, a setting) and photos or a PDF of the invoice.
 - **Works offline.** The app opens without a connection; scans and quantities wait on the phone and are sent in
   order when it is back. Each scan carries an ID, so a retry never counts twice.

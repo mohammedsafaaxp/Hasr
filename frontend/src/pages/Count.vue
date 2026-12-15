@@ -127,6 +127,7 @@ import { createScanQueue } from '../scanQueue'
 import { gtinCandidates, parseGs1 } from '../gs1'
 import { __, formatNumber } from '../i18n'
 import { feedbackError, feedbackSuccess, feedbackWarning } from '../sound'
+import { useWakeLock } from '../wakeLock'
 
 const props = defineProps({ session: String })
 const router = useRouter()
@@ -146,6 +147,8 @@ const toast = ref(null)
 const online = ref(navigator.onLine)
 const queue = shallowRef(null)
 let toastTimer = null
+// the screen stays on while this zone is being counted
+useWakeLock(() => !!(c.value && c.value.editable))
 
 const sheetOpen = computed(() => !!(activeItem.value || cameraOpen.value || handOverOpen.value || queueOpen.value))
 const showList = computed(() => c.value && (c.value.entry_method === 'List' || c.value.round === 'Recount'))
