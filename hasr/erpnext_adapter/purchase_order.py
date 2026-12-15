@@ -247,3 +247,13 @@ def add_item_to_purchase_order(purchase_order: str, item_code: str, qty: float, 
 	if not added:
 		frappe.throw(frappe._("Could not add {0} to purchase order {1}.").format(item_code, purchase_order))
 	return added[0]
+
+
+def close_purchase_order(name: str) -> bool:
+	"""Close what is left of a submitted purchase order (ERPNext's Close: nothing more is received or billed
+	against the rest). Returns False when it is already complete, closed or cancelled."""
+	po = frappe.get_doc("Purchase Order", name)
+	if po.docstatus != 1 or po.status in ("Closed", "Completed", "Cancelled") or flt(po.per_received) >= 100:
+		return False
+	po.update_status("Closed")
+	return True

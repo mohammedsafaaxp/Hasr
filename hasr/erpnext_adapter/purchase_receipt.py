@@ -56,7 +56,9 @@ def create_draft_purchase_receipt(
 			key = (row.item_code, str(entry["expiry_date"]))
 			if key not in created_batches:
 				created_batches[key] = create_batch(row.item_code, entry["expiry_date"], entry.get("manufacturing_date"))
-			qty, rej = flt(entry.get("qty")), rejected if i == 0 else 0.0
+			# hasr says which expiry date the rejected goods are; otherwise they go on the first one
+			rej = flt(entry["rejected_qty"]) if "rejected_qty" in entry else (rejected if i == 0 else 0.0)
+			qty = flt(entry.get("qty"))
 			if qty or rej:
 				planned.append((row, qty, rej, created_batches[key]))
 			if flt(entry.get("free_qty")):
@@ -76,7 +78,7 @@ def create_draft_purchase_receipt(
 			if not row.rejected_warehouse:
 				frappe.throw(
 					_(
-						"Row {0}: {1} has a rejected quantity but no rejected warehouse. Set a default in Hasr Settings."
+						"Row {0}: {1} has a rejected quantity but no rejected warehouse. Set the Rejected Goods Warehouse in Hasr Settings."
 					).format(row.idx, row.item_code)
 				)
 		items.append(row)

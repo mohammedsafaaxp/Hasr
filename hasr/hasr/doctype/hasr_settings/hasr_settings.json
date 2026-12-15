@@ -11,6 +11,7 @@
   "gs1_enabled",
   "require_supplier_invoice_no",
   "enable_free_qty",
+  "rejected_warehouse",
   "approval_section",
   "approver_roles",
   "quick_approve_submits",
@@ -66,6 +67,13 @@
    "default": "0",
    "label": "Free Quantity from Supplier Offers",
    "description": "For suppliers who add free goods (for example 12 delivered, 2 of them free). The worker enters how many of the received quantity are free. On approval the Purchase Receipt gets a free row at price 0 linked to a Pricing Rule for the offer, and the item's cost is spread over all the units. Off: the field is not shown."
+  },
+  {
+   "fieldname": "rejected_warehouse",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "label": "Rejected Goods Warehouse",
+   "description": "Damaged or refused goods are received into this warehouse (quarantine), apart from good stock. Leave empty to turn off recording rejected goods on the phone."
   },
   {
    "fieldname": "approval_section",
@@ -182,7 +190,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-10 12:00:00.000000",
+ "modified": "2026-12-15 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Settings",

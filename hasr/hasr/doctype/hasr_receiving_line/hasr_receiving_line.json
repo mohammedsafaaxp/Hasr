@@ -21,6 +21,10 @@
   "column_break_r",
   "received_qty",
   "free_qty",
+  "rejected_qty",
+  "rejected_reason",
+  "rejected_note",
+  "rejected_photo",
   "scanned_qty",
   "manual_adjust_qty",
   "over_allowance_state",
@@ -129,6 +133,32 @@
    "default": "0"
   },
   {
+   "fieldname": "rejected_qty",
+   "fieldtype": "Float",
+   "label": "Rejected (Damaged)",
+   "read_only": 1,
+   "description": "Part of the received quantity that is damaged or refused, in the stock unit. It goes to the rejected goods warehouse."
+  },
+  {
+   "fieldname": "rejected_reason",
+   "fieldtype": "Select",
+   "label": "Rejection Reason",
+   "options": "\nDamaged\nExpired or short shelf life\nWrong temperature\nOther",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejected_note",
+   "fieldtype": "Data",
+   "label": "Rejection Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejected_photo",
+   "fieldtype": "Attach Image",
+   "label": "Rejection Photo",
+   "read_only": 1
+  },
+  {
    "fieldname": "scanned_qty",
    "fieldtype": "Float",
    "label": "Scanned",
@@ -161,7 +191,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-11-01 16:39:58.000000",
+ "modified": "2026-12-15 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Receiving Line",

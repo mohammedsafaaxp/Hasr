@@ -65,6 +65,7 @@ class HasrReceivingSession(Document):
 		)
 		line.received_qty = max(flt(line.scanned_qty) + flt(line.manual_adjust_qty), 0.0)
 		line.free_qty = min(flt(line.free_qty), flt(line.received_qty))  # an undone scan can leave less than the free part
+		line.rejected_qty = min(flt(line.rejected_qty), flt(line.received_qty) - flt(line.free_qty))
 		sync_single_batch(line)
 		update_line_state(line)
 

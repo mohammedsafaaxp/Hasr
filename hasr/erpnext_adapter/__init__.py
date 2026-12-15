@@ -12,6 +12,7 @@ from hasr.erpnext_adapter.items import (
 	uom_must_be_whole,
 )
 from hasr.erpnext_adapter.purchase_order import (
+	close_purchase_order,
 	add_item_to_purchase_order,
 	get_open_purchase_orders,
 	get_po_lines_with_remaining,

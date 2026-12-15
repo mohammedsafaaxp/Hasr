@@ -69,6 +69,7 @@ function hasr_call(frm, method, args, message) {
 
 function hasr_approve(frm) {
 	const can_submit = frappe.model.can_submit("Purchase Receipt");
+	const will_not_send = frm.doc.remaining_expected === "Supplier will not send";
 	const d = new frappe.ui.Dialog({
 		title: __("Approve and create Purchase Receipt"),
 		fields: [
@@ -84,6 +85,14 @@ function hasr_approve(frm) {
 				label: __("Submit the Purchase Receipt now"),
 				hidden: can_submit ? 0 : 1,
 			},
+			{
+				fieldname: "close_rest",
+				fieldtype: "Check",
+				label: __("Close the rest of the purchase order"),
+				description: __("The worker said the supplier will not send the rest. The order is closed when the Purchase Receipt is submitted."),
+				default: will_not_send ? 1 : 0,
+				hidden: will_not_send ? 0 : 1,
+			},
 		],
 		primary_action_label: __("Approve"),
 		primary_action(values) {
@@ -91,7 +100,7 @@ function hasr_approve(frm) {
 			hasr_call(
 				frm,
 				"approve",
-				{ session: frm.doc.name, submit: values.submit ? 1 : 0 },
+				{ session: frm.doc.name, submit: values.submit ? 1 : 0, close_rest: values.close_rest ? 1 : 0 },
 				__("Purchase Receipt created")
 			);
 		},
@@ -338,6 +347,16 @@ function hasr_render_review(frm, on_data) {
 							<td class="hasr-num">${fmt(l.pending_qty)}</td>
 							<td class="hasr-num ${l.received_qty - (l.free_qty || 0) > l.pending_qty ? "text-warning" : ""}"><b>${fmt(l.received_qty)}</b>${
 								l.free_qty ? `<div class="small text-success">${__("{0} free (offer)", [fmt(l.free_qty)])}</div>` : ""
+							}${
+								l.rejected_qty
+									? `<div class="small text-danger">${__("{0} rejected: {1}", [fmt(l.rejected_qty), esc(__(l.rejected_reason || ""))])}${
+											l.rejected_note ? " · " + esc(l.rejected_note) : ""
+									  }${
+											l.rejected_photo
+												? ` · <a href="${encodeURI(l.rejected_photo)}" target="_blank" rel="noopener">${__("Photo")}</a>`
+												: ""
+									  }</div>`
+									: ""
 							}</td>
 							<td class="small">${(l.batches || [])
 								.map((b) => `${frappe.datetime.str_to_user(b.expiry_date)} × ${fmt(b.qty)}`)

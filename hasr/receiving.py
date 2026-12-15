@@ -296,6 +296,11 @@ def session_payload(doc):
 				"allowed_qty": flt(l.allowed_qty),
 				"received_qty": flt(l.received_qty),
 				"free_qty": flt(l.free_qty),
+				"rejected_qty": flt(l.rejected_qty),
+				"rejected_reason": l.rejected_reason,
+				"rejected_note": l.rejected_note,
+				"rejected_photo": l.rejected_photo,
+				"is_serial": is_serial_item(l.item_code),
 				"over_allowance_state": l.over_allowance_state,
 			}
 		)
@@ -345,6 +350,9 @@ def session_payload(doc):
 		"mismatches": get_mismatches(doc.name),
 		"expiry_warning_pct": flt(frappe.get_cached_doc("Hasr Settings").expiry_warning_pct),
 		"free_qty_enabled": free_qty_enabled(),
+		"rejected_enabled": rejected_enabled(),
+		"rejection_reasons": list(REJECTION_REASONS),
+		"close_rest_of_order": doc.close_rest_of_order,
 	}
 
 
@@ -362,6 +370,60 @@ def _line_uoms(item_code, stock_uom):
 
 def free_qty_enabled() -> bool:
 	return bool(cint(frappe.get_cached_doc("Hasr Settings").enable_free_qty))
+
+
+REJECTION_REASONS = ("Damaged", "Expired or short shelf life", "Wrong temperature", "Other")
+
+
+def rejected_enabled() -> bool:
+	"""Rejected goods are recorded once Hasr Settings names the warehouse they go to."""
+	return bool(frappe.get_cached_doc("Hasr Settings").rejected_warehouse)
+
+
+def set_rejected(session, po_item, qty, reason=None, note=None, photo=None):
+	"""Of what arrived on a line, how much is damaged or refused (stock unit), why, and a photo. It stays part of
+	what was received from the supplier, and goes to the rejected goods warehouse instead of good stock."""
+	doc = get_editable_session(session)
+	line = doc.get_line(po_item)
+	if not rejected_enabled():
+		frappe.throw(_("Set the Rejected Goods Warehouse in Hasr Settings to record rejected goods."))
+	qty = parse_qty(qty)
+	doc.recompute_line(line)
+	if qty > paid_qty(line) + EPSILON:
+		frappe.throw(_("The rejected quantity cannot be more than what was received."))
+	if qty and reason not in REJECTION_REASONS:
+		frappe.throw(_("Choose why the goods are rejected."))
+	issue = whole_unit_issue(frappe._dict(line.as_dict(), received_qty=qty, free_qty=0)) if qty else None
+	if issue:
+		frappe.throw(issue)
+	line.rejected_qty = qty
+	line.rejected_reason = reason if qty else None
+	line.rejected_note = ((note or "").strip()[:140] or None) if qty else None
+	if qty and photo:
+		line.rejected_photo = _save_image(photo, doc, f"rejected-{line.idx}").file_url
+	elif not qty:
+		line.rejected_photo = None
+	doc.recompute_line(line)
+	doc.save(ignore_permissions=True)
+	return doc
+
+
+def accepted_qty(line) -> float:
+	"""What goes into good stock: paid for, and not rejected."""
+	return max(paid_qty(line) - flt(line.rejected_qty), 0.0)
+
+
+def split_rejected(batches, rejected_qty) -> list[dict]:
+	"""Take the rejected part out of the expiry dates, from the first one on: each row gets "qty" (accepted)
+	and "rejected_qty"."""
+	rows = [dict(b, rejected_qty=0.0) for b in batches]
+	left = flt(rejected_qty)
+	for row in rows:
+		take = min(flt(row["qty"]), left)
+		row["qty"] = flt(row["qty"]) - take
+		row["rejected_qty"] = take
+		left -= take
+	return rows
 
 
 def paid_qty(line) -> float:
@@ -1026,8 +1088,14 @@ def remove_invoice(session, file_name):
 
 
 def receipt_evidence(session):
-	"""Files that travel with the receipt: the supplier invoice and photos of reported item mismatches."""
+	"""Files that travel with the receipt: the supplier invoice, photos of reported item mismatches and of
+	rejected goods."""
 	files = list(get_invoices(session))
+	files += frappe.get_all(
+		"File",
+		filters={"attached_to_doctype": SESSION, "attached_to_name": session, "file_name": ["like", "rejected-%"]},
+		fields=["name", "file_name", "file_url", "is_private"],
+	)
 	for m in frappe.get_all(MISMATCH, filters={"session_doctype": SESSION, "session": session}, pluck="name"):
 		files += frappe.get_all(
 			"File",
@@ -1371,7 +1439,7 @@ def _require_pending(doc):
 		frappe.throw(_("Session {0} is {1}, not waiting for approval.").format(doc.name, _(doc.status)))
 
 
-def approve(session, decisions=None, submit=False):
+def approve(session, decisions=None, submit=False, close_rest=False):
 	doc = get_session_doc(session, for_update=True)
 	_require_pending(doc)
 	reason = approve_block_reason(doc)
@@ -1413,19 +1481,28 @@ def approve(session, decisions=None, submit=False):
 		[
 			{
 				"po_item": l.po_item,
-				"qty": paid_qty(l),
+				"qty": accepted_qty(l),
+				"rejected_qty": flt(l.rejected_qty),
 				"free_qty": flt(l.free_qty),
-				"batches": split_free(get_batches(l), l.free_qty),
+				"batches": split_rejected(split_free(get_batches(l), l.free_qty), l.rejected_qty),
 			}
 			for l in doc.lines
 		],
 		supplier_delivery_note=doc.supplier_delivery_note,
+		default_rejected_warehouse=frappe.get_cached_doc("Hasr Settings").rejected_warehouse,
 		remarks=" ".join(
 			filter(
 				None,
 				[
 					_("Received with hasr, session {0}.").format(doc.name),
 					doc.supplier_invoice_no and _("Supplier invoice {0}.").format(doc.supplier_invoice_no),
+					*(
+						_("Rejected: {0} {1} of {2} ({3}).").format(
+							frappe.format(flt(l.rejected_qty)), _(l.stock_uom), l.item_name or l.item_code, _(l.rejected_reason)
+						)
+						for l in doc.lines
+						if flt(l.rejected_qty)
+					),
 				],
 			)
 		),
@@ -1433,11 +1510,31 @@ def approve(session, decisions=None, submit=False):
 	copy_invoices(doc.name, pr.doctype, pr.name)
 	doc.purchase_receipt = pr.name
 	doc.status = "Approved"
+	if cint(close_rest):
+		if doc.remaining_expected != "Supplier will not send":
+			frappe.throw(_("Close the rest of the order only when the supplier will not send it."))
+		doc.close_rest_of_order = 1  # done when the Purchase Receipt is submitted (an open order is needed until then)
 	doc.save(ignore_permissions=True)
 
 	if cint(submit):
 		erp.submit_purchase_receipt(pr.name)
 	return doc
+
+
+def close_rest_of_order(pr, method=None):
+	"""Purchase Receipt on_submit: the approver said the supplier will not send the rest of the order."""
+	name = frappe.db.get_value(SESSION, {"purchase_receipt": pr.name, "close_rest_of_order": 1}, "name")
+	if not name:
+		return
+	doc = frappe.get_doc(SESSION, name)
+	if erp.close_purchase_order(doc.purchase_order):
+		from hasr import activity
+
+		message = _("The supplier will not send the rest of purchase order {0}: it was closed when {1} was submitted.").format(
+			doc.purchase_order, pr.name
+		)
+		activity.log("Receiving", "close_rest_of_order", reference_doctype=SESSION, reference_name=name, message=message)
+		frappe.get_doc("Purchase Order", doc.purchase_order).add_comment("Comment", message)
 
 
 def send_back(session, note=None):
@@ -1472,6 +1569,8 @@ def match_problems(doc) -> list[str]:
 		if flt(l.free_qty):
 			# an offer is checked against the supplier's invoice before it is approved
 			problems.append(_("{0}: {1} free (supplier offer)").format(name, frappe.format(flt(l.free_qty))))
+		if flt(l.rejected_qty):
+			problems.append(_("{0}: {1} rejected").format(name, frappe.format(flt(l.rejected_qty))))
 		if needs_expiry(l):
 			problems.append(_("{0}: expiry date needed").format(name))
 		if whole_unit_issue(l):
