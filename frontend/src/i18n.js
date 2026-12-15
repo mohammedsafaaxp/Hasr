@@ -88,9 +88,18 @@ export const translationPlugin = {
   },
 }
 
+// one formatter per language and precision: building an Intl.NumberFormat is slow, and lists format many numbers
+const numberFormats = new Map()
+
 export function formatNumber(value, maxFractionDigits = 3) {
   const n = Number(value || 0)
-  return new Intl.NumberFormat(lang.value, { maximumFractionDigits: maxFractionDigits }).format(n)
+  const key = `${lang.value}|${maxFractionDigits}`
+  let f = numberFormats.get(key)
+  if (!f) {
+    f = new Intl.NumberFormat(lang.value, { maximumFractionDigits: maxFractionDigits })
+    numberFormats.set(key, f)
+  }
+  return f.format(n)
 }
 
 export function formatDate(value, options = { day: 'numeric', month: 'short' }) {

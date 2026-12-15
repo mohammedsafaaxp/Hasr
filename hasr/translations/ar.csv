@@ -436,16 +436,16 @@ Expiry date at receipt,تاريخ الانتهاء عند الاستلام
 Required,مطلوب
 Not needed,غير مطلوب
 Never,لم يُستلم بعد
-"Shipments are changed in the hasr app and the review screen, not edited directly.","تُعدَّل الشحنات من تطبيق حصر وشاشة المراجعة، لا مباشرةً."
-"Only {0}, who is receiving this shipment, can change it. Send it back to them instead.","لا يعدّل هذه الشحنة إلا {0} الذي يستلمها. أعِدها إليه بدلًا من ذلك."
+"Shipments are changed in the hasr app and the review screen, not edited directly.",تُعدَّل الشحنات من تطبيق حصر وشاشة المراجعة، لا مباشرةً.
+"Only {0}, who is receiving this shipment, can change it. Send it back to them instead.",لا يعدّل هذه الشحنة إلا {0} الذي يستلمها. أعِدها إليه بدلًا من ذلك.
 The file is not a valid {0}.,الملف ليس {0} صالحًا.
 Read GS1 Barcodes,قراءة باركود GS1
-"Read the GTIN, batch and expiry date from GS1-128 and GS1 DataMatrix codes (the long codes on cartons and medicines). The expiry date is filled in for the worker.","يقرأ رقم GTIN والتشغيلة وتاريخ الانتهاء من رموز GS1-128 و GS1 DataMatrix (الرموز الطويلة على الكراتين والأدوية)، ويملأ تاريخ الانتهاء للعامل تلقائيًا."
+"Read the GTIN, batch and expiry date from GS1-128 and GS1 DataMatrix codes (the long codes on cartons and medicines). The expiry date is filled in for the worker.",يقرأ رقم GTIN والتشغيلة وتاريخ الانتهاء من رموز GS1-128 و GS1 DataMatrix (الرموز الطويلة على الكراتين والأدوية)، ويملأ تاريخ الانتهاء للعامل تلقائيًا.
 Offline · saved {0},غير متصل · محفوظ {0}
 Saved on this phone,حُفظ على هذا الهاتف
 It is sent when the connection is back.,يُرسل عند عودة الاتصال.
 Not everything is sent yet,لم يُرسل كل شيء بعد
-"Connect to the network; the shipment can be finished once all scans are sent.","اتصل بالشبكة؛ يمكن إنهاء الشحنة بعد إرسال كل المسوحات."
+Connect to the network; the shipment can be finished once all scans are sent.,اتصل بالشبكة؛ يمكن إنهاء الشحنة بعد إرسال كل المسوحات.
 Your stock counts,عمليات الجرد الخاصة بك
 No stock count for you right now,لا يوجد جرد مسند إليك الآن
 "When a supervisor starts a count and gives you a zone, it shows here.",عندما يبدأ المشرف جردًا ويسند إليك منطقة، يظهر هنا.
@@ -725,3 +725,28 @@ You count in this stock count,أنت تعدّ في هذا الجرد
 "So it is blind for you: system quantities, other counts and differences are hidden until it is approved.",لذلك هو أعمى بالنسبة لك: كميات النظام وعدّ الآخرين والفروقات مخفية حتى يُعتمد.
 "{0} has serial numbers. Count it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. اجرده في ERPNext وليس في حصر.
 "{0} has serial numbers. Receive it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. استلمه في ERPNext وليس في حصر.
+Sign in again. {0} scans are kept on this phone.,سجّل الدخول مرة أخرى. {0} من عمليات المسح محفوظة على هذا الهاتف.
+Your sign-in has expired. Sign in again.,انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.
+"The phone storage is full. Waiting scans are kept only while the app stays open: do not close it, connect to send them.",ذاكرة الهاتف ممتلئة. عمليات المسح المنتظرة محفوظة فقط ما دام التطبيق مفتوحًا: لا تغلقه، واتصل بالشبكة لإرسالها.
+Loading…,جارٍ التحميل…
+PDF,PDF
+Sign out anyway,تسجيل الخروج على أي حال
+Sign out?,تسجيل الخروج؟
+Stay signed in,البقاء متصلًا
+They stay on this phone and are sent when you sign in again.,تبقى على هذا الهاتف وتُرسل عندما تسجّل الدخول مرة أخرى.
+{0} scans have not been sent yet. Sign out anyway?,{0} من عمليات المسح لم تُرسل بعد. هل تريد تسجيل الخروج على أي حال؟
+The camera stopped after a minute without a scan. Tap to start it again.,توقفت الكاميرا بعد دقيقة بلا مسح. اضغط لتشغيلها مرة أخرى.
+Turn the light on,تشغيل الضوء
+Turn the light off,إطفاء الضوء
+Waiting to be sent,بانتظار الإرسال
+These stay on this phone and are sent in this order.,تبقى على هذا الهاتف وتُرسل بهذا الترتيب.
+Last try: {0},آخر محاولة: {0}
+Everything is sent.,تم إرسال كل شيء.
+Send now,أرسل الآن
+just now,الآن
+{0} min,{0} د
+{0} h,{0} س
+Quantity typed: {0},الكمية المكتوبة: {0}
+Undo a scan,تراجع عن مسح
+Not counted: {0},لم يُحتسب: {0}
+Tap to close,اضغط للإغلاق

@@ -38,7 +38,13 @@ The default mode. Scan a barcode (camera or hardware scanner) and the item opens
 Opening an item from the list by hand starts with a **check**: scan the carton or the item, or type the barcode or
 item code. A match goes on; a barcode of another product is shown in red with *Report to the supervisor*.
 
-*Each scan = 1* is the other mode, for counting carton by carton.
+*Each scan = 1* is the other mode, for counting carton by carton. A barcode the phone knows beeps and counts on
+screen at once, also without a connection. If the server later refuses that scan, the count goes back, the phone
+buzzes and a red message stays until you tap it.
+
+**Scanning with the camera** reads the codes found on goods (EAN-13, EAN-8, UPC-A, UPC-E, Code 128, DataMatrix,
+QR). Where the phone has a light, a button turns it on for dark shelves. After a minute without a scan the camera
+stops to save the battery; tap the picture to start it again.
 
 <img src="screenshots/ar-check.png" width="230" alt="Checking the item"> <img src="screenshots/ar-quantity.png" width="230" alt="Typing the quantity">
 
@@ -98,13 +104,27 @@ supplier invoice number is filled in.
 Cold rooms and back stores often have no signal. Once the app has been opened online:
 - **It opens offline**, from the home-screen icon too, with the last list of orders and the shipments you had open.
 - **Scans and typed quantities wait on the phone** and are sent in order when the connection is back. Each scan
-  carries its own ID, so sending it twice counts it once. The header shows how many are waiting.
+  carries its own ID, so sending it twice counts it once. The header shows how many are waiting; tap it for the
+  list: what each one is, how long it has waited, what went wrong the last time, and **Send now** to try at once.
+- **Nothing waiting is lost.** No connection, a timeout or a server that is restarting: the phone keeps the scan
+  and tries again, waiting a little longer each time. Only a scan the server refuses (a quantity it does not
+  accept, a shipment that is not yours) is taken off, with the reason on screen.
+- **Sign-in expired:** the waiting scans stay on the phone and sending pauses. The page says *Sign in again.
+  {N} scans are kept on this phone.*; after signing in they are sent.
+- **Phone storage full:** the saved copies of pages are removed first to keep the waiting scans. If even that is
+  not enough, a red warning asks you to keep the app open and connect.
 - Item photos and details you have seen stay on the phone.
 - Starting a new shipment, sending photos and finishing a shipment need the connection; finishing waits until
   everything on the phone has been sent.
 
-Three sounds: one short beep (counted), two beeps (check this line), a long buzz (refused). Signing out removes
-the saved data from the phone.
+Three sounds: one short beep (counted), two beeps (check this line), a long buzz (refused), loud enough for the
+warehouse floor; on iPhone the sound starts after the first tap in the app. Signing out removes the saved data
+from the phone, but the app still opens offline, on the sign-in page. With scans still waiting, signing out
+asks first (*{N} scans have not been sent yet. Sign out anyway?*); they stay on the phone for when you sign in
+again.
+
+Buttons a worker taps while scanning are at least 48 px high, for gloves. The scan field keeps the focus for a
+hardware scanner without opening the phone keyboard; tap it to type.
 
 ## Stock counts
 
