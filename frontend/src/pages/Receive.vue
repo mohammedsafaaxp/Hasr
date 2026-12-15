@@ -133,6 +133,12 @@
           </p>
           <p v-if="!l.barcodes.length" class="ltr-text text-[15px] text-hasr-muted">{{ l.item_code }}</p>
           <p class="text-[13px] text-hasr-muted">{{ __('Ordered {0}', [orderedText(l)]) }} · {{ lineHint(l) }}</p>
+          <p v-if="l.is_serial" class="flex items-center gap-1 text-[13px] font-medium text-hasr-warning">
+            <LucideBan class="size-4 shrink-0" />{{ __('Has serial numbers — receive it in ERPNext') }}
+          </p>
+          <p v-else-if="l.rejected_qty" class="flex items-center gap-1 text-[13px] font-medium text-hasr-danger">
+            <LucidePackageX class="size-4 shrink-0" />{{ rejectedText(l) }}<template v-if="l.rejected_reason"> · {{ __(l.rejected_reason) }}</template>
+          </p>
         </button>
         <button type="button" class="tabular flex shrink-0 items-center gap-1.5 self-center text-[17px] font-semibold" :class="qtyClass(l)" @click="openLine(l)">
           <LucideTriangleAlert v-if="isIssue(l)" class="size-5" />
@@ -173,8 +179,11 @@
       :editable="s && s.editable"
       :expiry-warning-pct="s ? s.expiry_warning_pct : 0"
       :free-enabled="!!(s && s.free_qty_enabled)"
+      :rejected-enabled="!!(s && s.rejected_enabled)"
+      :rejection-reasons="(s && s.rejection_reasons) || []"
       @close="closeLine"
       @saved="onLineSaved"
+      @updated="(session) => (s = session)"
       @queued="onLineQueued"
       @mismatch="(l, code) => openMismatch(l, code || (l.barcodes[0] && l.barcodes[0].barcode), 1)"
       @details="(code) => router.push({ name: 'ItemDetails', params: { itemCode: code } })"
@@ -223,7 +232,7 @@ import { api, deviceId, errorMessage, uuid4 } from '../api'
 import { __, formatNumber } from '../i18n'
 import { feedbackError, feedbackSuccess, feedbackWarning } from '../sound'
 import { createScanQueue, queuedReceipts } from '../scanQueue'
-import { gtinCandidates, parseGs1 } from '../gs1'
+import { applyQueuedCall, findLocal as findLine, isDone, localScan, paid, rejectedText } from '../lines'
 import { cachedApi, cacheWriter } from '../offline'
 
 const props = defineProps({ session: String, poItem: String })
@@ -279,9 +288,6 @@ const sheetOpen = computed(
 const openUnknown = computed(() => (s.value ? s.value.unknown_barcodes.filter((u) => u.status === 'Open') : []))
 
 const isOver = (l) => ['Over', 'Accepted'].includes(l.over_allowance_state)
-// free goods of a supplier offer are not on the order
-const paid = (l) => l.received_qty - (l.free_qty || 0)
-const isDone = (l) => paid(l) >= l.pending_qty
 const isIssue = (l) => isOver(l) || l.needs_expiry || l.whole_unit_issue || l.mismatch_open
 const counts = computed(() => {
   const all = lines.value
@@ -410,18 +416,13 @@ function onScanInput(code) {
 
 /** The line a code belongs to, from what the phone already has: a barcode (with its unit) or the item code. */
 function findLocal(code) {
-  const upper = code.toUpperCase()
-  // a GS1 code carries the GTIN (in one of the forms a barcode is stored in) and the expiry date
-  const gs1 = parseGs1(code)
-  const codes = gs1 && gs1.gtin ? gtinCandidates(gs1.gtin) : [code]
-  const matches = []
-  for (const l of lines.value) {
-    const b = l.barcodes.find((x) => codes.includes(x.barcode))
-    if (b) matches.push({ line: l, uom: b.uom || l.stock_uom, expiry: gs1 ? gs1.expiry : null })
-    else if (!gs1 && l.item_code.toUpperCase() === upper) matches.push({ line: l, uom: null })
-  }
-  // the same item on two lines: the first one still open
-  return matches.find((m) => !isDone(m.line)) || matches[0] || null
+  return findLine(lines.value, code)
+}
+
+// an item with serial numbers is never counted here: say so at once, with the error buzz
+function refuseSerial(message) {
+  feedbackError()
+  showToast({ title: message, error: true, sticky: true })
 }
 
 // Scan, then quantity: open the item so the worker sees it and types how many; a wrong item is refused clearly.
@@ -454,6 +455,8 @@ async function openScanned(code) {
     }
   }
   if (!hit || !hit.line) return
+  const seen = localScan(hit)
+  if (seen.refused) return refuseSerial(seen.refused)
   feedbackSuccess()
   openLine(hit.line, { checked: true, uom: hit.uom, expiry: hit.expiry || null })
 }
@@ -483,13 +486,13 @@ function onScan(code, qty = 1, extra = {}) {
   if (!s.value || !s.value.editable || !queue.value) return
   const local = {}
   const hit = code ? findLocal(String(code).trim()) : null
-  if (hit && hit.uom) {
-    const cf = hit.uom === hit.line.stock_uom ? 1 : (hit.line.uoms || []).find((u) => u.uom === hit.uom)?.conversion_factor
-    if (cf) {
-      local.optimistic = { po_item: hit.line.po_item, qty: qty * cf, item_name: hit.line.item_name }
-      lastScan.value = { po_item: hit.line.po_item, barcode: code, uom: hit.uom, conversion_factor: cf }
-      feedbackSuccess()
-    }
+  const seen = localScan(hit, qty)
+  // the server refuses it too: not sent, not counted
+  if (seen.refused) return refuseSerial(seen.refused)
+  if (seen.optimistic) {
+    local.optimistic = seen.optimistic
+    lastScan.value = { po_item: hit.line.po_item, barcode: code, uom: hit.uom, conversion_factor: seen.conversion_factor }
+    feedbackSuccess()
   }
   queue.value.add({ ...scanBase(), barcode: code, qty, ...extra }, local)
 }
@@ -500,6 +503,10 @@ function describeEntry(q) {
   if (q.method === 'receiving.set_line') {
     const l = line(q.args.po_item)
     return { title: l ? l.item_name : q.args.po_item, subtitle: __('Quantity typed: {0}', [formatNumber(q.args.received_qty)]) }
+  }
+  if (q.method === 'receiving.set_rejected') {
+    const l = line(q.args.po_item)
+    return { title: l ? l.item_name : q.args.po_item, subtitle: q.args.qty ? __('Damaged or rejected: {0}', [formatNumber(q.args.qty)]) : __('Damaged or rejected: none') }
   }
   if (q.undo_of) return { title: __('Undo a scan'), subtitle: '' }
   const o = q._local && q._local.optimistic
@@ -573,19 +580,24 @@ function closeLine() {
   if (route.name === 'ReceiveLine') router.replace({ name: 'Receive', params: { session: props.session } })
 }
 
-// saved on the phone without a connection: shown at once, sent when the connection is back
-function onLineQueued(args) {
+// saved on the phone without a connection: shown at once, sent in order when the connection is back
+// calls: [{ method, args }]; photoLeft: a photo of damaged goods that was not kept (it needs a connection)
+function onLineQueued(calls, { photoLeft = false } = {}) {
   if (!queue.value) return
-  queue.value.add({ method: 'receiving.set_line', client_uuid: uuid4(), args })
-  const line = s.value.lines.find((l) => l.po_item === args.po_item)
-  if (line) {
-    line.received_qty = args.received_qty
-    if (args.free_qty !== undefined) line.free_qty = args.free_qty
-    if (args.batches) line.batches = args.batches
-    line.needs_expiry = !!(line.has_batch_no && line.received_qty && Math.abs((line.batches || []).reduce((t, b) => t + b.qty, 0) - line.received_qty) > 1e-6)
+  for (const c of calls) {
+    queue.value.add({ method: c.method, client_uuid: uuid4(), args: c.args })
+    const line = s.value.lines.find((l) => l.po_item === c.args.po_item)
+    if (line) applyQueuedCall(line, c)
   }
-  feedbackSuccess()
-  showToast({ title: __('Saved on this phone'), subtitle: __('It is sent when the connection is back.') })
+  if (photoLeft) feedbackWarning()
+  else feedbackSuccess()
+  showToast({
+    title: __('Saved on this phone'),
+    subtitle: photoLeft
+      ? __('It is sent when the connection is back. The photo needs a connection: add it again then.')
+      : __('It is sent when the connection is back.'),
+    sticky: photoLeft,
+  })
   closeLine()
 }
 
