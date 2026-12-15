@@ -81,6 +81,18 @@ class TestBatches(HasrTestCase, FrappeTestCase):
 		self.assertTrue(labneh.batch_no.startswith("BT-"), labneh.batch_no)
 		self.assertEqual(frappe.db.get_value("Batch", labneh.batch_no, "reference_name"), pr.name)
 
+	def test_capping_takes_the_excess_off_the_nearest_expiry_first(self):
+		api.set_line(self.s["name"], self.cream, 60, [{"expiry_date": self.d1, "qty": 30}, {"expiry_date": self.d2, "qty": 30}])
+		api.finish_session(self.s["name"])
+		frappe.set_user(fx.SUPERVISOR)
+		out = api.decide_line(self.s["name"], self.cream, "Cap")
+		cream = line_of(out, "HASR-CREAM-B")
+		self.assertEqual(cream["received_qty"], 48)
+		self.assertEqual(cream["batches"], [{"expiry_date": self.d1, "qty": 18}, {"expiry_date": self.d2, "qty": 30}])
+		self.assertFalse(cream["needs_expiry"])
+		pr = frappe.get_doc("Purchase Receipt", api.approve(self.s["name"])["purchase_receipt"])
+		self.assertEqual(sorted(r.qty for r in pr.items if r.item_code == "HASR-CREAM-B"), [18, 30])
+
 	def test_submit_builds_bundles(self):
 		api.set_line(self.s["name"], self.cream, 30, [{"expiry_date": self.d1, "qty": 20}, {"expiry_date": self.d2, "qty": 10}])
 		api.finish_session(self.s["name"])
