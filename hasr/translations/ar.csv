@@ -772,3 +772,14 @@ Row {0}: {1} has a rejected quantity but no rejected warehouse. Set the Rejected
 {0} rejected: {1},{0} مرفوض: {1}
 Close the rest of the purchase order,إغلاق باقي أمر الشراء
 The worker said the supplier will not send the rest. The order is closed when the Purchase Receipt is submitted.,قال العامل إن المورد لن يرسل الباقي. يُغلق الأمر عند ترحيل إيصال الاستلام.
+Damaged or rejected,تالف أو مرفوض
+Damaged or rejected: none,تالف أو مرفوض: لا شيء
+Damaged or rejected: {0},تالف أو مرفوض: {0}
+Has serial numbers — receive it in ERPNext,له أرقام تسلسلية — استلمه في ERPNext
+How many are damaged or rejected?,كم منها تالف أو مرفوض؟
+It is sent when the connection is back. The photo needs a connection: add it again then.,يُرسل عند عودة الاتصال. الصورة تحتاج إلى اتصال: أضفها مرة أخرى حينها.
+None rejected,لا يوجد مرفوض
+Note (optional),ملاحظة (اختياري)
+Of {0} {1} received. They go to the rejected goods warehouse.,من {0} {1} مستلمة. تذهب إلى مستودع البضاعة المرفوضة.
+Take a photo of the damage,صوّر التلف
+Why?,السبب؟

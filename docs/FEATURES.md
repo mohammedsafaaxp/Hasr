@@ -99,7 +99,9 @@ step, *Damaged or rejected* records how many of the received units are refused, 
 shelf life, wrong temperature, other), a note and a photo. They still count as delivered by the supplier; on
 approval they are received into the rejected goods warehouse, apart from good stock, and the photo goes with the
 Purchase Receipt. For batch items the rejected units come off the first expiry date. A shipment with rejected
-goods is always reviewed: it is never approved with one click.
+goods is always reviewed: it is never approved with one click. Without a connection the quantity, reason and
+note wait on the phone with the scans; the photo is not kept (phone storage is kept for the scans), so add it
+again once the connection is back.
 
 ### Serial-numbered items
 hasr does not take serial numbers yet. An item with serial numbers is refused clearly when it is scanned or
