@@ -49,9 +49,22 @@
       <!-- read only once sent for review -->
       <div v-if="!editable" class="space-y-1 rounded-tile border border-hasr-line p-3 text-[15px]">
         <p>{{ __('Received quantity') }}: <span class="tabular font-semibold">{{ formatNumber(line.received_qty) }} {{ __(line.stock_uom) }}</span></p>
+        <p v-if="line.rejected_qty" class="text-hasr-danger">
+          {{ __('Rejected quantity') }}: <span class="tabular font-semibold">{{ formatNumber(line.rejected_qty) }} {{ __(line.stock_uom) }}</span>
+          <template v-if="line.rejected_reason"> · {{ __(line.rejected_reason) }}</template>
+        </p>
         <p v-for="b in line.batches" :key="b.expiry_date" class="text-sm text-hasr-muted">
           <span class="ltr-text tabular">{{ displayDate(b.expiry_date) }}</span> · {{ formatNumber(b.qty) }}
         </p>
+      </div>
+
+      <!-- hasr does not take serial numbers: no quantity step, the way to receive it instead -->
+      <div v-else-if="line.is_serial" class="flex gap-3 rounded-tile bg-hasr-warning-bg p-4 text-hasr-warning" role="alert">
+        <LucideBan class="mt-0.5 size-5 shrink-0" />
+        <div class="space-y-1">
+          <p class="font-semibold">{{ __('Has serial numbers — receive it in ERPNext') }}</p>
+          <p class="text-sm">{{ serialMessage(line) }}</p>
+        </div>
       </div>
 
       <template v-else>
@@ -162,6 +175,23 @@
           <p v-if="freeStock > receivedStock" class="text-center text-sm text-hasr-danger" role="alert">
             {{ __('The free quantity cannot be more than what was received.') }}
           </p>
+          <button
+            v-if="rejectedEnabled && (receivedStock - freeStock > 0 || rejectedStock > 0)"
+            type="button"
+            class="flex min-h-12 w-full items-center gap-2 rounded-hasr border px-3 py-2 text-start text-[15px]"
+            :class="rejectedStock > 0 ? 'border-hasr-danger bg-hasr-danger-bg text-hasr-danger' : 'border-hasr-line'"
+            @click="openRejected"
+          >
+            <LucidePackageX class="size-5 shrink-0" />
+            <span class="min-w-0 flex-1">
+              <span class="block font-medium">{{ __('Damaged or rejected') }}</span>
+              <span v-if="rejectedStock > 0" class="block text-[13px]">
+                {{ formatNumber(rejectedStock) }} {{ __(line.stock_uom) }}<template v-if="rejReason"> · {{ __(rejReason) }}</template>
+              </span>
+            </span>
+            <LucideChevronRight class="size-5 shrink-0 rtl:-scale-x-100" />
+          </button>
+          <p v-if="rejectedError" class="text-center text-sm text-hasr-danger" role="alert">{{ rejectedError }}</p>
           <div v-if="wholeWarning" class="flex gap-2 rounded-hasr bg-hasr-warning-bg p-3 text-sm text-hasr-warning" role="alert">
             <LucideTriangleAlert class="mt-0.5 size-4 shrink-0" />
             <span>{{ wholeWarning }}</span>
@@ -175,7 +205,7 @@
             v-if="line.has_batch_no && receivedStock > 0"
             type="button"
             class="h-12 w-full rounded-hasr bg-hasr-ink text-[16px] font-medium text-white disabled:opacity-50"
-            :disabled="freeStock > receivedStock"
+            :disabled="freeStock > receivedStock || !!rejectedError"
             @click="go('expiry')"
           >
             {{ __('Next') }}
@@ -184,11 +214,66 @@
             v-else
             type="button"
             class="h-12 w-full rounded-hasr bg-hasr-ink text-[16px] font-medium text-white disabled:opacity-50"
-            :disabled="saving || freeStock > receivedStock"
+            :disabled="saving || freeStock > receivedStock || !!rejectedError"
             @click="save"
           >
             {{ saving ? __('Saving…') : __('Save line') }}
           </button>
+        </div>
+
+        <!-- of what arrived, how much is damaged or refused: quantity, why, a note and a photo -->
+        <div v-else-if="step === 'rejected'" class="space-y-3">
+          <p class="text-center text-[15px] text-hasr-secondary">{{ __('How many are damaged or rejected?') }}</p>
+          <p class="-mt-2 text-center text-[13px] text-hasr-muted">
+            {{ __('Of {0} {1} received. They go to the rejected goods warehouse.', [formatNumber(round(receivedStock - freeStock)), __(line.stock_uom)]) }}
+          </p>
+          <p class="tabular text-center text-[44px] font-semibold leading-tight" dir="ltr">
+            {{ rejText || '0' }} <span class="text-[20px] font-medium text-hasr-muted">{{ __(uom) }}</span>
+          </p>
+          <p v-if="cf !== 1" class="-mt-2 min-h-5 text-center text-sm text-hasr-muted">= {{ formatNumber(rejectedStock) }} {{ __(line.stock_uom) }}</p>
+          <div class="flex flex-wrap justify-center gap-2" role="radiogroup" :aria-label="__('Why?')">
+            <button
+              v-for="r in rejectionReasons"
+              :key="r"
+              type="button"
+              role="radio"
+              :aria-checked="rejReason === r"
+              class="h-12 rounded-full border px-4 text-[15px]"
+              :class="rejReason === r ? 'border-hasr-ink bg-hasr-ink text-white' : 'border-hasr-line'"
+              @click="rejReason = r"
+            >
+              {{ __(r) }}
+            </button>
+          </div>
+          <div class="flex gap-3">
+            <label class="min-w-0 flex-1 space-y-1">
+              <span class="text-sm text-hasr-secondary">{{ __('Note (optional)') }}</span>
+              <input v-model="rejNote" type="text" maxlength="140" class="h-12 w-full rounded-hasr border-0 bg-hasr-surface2 px-3 text-[16px]" dir="auto" />
+            </label>
+            <label class="flex size-[76px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 self-end overflow-hidden rounded-tile border border-dashed border-hasr-line bg-hasr-surface2 text-center">
+              <img v-if="rejPhotoShown" :src="rejPhotoShown" alt="" class="h-full w-full object-cover" />
+              <template v-else>
+                <LucideCamera class="size-6 text-hasr-secondary" />
+                <span class="text-[12px]">{{ __('Photo') }}</span>
+              </template>
+              <input type="file" accept="image/*" capture="environment" class="sr-only" :aria-label="__('Take a photo of the damage')" @change="pickRejectedPhoto" />
+            </label>
+          </div>
+          <p v-if="rejectedError" class="text-center text-sm text-hasr-danger" role="alert">{{ rejectedError }}</p>
+          <Keypad decimal @key="onRejectedKey" />
+          <div class="flex gap-2">
+            <button v-if="rejectedStock > 0 || line.rejected_qty" type="button" class="h-12 rounded-hasr bg-hasr-surface2 px-4 text-[15px] font-medium" @click="clearRejected">
+              {{ __('None rejected') }}
+            </button>
+            <button
+              type="button"
+              class="h-12 flex-1 rounded-hasr bg-hasr-ink text-[16px] font-medium text-white disabled:opacity-50"
+              :disabled="!!rejectedError"
+              @click="go('qty')"
+            >
+              {{ __('Done') }}
+            </button>
+          </div>
         </div>
 
         <!-- 3. expiry date -->
@@ -256,7 +341,7 @@
             <button
               type="button"
               class="h-12 flex-1 rounded-hasr bg-hasr-ink text-[16px] font-medium text-white disabled:opacity-50"
-              :disabled="saving || !canSaveDates"
+              :disabled="saving || !canSaveDates || !!rejectedError"
               @click="save"
             >
               {{ saving ? __('Saving…') : __('Save line') }}
@@ -286,10 +371,20 @@ import { barcodeRows, orderedText } from '../uom'
 import { feedbackError, feedbackSuccess } from '../sound'
 import { daysUntil, digitsToIso, displayDate, isoToDigits, slotParts } from '../expiry'
 import { gtinCandidates, parseGs1 } from '../gs1'
+import { rejectedProblem, serialMessage } from '../lines'
 
 // entry: how the line was opened from a scan ({ checked, uom }): the scan already checked the item and tells the unit
-const props = defineProps({ line: Object, entry: Object, session: String, editable: Boolean, expiryWarningPct: Number, freeEnabled: Boolean })
-const emit = defineEmits(['close', 'saved', 'queued', 'details', 'mismatch'])
+const props = defineProps({
+  line: Object,
+  entry: Object,
+  session: String,
+  editable: Boolean,
+  expiryWarningPct: Number,
+  freeEnabled: Boolean,
+  rejectedEnabled: Boolean,
+  rejectionReasons: { type: Array, default: () => [] },
+})
+const emit = defineEmits(['close', 'saved', 'updated', 'queued', 'details', 'mismatch'])
 
 const step = ref('check')
 const qtyText = ref('')
@@ -298,6 +393,12 @@ const freshQty = ref(true)
 const target = ref('qty')
 const freeText = ref('')
 const freshFree = ref(true)
+// damaged or rejected: typed in the sheet's unit like the received quantity, sent in the stock unit
+const rejText = ref('')
+const freshRej = ref(true)
+const rejReason = ref('')
+const rejNote = ref('')
+const rejPhoto = ref('') // a new photo (data URL); the one saved before is line.rejected_photo
 const uom = ref('')
 const dates = ref([])
 const entry = ref('')
@@ -315,13 +416,26 @@ const lastExpiry = ref('')
 const imageFailed = ref(false)
 
 // large item card while checking it (and once sent for review), compact next to the keypad
-const big = computed(() => !props.editable || step.value === 'check')
+const big = computed(() => !props.editable || step.value === 'check' || !!props.line?.is_serial)
 const steps = computed(() => (props.line?.has_batch_no ? ['check', 'qty', 'expiry'] : ['check', 'qty']))
-const stepIndex = computed(() => steps.value.indexOf(step.value))
+const stepIndex = computed(() => steps.value.indexOf(step.value === 'rejected' ? 'qty' : step.value))
 const cf = computed(() => props.line?.uoms.find((u) => u.uom === uom.value)?.conversion_factor || 1)
 const qty = computed(() => Number(qtyText.value) || 0)
 const receivedStock = computed(() => round(qty.value * cf.value))
 const freeStock = computed(() => (props.freeEnabled ? round((Number(freeText.value) || 0) * cf.value) : 0))
+const rejectedStock = computed(() => (props.rejectedEnabled ? round((Number(rejText.value) || 0) * cf.value) : 0))
+const rejectedError = computed(() =>
+  props.rejectedEnabled ? rejectedProblem({ rejected: rejectedStock.value, received: receivedStock.value, free: freeStock.value, reason: rejReason.value }) : '',
+)
+const rejPhotoShown = computed(() => rejPhoto.value || (props.line && props.line.rejected_photo) || '')
+const rejectedChanged = computed(() => {
+  const l = props.line
+  if (!props.rejectedEnabled || !l) return false
+  if (rejPhoto.value) return true
+  if (Math.abs(rejectedStock.value - (l.rejected_qty || 0)) > 1e-6) return true
+  if (!rejectedStock.value) return false
+  return rejReason.value !== (l.rejected_reason || '') || rejNote.value.trim() !== (l.rejected_note || '')
+})
 const qtyTiles = computed(() => [
   { key: 'qty', label: __('Received (total)'), value: qtyText.value },
   { key: 'free', label: __('Of which free (offer)'), value: freeText.value },
@@ -409,6 +523,11 @@ watch(
     freeText.value = line.free_qty ? String(round(line.free_qty / cf.value)) : ''
     freshFree.value = true
     target.value = 'qty'
+    rejText.value = line.rejected_qty ? String(round(line.rejected_qty / cf.value)) : ''
+    freshRej.value = true
+    rejReason.value = line.rejected_reason || ''
+    rejNote.value = line.rejected_note || ''
+    rejPhoto.value = ''
     const saved = line.batches || []
     dates.value = saved.slice(0, -1).map((b) => ({ ...b }))
     entry.value = saved.length ? isoToDigits(saved[saved.length - 1].expiry_date) : ''
@@ -427,7 +546,8 @@ watch(
     check.value = null
     if (props.entry?.checked) remember(checkedKey(), '1')
     step.value = props.entry?.checked || recall(checkedKey()) ? 'qty' : 'check'
-    if (step.value === 'check') focusScanField()
+    if (line.is_serial) step.value = 'qty' // nothing to check: the sheet shows why it cannot be received here
+    else if (step.value === 'check') focusScanField()
   },
   { immediate: true },
 )
@@ -438,6 +558,7 @@ function go(next) {
 }
 
 function back() {
+  if (step.value === 'rejected') return go('qty')
   go(steps.value[stepIndex.value - 1])
   if (step.value === 'check') resetCheck()
 }
@@ -506,11 +627,59 @@ function setUom(next) {
   if (next === uom.value) return
   const stock = receivedStock.value
   const free = freeStock.value
+  const rejected = rejectedStock.value
   uom.value = next
   qtyText.value = stock ? String(round(stock / cf.value)) : ''
   freeText.value = free ? String(round(free / cf.value)) : ''
+  rejText.value = rejected ? String(round(rejected / cf.value)) : ''
+  freshRej.value = true
   freshQty.value = true
   freshFree.value = true
+}
+
+// damaged or rejected
+function openRejected() {
+  freshRej.value = true
+  go('rejected')
+}
+
+function onRejectedKey(k) {
+  rejText.value = typeDigit(freshRej.value ? '' : rejText.value, k)
+  freshRej.value = false
+}
+
+function clearRejected() {
+  rejText.value = ''
+  rejReason.value = ''
+  rejNote.value = ''
+  rejPhoto.value = ''
+  go('qty')
+}
+
+function pickRejectedPhoto(event) {
+  const file = event.target.files && event.target.files[0]
+  event.target.value = ''
+  if (!file) return
+  const img = new Image()
+  img.onload = () => {
+    const scale = Math.min(1, 1600 / Math.max(img.width, img.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.width * scale)
+    canvas.height = Math.round(img.height * scale)
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+    rejPhoto.value = canvas.toDataURL('image/jpeg', 0.85)
+    URL.revokeObjectURL(img.src)
+  }
+  img.src = URL.createObjectURL(file)
+}
+
+function rejectedArgs() {
+  const args = { session: props.session, po_item: props.line.po_item, qty: rejectedStock.value, reason: rejectedStock.value ? rejReason.value : null }
+  if (rejectedStock.value) {
+    args.note = rejNote.value.trim() || null
+    if (rejPhoto.value) args.photo = rejPhoto.value
+  }
+  return args
 }
 
 // 3. expiry
@@ -547,31 +716,51 @@ function batchesToSend() {
   return list.filter((b) => b.qty > 0)
 }
 
-let lastArgs = null
-
+// The quantity first, then the damaged part of it: the server checks the rejected part against what was received.
 async function save() {
+  if (rejectedError.value) return
   saving.value = true
   error.value = ''
+  const args = {
+    session: props.session,
+    po_item: props.line.po_item,
+    received_qty: receivedStock.value,
+  }
+  if (props.freeEnabled) args.free_qty = freeStock.value
+  const batches = batchesToSend()
+  if (batches) args.batches = batches
+  const calls = [{ method: 'receiving.set_line', args }]
+  if (rejectedChanged.value) calls.push({ method: 'receiving.set_rejected', args: rejectedArgs() })
+  let done = 0
+  let session = null
   try {
-    const args = {
-      session: props.session,
-      po_item: props.line.po_item,
-      received_qty: receivedStock.value,
+    for (const c of calls) {
+      session = await api(c.method, c.args)
+      done++
+      if (c.method === 'receiving.set_line' && batches && batches.length) {
+        remember(`hasr_last_expiry_${props.line.item_code}`, batches[batches.length - 1].expiry_date)
+      }
     }
-    if (props.freeEnabled) args.free_qty = freeStock.value
-    const batches = batchesToSend()
-    if (batches) args.batches = batches
-    lastArgs = args
-    const session = await api('receiving.set_line', args)
-    if (batches && batches.length) remember(`hasr_last_expiry_${props.line.item_code}`, batches[batches.length - 1].expiry_date)
+    rejPhoto.value = ''
     emit('saved', session)
   } catch (e) {
     if (isNetworkError(e)) {
-      // no connection: kept on the phone and sent in order with the scans
-      const batches = batchesToSend()
-      if (batches && batches.length) remember(`hasr_last_expiry_${props.line.item_code}`, batches[batches.length - 1].expiry_date)
-      emit('queued', lastArgs)
-    } else error.value = e && e.messages ? errorMessage(e) : e.message || errorMessage(e)
+      // no connection: kept on the phone and sent in order with the scans. A photo is not kept in the queue:
+      // phone storage is small and must keep the scans first, so the photo waits for a connection.
+      if (!done && batches && batches.length) remember(`hasr_last_expiry_${props.line.item_code}`, batches[batches.length - 1].expiry_date)
+      const left = calls.slice(done).map((c) => {
+        if (!c.args.photo) return c
+        const { photo, ...rest } = c.args
+        return { ...c, args: rest }
+      })
+      const photoLeft = calls.slice(done).some((c) => c.args.photo)
+      if (session) emit('updated', session)
+      emit('queued', left, { photoLeft })
+    } else {
+      // the quantity may be saved and only the damaged part refused: the list shows what the server has
+      if (session) emit('updated', session)
+      error.value = e && e.messages ? errorMessage(e) : e.message || errorMessage(e)
+    }
   } finally {
     saving.value = false
   }
@@ -584,6 +773,7 @@ function onKeydown(event) {
   const key = event.key === 'Backspace' ? 'del' : event.key
   if (!/^[0-9.]$/.test(key) && key !== 'del') return
   if (step.value === 'qty') onQtyKey(key)
+  else if (step.value === 'rejected') onRejectedKey(key)
   else if (step.value === 'expiry') onDateKey(key)
   else return
   event.preventDefault()

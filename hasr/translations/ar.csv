@@ -777,3 +777,14 @@ Compare the photo with the item.,قارن الصورة بالمادة.
 Wrong item: remove it,مادة خاطئة: احذفها
 It is the right item,المادة صحيحة
 "{0} is not clear: use a point for decimals, as in 2.5.",{0} غير واضح: استخدم النقطة للكسور، مثل 2.5.
+Damaged or rejected,تالف أو مرفوض
+Damaged or rejected: none,تالف أو مرفوض: لا شيء
+Damaged or rejected: {0},تالف أو مرفوض: {0}
+Has serial numbers — receive it in ERPNext,له أرقام تسلسلية — استلمه في ERPNext
+How many are damaged or rejected?,كم منها تالف أو مرفوض؟
+It is sent when the connection is back. The photo needs a connection: add it again then.,يُرسل عند عودة الاتصال. الصورة تحتاج إلى اتصال: أضفها مرة أخرى حينها.
+None rejected,لا يوجد مرفوض
+Note (optional),ملاحظة (اختياري)
+Of {0} {1} received. They go to the rejected goods warehouse.,من {0} {1} مستلمة. تذهب إلى مستودع البضاعة المرفوضة.
+Take a photo of the damage,صوّر التلف
+Why?,السبب؟
