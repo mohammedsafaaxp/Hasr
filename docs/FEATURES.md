@@ -99,12 +99,25 @@ Cold rooms and back stores often have no signal. Once the app has been opened on
 - **It opens offline**, from the home-screen icon too, with the last list of orders and the shipments you had open.
 - **Scans and typed quantities wait on the phone** and are sent in order when the connection is back. Each scan
   carries its own ID, so sending it twice counts it once. The header shows how many are waiting.
+- **Nothing waiting is lost.** No connection, a timeout or a server that is restarting: the phone keeps the scan
+  and tries again, waiting a little longer each time. Only a scan the server refuses (a quantity it does not
+  accept, a shipment that is not yours) is taken off, with the reason on screen.
+- **Sign-in expired:** the waiting scans stay on the phone and sending pauses. The page says *Sign in again.
+  {N} scans are kept on this phone.*; after signing in they are sent.
+- **Phone storage full:** the saved copies of pages are removed first to keep the waiting scans. If even that is
+  not enough, a red warning asks you to keep the app open and connect.
 - Item photos and details you have seen stay on the phone.
 - Starting a new shipment, sending photos and finishing a shipment need the connection; finishing waits until
   everything on the phone has been sent.
 
-Three sounds: one short beep (counted), two beeps (check this line), a long buzz (refused). Signing out removes
-the saved data from the phone.
+Three sounds: one short beep (counted), two beeps (check this line), a long buzz (refused), loud enough for the
+warehouse floor; on iPhone the sound starts after the first tap in the app. Signing out removes the saved data
+from the phone, but the app still opens offline, on the sign-in page. With scans still waiting, signing out
+asks first (*{N} scans have not been sent yet. Sign out anyway?*); they stay on the phone for when you sign in
+again.
+
+Buttons a worker taps while scanning are at least 48 px high, for gloves. The scan field keeps the focus for a
+hardware scanner without opening the phone keyboard; tap it to type.
 
 ## Stock counts
 
