@@ -71,7 +71,7 @@
             type="button"
             role="radio"
             :aria-checked="scanMode === m.value"
-            class="h-9 flex-1 rounded-[6px]"
+            class="h-12 flex-1 rounded-[6px]"
             :class="scanMode === m.value ? 'bg-white font-medium shadow-sm' : 'text-hasr-secondary'"
             @click="setScanMode(m.value)"
           >
@@ -93,7 +93,7 @@
             v-for="f in filters"
             :key="f.value"
             type="button"
-            class="tabular h-10 shrink-0 rounded-full px-4 text-[15px]"
+            class="tabular h-12 shrink-0 rounded-full px-4 text-[15px]"
             :class="filterClass(f)"
             @click="filter = f.value"
           >
