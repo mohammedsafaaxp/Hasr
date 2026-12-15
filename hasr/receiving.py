@@ -1370,12 +1370,16 @@ def add_to_order(name, qty, rate=None, expiry_date=None):
 	doc = get_session_doc(unknown.session, for_update=True)
 	_require_pending(doc)
 	check_approver(doc)
-	qty = flt(qty)
+	# typed on the phone or in Desk: Arabic digits are read, "2,5" is refused rather than guessed
+	qty = parse_qty(qty)
 	if qty <= 0:
 		frappe.throw(_("Quantity must be greater than zero."))
-	rate = erp.suggested_purchase_rate(doc.purchase_order, unknown.item_code) if rate in (None, "") else flt(rate)
-	if rate < 0:
+	if rate in (None, ""):
+		rate = erp.suggested_purchase_rate(doc.purchase_order, unknown.item_code)
+	elif isinstance(rate, str) and rate.strip().startswith("-") or not isinstance(rate, str) and flt(rate) < 0:
 		frappe.throw(_("The rate cannot be negative."))
+	else:
+		rate = parse_qty(rate)
 	batches = None
 	if erp.get_batch_settings(unknown.item_code).has_batch_no:
 		if not expiry_date:
@@ -1689,4 +1693,5 @@ def get_review(session):
 	payload["scan_counts"] = {s.status: s.n for s in scans}
 	payload["allowance"] = {l.po_item: erp.get_over_receipt_allowance(l.item_code) for l in doc.lines}
 	payload["match_problems"] = match_problems(doc)
+	payload["received_by_name"] = frappe.utils.get_fullname(doc.received_by)
 	return payload

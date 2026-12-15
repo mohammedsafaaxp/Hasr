@@ -9,6 +9,8 @@
 - Serial-numbered items are refused clearly instead of failing in ERPNext later.
 - The phone records rejected units (quantity, reason, note, photo) and marks serial items.
 - Desk shows "does not match" reports with their photo, to decide them there.
+- **Supervisor review on the phone:** shipments waiting for approval, the full review with photos, every
+  decision, send back with a note and approve, through the same API as Desk. Nothing is queued offline.
 
 ### Fixes
 - Capping an over-received line takes the excess off its nearest expiry date first, so approval is no longer

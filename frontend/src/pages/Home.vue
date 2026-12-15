@@ -24,6 +24,8 @@
         </select>
       </label>
 
+      <ReviewEntry v-if="session.isSupervisor" />
+
       <TabButtons v-model="tab" :options="tabs" fluid class="w-full" />
 
       <label v-if="tab === 'receive'" class="flex h-11 items-center gap-2 rounded-hasr bg-hasr-surface2 px-3">
@@ -115,6 +117,7 @@ import IconButton from '../components/IconButton.vue'
 import Sheet from '../components/Sheet.vue'
 import LanguageSelect from '../components/LanguageSelect.vue'
 import CountList from './CountList.vue'
+import ReviewEntry from '../components/ReviewEntry.vue'
 import { api, errorMessage } from '../api'
 import { cachedApi } from '../offline'
 import { __, formatTime, lang } from '../i18n'
