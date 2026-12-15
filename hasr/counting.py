@@ -464,7 +464,15 @@ def approve(name, submit=False):
 	save(doc)
 	mark_counted(doc)
 	if differences and cint(submit):
-		erp_count.submit_stock_reconciliation(doc.stock_reconciliation)  # releases the freeze (hooks)
+		sr = erp_count.submit_stock_reconciliation(doc.stock_reconciliation)  # releases the freeze (hooks)
+		if sr.docstatus == 0:
+			# ERPNext posts a large reconciliation in the background; the freeze lasts until it is posted
+			frappe.msgprint(
+				_("Stock Reconciliation {0} is being posted in the background. The freeze ends when it is posted.").format(
+					sr.name
+				),
+				alert=True,
+			)
 	elif not differences:
 		release_freeze(doc.name)
 	return doc
@@ -481,16 +489,18 @@ def reconciliation_rows(doc, lines) -> list[dict]:
 					line.item_name or line.item_code
 				)
 			)
-		rows.append(
-			{"item_code": line.item_code, "batch_no": line.batch_no, "qty": max(qty, 0.0), "valuation_rate": line.valuation_rate}
-		)
+		# no rate: ERPNext keeps what the stock (or the batch) is worth now; a count corrects quantities only
+		rows.append({"item_code": line.item_code, "batch_no": line.batch_no, "qty": max(qty, 0.0)})
 	return rows
 
 
 def refresh_reconciliation(sr, method=None):
-	"""Stock Reconciliation before_validate: a draft made by a count keeps balance now + counted difference."""
-	if sr.docstatus != 0 or not sr.name or sr.is_new():
+	"""Stock Reconciliation before_validate: a draft made by a count keeps balance now + counted difference,
+	also when it is submitted later (Frappe sets docstatus 1 before before_validate on submit)."""
+	if not sr.name or sr.is_new() or sr.docstatus == 2:
 		return
+	if sr.docstatus == 1 and frappe.db.get_value("Stock Reconciliation", sr.name, "docstatus") != 0:
+		return  # already posted
 	name = frappe.db.get_value(COUNT, {"stock_reconciliation": sr.name}, "name")
 	if not name:
 		return
@@ -500,8 +510,8 @@ def refresh_reconciliation(sr, method=None):
 		line = variance.get(key(row.item_code, row.batch_no))
 		if line:
 			row.qty = max(current_balance(doc, line) + flt(line.variance_qty), 0.0)
-			if flt(line.valuation_rate):
-				row.valuation_rate = line.valuation_rate  # a count corrects quantities, never what stock is worth
+			# a count corrects quantities, never what stock is worth: ERPNext takes the rate of now (the batch's own)
+			row.valuation_rate = None
 
 
 def reconciliation_done(sr, method=None):

@@ -80,6 +80,26 @@ class TestSupplierOffers(HasrTestCase, FrappeTestCase):
 		self.assertEqual(sum(flt(e.actual_qty) for e in sle), 12)
 		self.assertAlmostEqual(sum(flt(e.stock_value_difference) for e in sle), 100, places=2, msg="10 paid × 10, 2 free at 0")
 
+	def test_free_goods_pass_when_buying_settings_require_a_purchase_order(self):
+		frappe.set_user("Administrator")
+		before = frappe.db.get_single_value("Buying Settings", "po_required")
+		frappe.db.set_single_value("Buying Settings", "po_required", "Yes")
+		try:
+			frappe.set_user(fx.COUNTER)
+			api.set_line(self.s["name"], self.yogurt, 12, None, 2)
+			api.finish_session(self.s["name"])
+			frappe.set_user(fx.SUPERVISOR)
+			pr = frappe.get_doc("Purchase Receipt", api.approve(self.s["name"], submit=1)["purchase_receipt"])
+			self.assertEqual(pr.docstatus, 1)
+			free = [r for r in pr.items if r.is_free_item]
+			self.assertEqual([(r.purchase_order, r.purchase_order_item) for r in free], [(self.po.name, None)])
+			self.assertAlmostEqual(
+				frappe.db.get_value("Purchase Order", self.po.name, "per_received"), 100 * 10 / 35, places=3, msg="paid only"
+			)
+		finally:
+			frappe.set_user("Administrator")
+			frappe.db.set_single_value("Buying Settings", "po_required", before)
+
 	def test_an_active_offer_in_erpnext_is_reused(self):
 		rule = frappe.get_doc(
 			{

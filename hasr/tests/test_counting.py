@@ -380,6 +380,29 @@ class TestCounting(HasrTestCase, FrappeTestCase):
 		frappe.set_user(fx.SUPERVISOR_2)
 		self.assertEqual(api.approve(name)["status"], "Approved")
 
+	def test_a_draft_submitted_later_posts_the_balance_of_then_at_the_rate_of_then(self):
+		cheese = self.balance("HASR-CHEESE")
+		name = new_count(["HASR-CHEESE"])
+		count(name, "HASR-CHEESE", cheese - 1)
+		frappe.set_user(fx.SUPERVISOR)
+		api.close_counting(name)
+		api.assign_recount(name, fx.COUNTER_2)
+		count(name, "HASR-CHEESE", cheese - 1, user=fx.COUNTER_2)
+		frappe.set_user(fx.SUPERVISOR)
+		review = api.finish_review(name)
+		api.set_reasons(name, json.dumps({review["lines"][0]["name"]: {"reason": "Damage"}}))
+		frappe.set_user(fx.SUPERVISOR_2)
+		api.approve(name)  # a draft, submitted later in Desk
+		arrived = stock_entry("Material Receipt", "HASR-CHEESE", 10, self.wh, rate=500)  # in between, dearer
+		rate = erp_count.valuation_rate("HASR-CHEESE", self.wh)
+		frappe.set_user("Administrator")
+		sr = frappe.get_doc("Stock Reconciliation", frappe.db.get_value(COUNT, name, "stock_reconciliation"))
+		sr.submit()
+		self.assertEqual(self.balance("HASR-CHEESE"), cheese - 1 + 10)
+		self.assertAlmostEqual(erp_count.valuation_rate("HASR-CHEESE", self.wh), rate, places=2)
+		sr.cancel()
+		arrived.cancel()  # leaves no usage behind for the ABC classes
+
 	def test_cancelling_the_reconciliation_reopens_the_count_and_its_rate_is_kept(self):
 		cheese = self.balance("HASR-CHEESE")
 		name = new_count(["HASR-CHEESE"])
