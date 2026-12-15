@@ -7,8 +7,16 @@
   many units are refused, why and a photo; approval receives them into that warehouse.
 - **Close the rest of the order** when the supplier will not send it: done when the Purchase Receipt is submitted.
 - Serial-numbered items are refused clearly instead of failing in ERPNext later.
+- The phone records rejected units (quantity, reason, note, photo) and marks serial items.
+- Desk shows "does not match" reports with their photo, to decide them there.
 
 ### Fixes
+- Capping an over-received line takes the excess off its nearest expiry date first, so approval is no longer
+  blocked by expiry dates that add up to more than is received.
+- "2,5" is refused instead of being read as 25; Arabic-Indic digits are accepted.
+- A count sent twice at the same moment is a duplicate, not a database error; 0.9999999 of a box is one box.
+- A scan that fails no longer leaves its expiry-date change on the line. Barcode parsing on the phone and the
+  server follows the same test cases.
 - A count's Stock Reconciliation submitted later posts the balance of that moment, and no longer re-prices the
   stock at an old rate.
 - Free goods work with Buying Settings "Purchase Order Required".

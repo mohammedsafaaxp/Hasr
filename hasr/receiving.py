@@ -833,6 +833,25 @@ def apply_item_qty(doc, scan, uuid, resolved, qty):
 	}
 
 
+def trim_batches(line, before: float) -> None:
+	"""A line lost quantity by a decision (cap, wrong item): take it off its expiry dates too, the nearest
+	expiry first, so the warehouse keeps the longest shelf life. Dates that did not cover the line are left
+	for the worker to fix."""
+	batches = get_batches(line)
+	total = sum(flt(b["qty"]) for b in batches)
+	if not batches or abs(total - before) > EPSILON:
+		return
+	excess = total - flt(line.received_qty)
+	for b in sorted(batches, key=lambda b: b["expiry_date"]):
+		if excess <= EPSILON:
+			break
+		take = min(flt(b["qty"]), excess)
+		b["qty"] = flt(b["qty"]) - take
+		excess -= take
+	kept = [b for b in batches if flt(b["qty"]) > EPSILON]
+	line.batches_json = frappe.as_json(sorted(kept, key=lambda b: b["expiry_date"])) if kept else None
+
+
 def add_to_batch(line, expiry_date, qty):
 	batches = get_batches(line)
 	expiry_date = str(frappe.utils.getdate(expiry_date))
@@ -1246,9 +1265,11 @@ def decide_mismatch(name, decision):
 	if decision == "Wrong":
 		line = doc.get_line(mismatch.po_item)
 		doc.recompute_line(line)
-		removed = min(flt(mismatch.qty), flt(line.received_qty))
+		before = flt(line.received_qty)
+		removed = min(flt(mismatch.qty), before)
 		line.manual_adjust_qty = flt(line.manual_adjust_qty) - removed
 		doc.recompute_line(line)
+		trim_batches(line, before)
 		doc.add_comment(
 			"Comment",
 			_("{0} {1} of {2} removed from the receipt: not the ordered item ({3}).").format(
@@ -1433,10 +1454,12 @@ def _apply_decision(doc, line, decision):
 	if decision == "Accept":
 		line.over_allowance_state = "Accepted"
 		return
+	before = flt(line.received_qty)
 	target = max(flt(line.pending_qty), 0.0)
 	line.manual_adjust_qty = target + flt(line.free_qty) - flt(line.scanned_qty)
 	line.over_allowance_state = "Capped"
 	doc.recompute_line(line)
+	trim_batches(line, before)
 
 
 def approve_block_reason(doc, user=None) -> str | None:
