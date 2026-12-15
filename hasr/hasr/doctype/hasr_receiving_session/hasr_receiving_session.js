@@ -277,6 +277,29 @@ function hasr_render_review(frm, on_data) {
 				</div>`);
 		}
 
+		for (const m of data.mismatches || []) {
+			if (m.status !== "Open") continue;
+			const photo = m.photo
+				? `<a href="${encodeURI(m.photo)}" target="_blank" rel="noopener"><img src="${encodeURI(m.photo)}" class="hasr-photo"></a>`
+				: `<div class="hasr-photo hasr-photo-empty">${frappe.utils.icon("image", "md")}</div>`;
+			cards.push(`
+				<div class="hasr-card hasr-warn">
+					${photo}
+					<div class="hasr-card-body">
+						<div class="hasr-card-title">${__("Does not look like {0} · {1} units", [esc(m.item_name || m.item_code), fmt(m.qty)])}</div>
+						<div class="text-muted">${m.note ? __("Note: {0}", [esc(m.note)]) : __("Compare the photo with the item.")}</div>
+					</div>
+					${
+						is_supervisor
+							? `<div class="hasr-decide">
+								<button class="btn btn-default btn-sm" data-mismatch="${esc(m.name)}" data-decision="Wrong">${__("Wrong item: remove it")}</button>
+								<button class="btn btn-primary btn-sm" data-mismatch="${esc(m.name)}" data-decision="Correct">${__("It is the right item")}</button>
+							</div>`
+							: ""
+					}
+				</div>`);
+		}
+
 		const facts = [];
 		if (data.invoices.length) {
 			const links = data.invoices

@@ -140,6 +140,10 @@ def _set_row_quantities(row, accepted_stock_qty: float, rejected_stock_qty: floa
 			),
 			title=_("Not a whole number of {0}").format(row.uom),
 		)
+	if _is_whole(qty):
+		qty = float(round(qty))  # 0.9999999 of a box is one box: ERPNext checks the unit's whole numbers exactly
+	if _is_whole(rejected):
+		rejected = float(round(rejected))
 
 	row.qty = qty
 	row.rejected_qty = rejected
@@ -153,7 +157,7 @@ def _set_row_quantities(row, accepted_stock_qty: float, rejected_stock_qty: floa
 
 
 def _is_whole(value: float) -> bool:
-	return abs(value - round(value)) < 1e-9
+	return abs(value - round(value)) < 1e-6  # the same tolerance as hasr.receiving
 
 
 def submit_purchase_receipt(name: str):
