@@ -20,6 +20,7 @@ Each order shows where it stands, counting shipments that are still waiting for 
 | a date, *Today*, *late* | nothing received yet | yes |
 | *Partial 1 of 2* | some items are received or waiting for approval, others are still to come | yes |
 | *In progress* | your shipment is open | yes |
+| *Sent back – fix it* (red) | the supervisor sent your shipment back; their note is at the top of the shipment | yes |
 | *Being received* | someone else's shipment is open | no |
 | *Waiting for approval* | everything is received and waiting for the supervisor | no |
 
@@ -102,6 +103,19 @@ Purchase Receipt. For batch items the rejected units come off the first expiry d
 goods is always reviewed: it is never approved with one click. Without a connection the quantity, reason and
 note wait on the phone with the scans; the photo is not kept (phone storage is kept for the scans), so add it
 again once the connection is back.
+
+### Blind receiving (optional)
+Off by default. Turn it on in **Hasr Settings → Blind Receiving**, or per supplier on the **Supplier** form
+(*Blind Receiving*: Use Hasr Settings / Blind / Not blind; the supplier's choice wins). On a blind shipment the
+worker does not see what was ordered: no *Ordered* quantity, no "8 / 10", no over-the-limit warning. They count
+what arrived and type it; the list shows each item as *counted* or *not counted yet*. The server leaves the ordered
+quantities out of everything the worker's phone receives, the Desk form masks them for that worker, and Desk lists
+leave the shipment out for them. The supervisor's review shows everything, and over and short are decided as
+usual. A shipment is blind or not from the moment it starts: changing the setting does not change open shipments.
+
+### The screen stays on
+While a shipment or a count zone is open, the phone's screen does not turn off by itself (on phones whose browser
+supports it). It may turn off again once the shipment is sent or the zone is handed over.
 
 ### Serial-numbered items
 hasr does not take serial numbers yet. An item with serial numbers is refused clearly when it is scanned or
@@ -244,6 +258,8 @@ rate, so another approver approves that shipment. A worker only sees the lines o
   blind too while it is open: the review hides the system quantities, other counts and differences, the form
   leaves the lines out, and Desk lists and reports leave the count out. A draft count holds only its setup:
   counts cannot be put in it before it starts.
+- **Blind receiving** (when on) is enforced by the server: the worker's phone never receives the ordered
+  quantities of a blind shipment, nor the over-receipt state.
 - **Uploads.** Invoice files and photos are private files, limited in size, and their content must match their
   type (a renamed HTML file is refused).
 
@@ -276,6 +292,7 @@ a System Manager. Records older than a year are deleted by ERPNext's daily clean
 | Require Supplier Invoice No | The invoice number is needed before a shipment goes for review. |
 | Read GS1 Barcodes | Reads the GTIN, lot and expiry date from GS1 codes and fills in the expiry date. |
 | Free Quantity from Supplier Offers | Shows *of which free* on the phone and adds free rows to the receipt. |
+| Blind Receiving | The worker does not see the ordered quantities. Off by default; a supplier can override it. |
 | Roles That Can Approve | Who approves and decides. Empty: Hasr Supervisor. |
 | One-Click Approval Submits the Receipt | On *Today's Shipments*, the one-click approval also submits. |
 | Allow Stock Freeze | Lets a count freeze its items. |

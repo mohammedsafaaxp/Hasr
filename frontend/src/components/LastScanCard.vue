@@ -15,7 +15,10 @@
           {{ line.needs_expiry ? __('Expiry date needed') : __('Expiry entered') }}
         </Pill>
       </div>
-      <p class="tabular text-[15px]">
+      <p v-if="isBlind(line)" class="tabular text-[15px]">
+        <b>{{ formatNumber(line.received_qty) }}</b> {{ __(line.stock_uom) }}
+      </p>
+      <p v-else class="tabular text-[15px]">
         <b>{{ formatNumber(line.received_qty) }}</b> / {{ formatNumber(line.pending_qty) }} {{ __(line.stock_uom) }}
       </p>
       <button
@@ -35,6 +38,7 @@ import ItemThumb from './ItemThumb.vue'
 import Pill from './Pill.vue'
 import { formatNumber } from '../i18n'
 import { conversionText } from '../uom'
+import { isBlind } from '../lines'
 
 defineProps({ line: Object, scan: Object, editable: Boolean })
 defineEmits(['zoom', 'mismatch'])

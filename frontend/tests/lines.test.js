@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('frappe-ui', () => ({ call: vi.fn() }))
 
-const { applyQueuedCall, findLocal, localScan, rejectedProblem, rejectedText } = await import('../src/lines')
+const linesModule = await import('../src/lines')
+const { applyQueuedCall, findLocal, localScan, rejectedProblem, rejectedText } = linesModule
 const { queuedReceipts } = await import('../src/scanQueue')
 const { lang } = await import('../src/i18n')
 
@@ -86,5 +87,29 @@ describe('damaged or rejected', () => {
       { method: 'receiving.set_rejected', args: { po_item: 'p1', qty: 2, reason: 'Damaged' } },
     ]
     expect(queuedReceipts(pending)).toEqual({ p1: 12 })
+  })
+})
+
+describe('blind receiving', () => {
+  const { finishCounts, isBlind, isDone } = linesModule
+  const blind = (over = {}) => line({ ordered_qty: null, pending_qty: null, allowed_qty: null, over_allowance_state: null, ...over })
+
+  it('a blind line is done once counted, whatever the quantity', () => {
+    expect(isBlind(blind())).toBe(true)
+    expect(isBlind(line())).toBe(false)
+    expect(isDone(blind())).toBe(false)
+    expect(isDone(blind({ received_qty: 3 }))).toBe(true)
+    expect(isDone(line({ received_qty: 3 }))).toBe(false)
+  })
+
+  it('the finish sheet counts counted lines, not full or short ones', () => {
+    expect(finishCounts([blind({ received_qty: 4 }), blind({ po_item: 'p2' })])).toEqual({ full: 0, partial: 0, none: 1, counted: 1, blind: true })
+    expect(finishCounts([line({ received_qty: 10 }), line({ received_qty: 4 }), line()])).toEqual({ full: 1, partial: 1, none: 1, counted: 0, blind: false })
+  })
+
+  it('a scan goes to the first line not counted yet', () => {
+    const a = blind({ po_item: 'a', received_qty: 2, barcodes: [{ barcode: '111', uom: 'Nos' }] })
+    const b = blind({ po_item: 'b', barcodes: [{ barcode: '111', uom: 'Nos' }] })
+    expect(findLocal([a, b], '111').line.po_item).toBe('b')
   })
 })

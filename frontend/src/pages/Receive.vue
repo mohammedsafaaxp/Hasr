@@ -45,12 +45,17 @@
       </div>
 
       <template v-if="s">
+        <!-- sent back: what the supervisor wants fixed comes first -->
         <div
           v-if="s.status === 'Sent Back'"
-          class="rounded-hasr bg-hasr-warning-bg p-3 text-sm text-hasr-warning"
+          class="flex gap-2 rounded-hasr bg-hasr-danger-bg p-3 text-[15px] text-hasr-danger"
+          role="alert"
         >
-          <b>{{ __('Sent back by the supervisor') }}</b>
-          <span v-if="s.review_note">: {{ s.review_note }}</span>
+          <LucideUndo2 class="mt-0.5 size-5 shrink-0" />
+          <div class="min-w-0 space-y-0.5">
+            <p class="font-semibold">{{ __('Sent back by the supervisor') }}</p>
+            <p v-if="s.review_note" class="whitespace-pre-line" dir="auto">{{ s.review_note }}</p>
+          </div>
         </div>
         <div v-else-if="!s.editable" class="flex items-center gap-2 rounded-hasr bg-hasr-info-bg p-3 text-sm text-hasr-info">
           <Pill :theme="statusTheme">{{ __(s.status) }}</Pill>
@@ -59,7 +64,7 @@
 
         <div class="space-y-2">
           <div class="flex justify-between text-[15px] text-hasr-secondary">
-            <span>{{ __('{0} of {1} items complete', [counts.done, lines.length]) }}</span>
+            <span>{{ s.blind ? __('{0} of {1} items counted', [counts.done, lines.length]) : __('{0} of {1} items complete', [counts.done, lines.length]) }}</span>
             <span class="tabular">{{ formatNumber(percent, 0) }}%</span>
           </div>
           <div class="h-1.5 overflow-hidden rounded-full bg-hasr-line">
@@ -132,7 +137,9 @@
             <span class="whitespace-nowrap rounded bg-hasr-surface2 px-1.5 text-[12px] text-hasr-secondary">{{ b.unit }}</span>
           </p>
           <p v-if="!l.barcodes.length" class="ltr-text text-[15px] text-hasr-muted">{{ l.item_code }}</p>
-          <p class="text-[13px] text-hasr-muted">{{ __('Ordered {0}', [orderedText(l)]) }} · {{ lineHint(l) }}</p>
+          <p class="text-[13px] text-hasr-muted">
+            <template v-if="!isBlind(l)">{{ __('Ordered {0}', [orderedText(l)]) }} · </template>{{ lineHint(l) }}
+          </p>
           <p v-if="l.is_serial" class="flex items-center gap-1 text-[13px] font-medium text-hasr-warning">
             <LucideBan class="size-4 shrink-0" />{{ __('Has serial numbers — receive it in ERPNext') }}
           </p>
@@ -143,7 +150,8 @@
         <button type="button" class="tabular flex shrink-0 items-center gap-1.5 self-center text-[17px] font-semibold" :class="qtyClass(l)" @click="openLine(l)">
           <LucideTriangleAlert v-if="isIssue(l)" class="size-5" />
           <LucideCheck v-else-if="isDone(l)" class="size-5" />
-          <span class="ltr-text">{{ formatNumber(paid(l)) }} / {{ formatNumber(l.pending_qty) }}</span>
+          <span v-if="isBlind(l)" class="ltr-text">{{ formatNumber(l.received_qty) }}</span>
+          <span v-else class="ltr-text">{{ formatNumber(paid(l)) }} / {{ formatNumber(l.pending_qty) }}</span>
         </button>
       </li>
       <li v-for="u in openUnknown" :key="u.name" class="flex items-center gap-3 border-b border-hasr-line bg-hasr-warning-faint px-4 py-3.5">
@@ -232,7 +240,8 @@ import { api, deviceId, errorMessage, uuid4 } from '../api'
 import { __, formatNumber } from '../i18n'
 import { feedbackError, feedbackSuccess, feedbackWarning } from '../sound'
 import { createScanQueue, queuedReceipts } from '../scanQueue'
-import { applyQueuedCall, findLocal as findLine, isDone, localScan, paid, rejectedText } from '../lines'
+import { applyQueuedCall, findLocal as findLine, isBlind, isDone, localScan, paid, rejectedText } from '../lines'
+import { useWakeLock } from '../wakeLock'
 import { cachedApi, cacheWriter } from '../offline'
 
 const props = defineProps({ session: String, poItem: String })
@@ -273,6 +282,8 @@ function zoom(src) {
 }
 const online = ref(navigator.onLine)
 let toastTimer = null
+// the screen stays on while the shipment can still be received
+useWakeLock(() => !!(s.value && s.value.editable))
 
 // the lines as the server last sent them, plus what the scans still waiting on the phone add: a scan shows at once
 const lines = computed(() => {
@@ -299,8 +310,8 @@ const percent = computed(() => (counts.value.all ? Math.round((counts.value.done
 const filters = computed(() => {
   const list = [
     { value: 'all', label: __('All'), count: counts.value.all },
-    { value: 'open', label: __('Open'), count: counts.value.open },
-    { value: 'done', label: __('Done'), count: counts.value.done },
+    { value: 'open', label: s.value && s.value.blind ? __('Not counted') : __('Open'), count: counts.value.open },
+    { value: 'done', label: s.value && s.value.blind ? __('Counted') : __('Done'), count: counts.value.done },
   ]
   if (counts.value.issues) list.push({ value: 'issues', label: __('Issues'), count: counts.value.issues, warn: true })
   return list
@@ -329,6 +340,7 @@ function lineHint(l) {
   if (l.mismatch_open) return __('reported: does not match')
   if (l.whole_unit_issue) return __('whole {0} only', [__(l.uom)])
   if (l.needs_expiry) return __('expiry date needed')
+  if (isBlind(l)) return l.received_qty ? __('counted') : __('not counted yet')
   if (!l.received_qty) return __('not scanned')
   const left = l.pending_qty - paid(l)
   const status = left > 0 ? __('{0} to go', [formatNumber(left)]) : __('complete')
@@ -546,7 +558,9 @@ async function onQueueResult({ result: r, lines: serverLines, answer, error }, s
       title: isCase ? __('Added {0} {1} of {2}', [formatNumber(r.qty), __(r.uom), r.item_name]) : __('Added {0}', [r.item_name]),
       subtitle: isCase
         ? __('1 {0} = {1} {2}', [__(r.uom), formatNumber(r.conversion_factor), __(line ? line.stock_uom : '')])
-        : __('{0} of {1}', [formatNumber(r.received_qty), formatNumber(line ? line.pending_qty : 0)]),
+        : !line || isBlind(line)
+          ? __('Counted {0}', [formatNumber(r.received_qty)])
+          : __('{0} of {1}', [formatNumber(r.received_qty), formatNumber(line.pending_qty)]),
       undo: r.client_uuid,
     })
     lastScan.value = { po_item: r.po_item, barcode: scan.barcode || scan.item_code, uom: r.uom, conversion_factor: r.conversion_factor }

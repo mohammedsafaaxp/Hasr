@@ -337,7 +337,7 @@ function hasr_render_review(frm, on_data) {
 				? __("To check: {0}", [data.match_problems.length])
 				: __("Matches the order")
 		}</span>
-				<span>${__("{0} of {1} lines complete", [done, data.lines.length])}</span>
+				${data.blind ? "" : `<span>${__("{0} of {1} lines complete", [done, data.lines.length])}</span>`}
 				<span>${__("Supplier invoice")}: <b>${esc(data.supplier_invoice_no || "—")}</b></span>
 			</div>`;
 		const status_chip = (l) => {
@@ -348,7 +348,7 @@ function hasr_render_review(frm, on_data) {
 			if (l.whole_unit_issue) return `<span class="indicator-pill orange">${__("Not a whole unit")}</span>`;
 			if (l.mismatch_open) return `<span class="indicator-pill orange">${__("Does not match?")}</span>`;
 			if (!l.received_qty) return `<span class="indicator-pill gray">${__("Not received")}</span>`;
-			if (short > 0.000001) return `<span class="indicator-pill gray">${__("{0} short", [fmt(short)])}</span>`;
+			if (!data.blind && short > 0.000001) return `<span class="indicator-pill gray">${__("{0} short", [fmt(short)])}</span>`;
 			return `<span class="indicator-pill green">${__("Complete")}</span>`;
 		};
 		const lines_table = `
@@ -367,8 +367,8 @@ function hasr_render_review(frm, on_data) {
 								? ` · ${__("1 {0} = {1} {2}", [esc(__(l.uom)), fmt(l.conversion_factor), esc(__(l.stock_uom))])}`
 								: ""
 						}</div></td>
-							<td class="hasr-num">${fmt(l.pending_qty)}</td>
-							<td class="hasr-num ${l.received_qty - (l.free_qty || 0) > l.pending_qty ? "text-warning" : ""}"><b>${fmt(l.received_qty)}</b>${
+							<td class="hasr-num">${data.blind ? "—" : fmt(l.pending_qty)}</td>
+							<td class="hasr-num ${!data.blind && l.received_qty - (l.free_qty || 0) > l.pending_qty ? "text-warning" : ""}"><b>${fmt(l.received_qty)}</b>${
 								l.free_qty ? `<div class="small text-success">${__("{0} free (offer)", [fmt(l.free_qty)])}</div>` : ""
 							}${
 								l.rejected_qty

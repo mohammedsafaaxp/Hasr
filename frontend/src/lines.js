@@ -5,7 +5,28 @@ import { gtinCandidates, parseGs1 } from './gs1'
 
 // free goods of a supplier offer are not on the order
 export const paid = (l) => l.received_qty - (l.free_qty || 0)
-export const isDone = (l) => paid(l) >= l.pending_qty
+
+// blind receiving: the server leaves out what was ordered, so a line is only "counted" or "not counted yet"
+export const isBlind = (l) => l.pending_qty === null || l.pending_qty === undefined
+export const isDone = (l) => (isBlind(l) ? l.received_qty > 0 : paid(l) >= l.pending_qty)
+
+/** For the finish sheet: lines that arrived in full, in part, or not at all; blind: counted or not. */
+export function finishCounts(lines) {
+  const c = { full: 0, partial: 0, none: 0, counted: 0, blind: false }
+  for (const l of lines) {
+    if (isBlind(l)) {
+      c.blind = true
+      if (l.received_qty > 0) c.counted++
+      else c.none++
+      continue
+    }
+    const got = paid(l)
+    if (got >= l.pending_qty) c.full++
+    else if (got > 0) c.partial++
+    else c.none++
+  }
+  return c
+}
 
 function round(n) {
   return Math.round(n * 1000) / 1000

@@ -9,6 +9,14 @@
 - Serial-numbered items are refused clearly instead of failing in ERPNext later.
 - The phone records rejected units (quantity, reason, note, photo) and marks serial items.
 - Desk shows "does not match" reports with their photo, to decide them there.
+- **Blind receiving (optional):** Hasr Settings → Blind Receiving, off by default, with a per-supplier choice.
+  The worker's phone gets no ordered quantities and no over-receipt warnings; the supervisor reviews as before.
+  Fixed when the shipment starts.
+- A shipment the supervisor sent back shows as a red *Sent back – fix it* on the home screen, with the note at
+  the top of the shipment.
+- The screen stays on while a shipment or a count zone is open.
+- Arabic: the rejected-goods step's button reads "تم" (no longer "مكتمل", the filter's word); "Send back" and the
+  send-back question use "العادّ" like the rest of the app.
 
 ### Fixes
 - Capping an over-received line takes the excess off its nearest expiry date first, so approval is no longer

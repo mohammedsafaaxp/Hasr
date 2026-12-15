@@ -214,7 +214,7 @@ Scan with camera,المسح بالكاميرا
 Scanned {0},تم مسح {0}
 Search by PO number or supplier,ابحث برقم أمر الشراء أو اسم المورد
 Send at most {0} scans at a time.,أرسل {0} عملية مسح كحد أقصى في المرة الواحدة.
-Send back,إعادة إلى العدّاد
+Send back,إعادة إلى العادّ
 Send to supervisor,إرسال إلى المشرف
 Sending…,جارٍ الإرسال…
 Sent Back,معادة
@@ -281,7 +281,7 @@ Warehouse,المستودع
 Weight,الوزن
 What about the rest?,ماذا عن الكمية المتبقية؟
 What is different?,ما الاختلاف؟
-What should the counter fix?,ما الذي يجب أن يصححه العدّاد؟
+What should the counter fix?,ما الذي يجب أن يصححه العادّ؟
 What was received,ما تم استلامه
 What you received,ما استلمته
 Wrong email or password.,البريد الإلكتروني أو كلمة المرور غير صحيحة.
@@ -292,7 +292,7 @@ You do not have access to these warehouses: {0},ليست لديك صلاحية �
 You do not have access to this warehouse.,ليست لديك صلاحية على هذا المستودع.
 You need permission to create Purchase Receipts.,تحتاج إلى صلاحية إنشاء إيصالات الاستلام.
 You need permission to submit Purchase Receipts.,تحتاج إلى صلاحية اعتماد إيصالات الاستلام.
-You need the Hasr Counter role to use hasr.,تحتاج إلى دور «عدّاد حَصر» لاستخدام حَصر.
+You need the Hasr Counter role to use hasr.,تحتاج إلى دور «عادّ حَصر» (Hasr Counter) لاستخدام حَصر.
 You received this shipment. Another approver has to approve it.,أنت من استلم هذه الشحنة، ويجب أن يعتمدها شخص آخر.
 Your role cannot approve receipts. See Hasr Settings.,دورك لا يسمح باعتماد الاستلام. راجع إعدادات حَصر.
 Zoom,تكبير
@@ -788,3 +788,16 @@ Note (optional),ملاحظة (اختياري)
 Of {0} {1} received. They go to the rejected goods warehouse.,من {0} {1} مستلمة. تذهب إلى مستودع البضاعة المرفوضة.
 Take a photo of the damage,صوّر التلف
 Why?,السبب؟
+Confirm,تم
+Sent back – fix it,أُعيدت – صحّحها
+counted,تم العدّ
+not counted yet,لم يُعدّ بعد
+Not counted yet,لم يُعدّ بعد
+If part of the order did not arrive:,إن لم يصل جزء من الطلب:
+Blind Receiving,الاستلام الأعمى
+Use Hasr Settings,حسب إعدادات حصر
+Blind,أعمى
+Not blind,غير أعمى
+"The worker does not see the ordered quantity: they count what arrived and type it. Over and short are shown only to the supervisor, who decides as usual. A supplier can override this (Supplier → Blind Receiving). Fixed when a shipment starts: changing it later does not change open shipments.",لا يرى العادّ الكمية المطلوبة: يعدّ ما وصل ويكتبه. الزيادة والنقص تظهر للمشرف فقط، ويقرر كالمعتاد. يمكن تغيير ذلك لكل مورّد (المورّد ← الاستلام الأعمى). يُثبَّت عند بدء الشحنة: تغييره لاحقًا لا يغيّر الشحنات المفتوحة.
+"Set when the shipment started, from Hasr Settings or the supplier: the worker did not see the ordered quantities.",حُدّد عند بدء الشحنة من إعدادات حصر أو من المورّد: لم يرَ العادّ الكميات المطلوبة.
+Blind: hasr workers receiving from this supplier do not see the ordered quantities. Use Hasr Settings follows Hasr Settings → Blind Receiving.,أعمى: لا يرى العادّون الذين يستلمون من هذا المورّد الكميات المطلوبة. «حسب إعدادات حصر» يتبع إعدادات حصر ← الاستلام الأعمى.

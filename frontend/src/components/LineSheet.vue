@@ -26,7 +26,7 @@
           </p>
           <p v-if="line.description" class="text-[15px] text-hasr-secondary" dir="auto">{{ line.description }}</p>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
-            <span class="rounded-hasr bg-hasr-surface2 px-2.5 py-1 text-[15px] font-semibold">{{ __('Ordered {0}', [orderedText(line)]) }}</span>
+            <span v-if="!blind" class="rounded-hasr bg-hasr-surface2 px-2.5 py-1 text-[15px] font-semibold">{{ __('Ordered {0}', [orderedText(line)]) }}</span>
             <button type="button" class="text-[13px] text-hasr-info" @click="$emit('details', line.item_code)">{{ __('Item details') }}</button>
           </div>
         </div>
@@ -41,7 +41,7 @@
         <div class="min-w-0 flex-1">
           <h2 class="text-[17px] font-semibold leading-tight" dir="auto">{{ line.item_name }}</h2>
           <p v-if="line.description" class="line-clamp-2 text-[13px] text-hasr-muted" dir="auto">{{ line.description }}</p>
-          <p class="text-sm font-medium">{{ __('Ordered {0}', [orderedText(line)]) }}</p>
+          <p v-if="!blind" class="text-sm font-medium">{{ __('Ordered {0}', [orderedText(line)]) }}</p>
         </div>
         <IconButton :label="__('Close')" @click="$emit('close')"><LucideX class="size-5" /></IconButton>
       </div>
@@ -271,7 +271,7 @@
               :disabled="!!rejectedError"
               @click="go('qty')"
             >
-              {{ __('Done') }}
+              {{ __('Confirm') }}
             </button>
           </div>
         </div>
@@ -371,7 +371,7 @@ import { barcodeRows, orderedText } from '../uom'
 import { feedbackError, feedbackSuccess } from '../sound'
 import { daysUntil, digitsToIso, displayDate, isoToDigits, slotParts } from '../expiry'
 import { gtinCandidates, parseGs1 } from '../gs1'
-import { rejectedProblem, serialMessage } from '../lines'
+import { isBlind, rejectedProblem, serialMessage } from '../lines'
 
 // entry: how the line was opened from a scan ({ checked, uom }): the scan already checked the item and tells the unit
 const props = defineProps({
@@ -440,8 +440,10 @@ const qtyTiles = computed(() => [
   { key: 'qty', label: __('Received (total)'), value: qtyText.value },
   { key: 'free', label: __('Of which free (offer)'), value: freeText.value },
 ])
+// blind receiving: the worker is not told about going over the order; the supervisor sees it
+const blind = computed(() => !!props.line && isBlind(props.line))
 const overBy = computed(() => {
-  if (!props.line) return 0
+  if (!props.line || blind.value) return 0
   return round(props.line.already_received_qty + receivedStock.value - freeStock.value - props.line.allowed_qty)
 })
 
