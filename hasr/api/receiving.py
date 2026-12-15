@@ -4,8 +4,13 @@ import frappe
 
 from hasr import erpnext_adapter as erp
 from hasr import receiving
+from hasr.activity import logged
 from hasr.api import parse_json_arg
 from hasr.permissions import get_allowed_warehouses, require_approver, require_counter, require_supervisor
+
+
+def started_session(result, args):
+	return ("Hasr Receiving Session", result.get("name")) if isinstance(result, dict) else None
 
 
 @frappe.whitelist()
@@ -21,6 +26,7 @@ def list_warehouses():
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", reference=started_session)
 def start_session(purchase_order):
 	require_counter()
 	return receiving.session_payload(receiving.start_session(purchase_order))
@@ -50,6 +56,7 @@ def my_sessions():
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def set_line(session, po_item, received_qty, batches=None, free_qty=None):
 	require_counter()
 	doc = receiving.set_line(session, po_item, received_qty, parse_json_arg(batches), free_qty)
@@ -57,6 +64,7 @@ def set_line(session, po_item, received_qty, batches=None, free_qty=None):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def finish_session(session, supplier_delivery_note=None, remaining_expected=None, supplier_invoice_no=None):
 	require_counter()
 	doc = receiving.finish_session(session, supplier_delivery_note, remaining_expected, supplier_invoice_no)
@@ -64,12 +72,14 @@ def finish_session(session, supplier_delivery_note=None, remaining_expected=None
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def cancel_session(session):
 	require_counter()
 	return receiving.session_payload(receiving.cancel_session(session))
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def report_unknown_barcode(session, barcode, qty=1, note=None, photo=None, client_uuid=None):
 	require_counter()
 	doc = receiving.report_unknown_barcode(session, barcode, qty, note, photo, client_uuid)
@@ -77,6 +87,7 @@ def report_unknown_barcode(session, barcode, qty=1, note=None, photo=None, clien
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def attach_invoice(session, data_url):
 	"""Photo or PDF of the supplier's invoice; moves to the Purchase Receipt when the session is approved."""
 	require_counter()
@@ -85,6 +96,7 @@ def attach_invoice(session, data_url):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def remove_invoice(session, file_name):
 	require_counter()
 	receiving.remove_invoice(session, file_name)
@@ -92,6 +104,7 @@ def remove_invoice(session, file_name):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def report_mismatch(session, po_item, qty, photo, note=None, barcode=None, client_uuid=None):
 	"""The product in hand does not match the item's photo or description."""
 	require_counter()
@@ -109,6 +122,7 @@ def todays_shipments():
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def quick_approve(session):
 	require_approver()
 	return receiving.session_payload(receiving.quick_approve(session))
@@ -122,12 +136,14 @@ def get_review(session):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def decide_line(session, po_item, decision):
 	require_approver()
 	return receiving.session_payload(receiving.decide_line(session, po_item, decision))
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def approve(session, decisions=None, submit=0):
 	require_approver()
 	doc = receiving.approve(session, parse_json_arg(decisions, {}), frappe.utils.cint(submit))
@@ -135,12 +151,14 @@ def approve(session, decisions=None, submit=0):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def send_back(session, note=None):
 	require_approver()
 	return receiving.session_payload(receiving.send_back(session, note))
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Unknown Barcode", arg="name")
 def link_unknown_barcode(name, item_code, uom=None):
 	require_approver()
 	doc = receiving.link_unknown_barcode(name, item_code, uom or None)
@@ -148,12 +166,14 @@ def link_unknown_barcode(name, item_code, uom=None):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Item Mismatch", arg="name")
 def decide_mismatch(name, decision):
 	require_approver()
 	return receiving.session_payload(receiving.decide_mismatch(name, decision))
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Unknown Barcode", arg="name")
 def add_to_order(name, qty, rate=None, expiry_date=None):
 	"""Add an item that is not on the order to the purchase order, and receive it on this shipment."""
 	require_approver()
@@ -161,6 +181,7 @@ def add_to_order(name, qty, rate=None, expiry_date=None):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Unknown Barcode", arg="name")
 def dismiss_unknown_barcode(name):
 	require_approver()
 	doc = receiving.dismiss_unknown_barcode(name)

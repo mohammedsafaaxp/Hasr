@@ -28,6 +28,11 @@ frappe.ui.form.on("Hasr Count Session", {
 		}
 		if (frm.is_new()) return;
 
+		if (frappe.model.can_read("Hasr Activity Log")) {
+			frm.add_custom_button(__("Activity"), () =>
+				frappe.set_route("List", "Hasr Activity Log", { reference_doctype: frm.doctype, reference_name: frm.doc.name })
+			);
+		}
 		if (frm.doc.stock_reconciliation) {
 			frm.add_custom_button(__("Open Stock Reconciliation"), () =>
 				frappe.set_route("Form", "Stock Reconciliation", frm.doc.stock_reconciliation)

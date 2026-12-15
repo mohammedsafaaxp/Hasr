@@ -694,3 +694,24 @@ Type a quantity.,اكتب الكمية.
 Your test count changed a quantity in this stock count. Another approver has to approve it.,عدّ الاختبار الذي أدخلته غيّر كمية في هذا الجرد. يجب أن يعتمده شخص آخر.
 {0} is counted in whole {1}. Type a whole number.,يُعدّ {0} بوحدة {1} كاملة. اكتب عددًا صحيحًا.
 Stock count {0} has not started yet.,الجرد {0} لم يبدأ بعد.
+Hasr Activity Log,سجل نشاط حصر
+"Who did what in hasr, when, from which device, and whether it was done or refused. Written by hasr only.",من فعل ماذا في حصر، ومتى، ومن أي جهاز، وهل تمّ أم رُفض. يكتبه حصر وحده.
+Area,المجال
+Action,الإجراء
+Refused,مرفوض
+Error,خطأ
+Sync,المزامنة
+Scheduler,المجدول
+User,المستخدم
+Reference DocType,نوع المستند المرجعي
+Reference,المرجع
+Purchase Order,أمر الشراء
+Device,الجهاز
+IP Address,عنوان IP
+Duration (ms),المدة (مللي ثانية)
+Details,التفاصيل
+Message,الرسالة
+Error Type,نوع الخطأ
+Activity,النشاط
+The activity log is written by hasr and cannot be edited.,سجل النشاط يكتبه حصر ولا يمكن تعديله.
+The stock freeze reached its maximum time and was lifted.,بلغ تجميد المخزون أقصى مدته فرُفع.

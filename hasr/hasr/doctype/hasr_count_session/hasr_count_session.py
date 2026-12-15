@@ -28,6 +28,11 @@ class HasrCountSession(Document):
 			return
 		frappe.throw(_("A stock count is changed with its buttons once counting has started."), frappe.PermissionError)
 
+	def after_insert(self):
+		from hasr import activity
+
+		activity.log("Count", "create", reference_doctype=self.doctype, reference_name=self.name)
+
 	def on_trash(self):
 		if self.status not in ("Draft", "Cancelled"):
 			frappe.throw(_("Only a draft or cancelled stock count can be deleted."))

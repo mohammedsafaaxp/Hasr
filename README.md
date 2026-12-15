@@ -68,6 +68,9 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - **Locked down:** records change only through hasr's checks, never by editing them directly; uploads are checked.
 - **Separation of duties:** approver roles are a setting, nobody approves what they received, and every line is
   checked against the user's warehouses.
+- **Activity log:** every change made through hasr, on the phone, in Desk or by a scheduled job, is recorded:
+  who, when, from which phone, on which shipment or count, and whether it was done, refused or failed. Nobody
+  can edit it.
 
 **In ERPNext**
 - Purchase Receipts keep the order's unit and link to the order; one row per batch.

@@ -16,6 +16,11 @@ frappe.ui.form.on("Hasr Receiving Session", {
 		const is_supervisor = frappe.user.has_role(["Hasr Supervisor", "System Manager"]);
 		frm.page.set_indicator(__(frm.doc.status), STATUS_COLORS[frm.doc.status] || "gray");
 
+		if (frappe.model.can_read("Hasr Activity Log")) {
+			frm.add_custom_button(__("Activity"), () =>
+				frappe.set_route("List", "Hasr Activity Log", { reference_doctype: frm.doctype, reference_name: frm.doc.name })
+			);
+		}
 		if (frm.doc.purchase_receipt) {
 			frm.add_custom_button(__("Open Purchase Receipt"), () =>
 				frappe.set_route("Form", "Purchase Receipt", frm.doc.purchase_receipt)

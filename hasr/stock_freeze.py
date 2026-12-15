@@ -50,11 +50,24 @@ def validate_sle(doc, method=None):
 
 def release_expired_freezes():
 	"""Hourly: a forgotten count never blocks the warehouse longer than Hasr Settings allows."""
+	from hasr import activity
+
 	expired = frappe.get_all(
-		"Hasr Stock Freeze", filters={"active": 1, "expires_at": ["<", now_datetime()]}, pluck="name"
+		"Hasr Stock Freeze",
+		filters={"active": 1, "expires_at": ["<", now_datetime()]},
+		fields=["name", "count_session", "warehouse"],
 	)
-	for name in expired:
-		frappe.db.set_value("Hasr Stock Freeze", name, {"active": 0, "released_at": now_datetime(), "released_by": "Administrator"})
+	for row in expired:
+		frappe.db.set_value("Hasr Stock Freeze", row.name, {"active": 0, "released_at": now_datetime(), "released_by": "Administrator"})
 	if expired:
 		clear_cache()
+	for session in sorted({r.count_session for r in expired if r.count_session}):
+		activity.log(
+			"Scheduler",
+			"release_expired_freeze",
+			reference_doctype="Hasr Count Session",
+			reference_name=session,
+			message=_("The stock freeze reached its maximum time and was lifted."),
+			details={"freezes": sum(1 for r in expired if r.count_session == session)},
+		)
 	return len(expired)
