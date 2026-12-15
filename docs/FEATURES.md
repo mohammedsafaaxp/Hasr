@@ -93,6 +93,18 @@ received total and *of which free*. 12 received with 2 free means 10 paid and 2 
 
 <img src="screenshots/ar-offer.png" width="230" alt="Free quantity">
 
+### Damaged and rejected goods
+Turned on by naming a **Rejected Goods Warehouse** (quarantine) in **Hasr Settings**. On an item's quantity
+step, *Damaged or rejected* records how many of the received units are refused, why (damaged, expired or short
+shelf life, wrong temperature, other), a note and a photo. They still count as delivered by the supplier; on
+approval they are received into the rejected goods warehouse, apart from good stock, and the photo goes with the
+Purchase Receipt. For batch items the rejected units come off the first expiry date. A shipment with rejected
+goods is always reviewed: it is never approved with one click.
+
+### Serial-numbered items
+hasr does not take serial numbers yet. An item with serial numbers is refused clearly when it is scanned or
+opened: receive it in ERPNext. Stock counts leave serial items out.
+
 ### Supplier invoice
 Before finishing, the worker types the invoice number (required when the setting is on) and can add photos or a
 PDF of the invoice. They go to the Purchase Receipt and, when it is billed, to the Purchase Invoice, where the
@@ -166,8 +178,8 @@ who counted them, also when someone else uses the phone in between.
   test count changed a quantity.
 - Approval creates a **Stock Reconciliation** for the differences only, batch by batch: the balance at that
   moment plus the counted difference, so sales since the count stay in the books. Submit it at once or later; a
-  freeze lasts until it is submitted. hasr keeps the reconciliation's quantities and rates as counted while it
-  is a draft. Cancelling a submitted reconciliation puts the count back to *Pending Approval*.
+  freeze lasts until it is submitted. When it is submitted later, its quantities are worked out again at that
+  moment. A count corrects quantities only: what the stock (or a batch) is worth stays as it is in ERPNext. Cancelling a submitted reconciliation puts the count back to *Pending Approval*.
 - Without a freeze, an item's balance is taken when it is counted, and again when it is recounted, so sales in
   between do not show as a loss.
 
@@ -190,13 +202,18 @@ Open **Hasr Receiving Session** for a shipment in *Pending Approval*.
   added to the purchase order with ERPNext's *Update Items* and received on this shipment.
 - **Unknown barcodes:** link to an item on the order (the barcode is added to the item), or dismiss.
 - **Items that do not match their photo:** compare the expected and received photos, then confirm or remove the quantity.
-- **Send back** with a note, or **Approve and create Purchase Receipt** (draft, or submitted).
+- **Rejected goods:** how many, why, the note and the photo, for every line.
+- **Send back** with a note, or **Approve and create Purchase Receipt** (draft, or submitted). When the worker
+  said the supplier will not send the rest, the approval can also **close the rest of the purchase order**: it is
+  closed when the Purchase Receipt is submitted (ERPNext needs the order open until then), with a comment on the
+  order.
 
 **Today's Shipments** (`/app/hasr-today`) lists the shipments waiting today. One that matches its order exactly
 is approved with one click; the others show why they do not match.
 
 **Separation of duties:** who approves is a setting, nobody approves a shipment they received, and the approver
-needs access to every warehouse on it. A worker only sees the lines of their own warehouses.
+needs access to every warehouse on it. An approver who adds an item to the purchase order sets its quantity and
+rate, so another approver approves that shipment. A worker only sees the lines of their own warehouses.
 
 <img src="screenshots/desk-review.png" width="760" alt="Review in Desk">
 
@@ -207,6 +224,8 @@ needs access to every warehouse on it. A worker only sees the lines of their own
 - **Free goods** as a separate row at price 0 marked free and linked to a **Pricing Rule** for the offer. The
   item's cost is spread over all units (10 paid at 1,000 + 2 free = 833 per unit), and only the paid quantity
   counts as received on the order. An active offer in ERPNext is reused; otherwise hasr records one for that day only.
+- **Rejected goods** as the rejected quantity of their row, in the rejected goods warehouse, with the reason in
+  the remarks.
 - The **supplier invoice** number and files.
 
 ## Security
@@ -219,7 +238,10 @@ needs access to every warehouse on it. A worker only sees the lines of their own
 - **Warehouses.** Workers see their own shipments; supervisors see shipments of the warehouses they have access to.
 - **Settings.** Supervisors can read Hasr Settings; only a System Manager changes them (they decide who approves).
 - **Counts are blind.** The phone never receives system quantities or values; counts change only through hasr's
-  actions once started, and nobody who counted approves.
+  actions once started, and nobody who counted approves. A supervisor who counts or recounts in a count sees it
+  blind too while it is open: the review hides the system quantities, other counts and differences, the form
+  leaves the lines out, and Desk lists and reports leave the count out. A draft count holds only its setup:
+  counts cannot be put in it before it starts.
 - **Uploads.** Invoice files and photos are private files, limited in size, and their content must match their
   type (a renamed HTML file is refused).
 

@@ -65,6 +65,14 @@ def set_line(session, po_item, received_qty, batches=None, free_qty=None):
 
 @frappe.whitelist(methods=["POST"])
 @logged("Receiving", doctype="Hasr Receiving Session")
+def set_rejected(session, po_item, qty, reason=None, note=None, photo=None):
+	"""Of what arrived on a line, how much is damaged or refused, why, and a photo."""
+	require_counter()
+	return receiving.session_payload(receiving.set_rejected(session, po_item, qty, reason, note, photo))
+
+
+@frappe.whitelist(methods=["POST"])
+@logged("Receiving", doctype="Hasr Receiving Session")
 def finish_session(session, supplier_delivery_note=None, remaining_expected=None, supplier_invoice_no=None):
 	require_counter()
 	doc = receiving.finish_session(session, supplier_delivery_note, remaining_expected, supplier_invoice_no)
@@ -144,9 +152,11 @@ def decide_line(session, po_item, decision):
 
 @frappe.whitelist(methods=["POST"])
 @logged("Receiving", doctype="Hasr Receiving Session")
-def approve(session, decisions=None, submit=0):
+def approve(session, decisions=None, submit=0, close_rest=0):
 	require_approver()
-	doc = receiving.approve(session, parse_json_arg(decisions, {}), frappe.utils.cint(submit))
+	doc = receiving.approve(
+		session, parse_json_arg(decisions, {}), frappe.utils.cint(submit), frappe.utils.cint(close_rest)
+	)
 	return receiving.session_payload(doc)
 
 

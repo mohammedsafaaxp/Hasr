@@ -44,6 +44,7 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
   shipment, the worker reports it for the supervisor.
 - **Unknown barcodes and items that do not match their photo** are reported with a picture.
 - **Supplier offers** (a setting): enter how many of the received units were free.
+- **Damaged and rejected goods** (a setting): how many, why and a photo; they go to a quarantine warehouse.
 - **Supplier invoice:** the invoice number (required, a setting) and photos or a PDF of the invoice.
 - **Works offline.** The app opens without a connection; scans and quantities wait on the phone and are sent in
   order when it is back. Each scan carries an ID, so a retry never counts twice.
@@ -51,7 +52,8 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 **Stock counts**
 - **Full or cycle counts** of a warehouse, an item group, a brand, chosen items, items due by **ABC class**, or
   problem items, split into **zones** with one counter each.
-- **Blind**: the phone never shows the system quantity. Batch items are counted per batch.
+- **Blind**: the phone never shows the system quantity, nor does Desk to a supervisor who counts. Batch items are
+  counted per batch.
 - Differences outside tolerance are **recounted by someone else**; the supervisor **test-counts** a sample, and a
   test count that changes a quantity is approved by a second person.
 - Optional **stock freeze** during the count, lifted on approval or after a maximum time.

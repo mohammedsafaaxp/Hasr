@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Receiving
+- **Damaged and rejected goods:** with a Rejected Goods Warehouse set in Hasr Settings, the worker records how
+  many units are refused, why and a photo; approval receives them into that warehouse.
+- **Close the rest of the order** when the supplier will not send it: done when the Purchase Receipt is submitted.
+- Serial-numbered items are refused clearly instead of failing in ERPNext later.
+
+### Fixes
+- A count's Stock Reconciliation submitted later posts the balance of that moment, and no longer re-prices the
+  stock at an old rate.
+- Free goods work with Buying Settings "Purchase Order Required".
+- Queued scans are kept, not lost, when the sign-in expires or the server restarts; sound on iPhone; signing
+  out offline no longer stops the app from opening.
+
+### Security
+- A draft stock count cannot hold counts planted before it starts.
+- A supervisor who counts in a count sees it blind while it is open.
+- An approver who adds an item to the order does not approve that shipment; purchase prices stay off the phone.
+
+### Phone app
+- Instant beep when a known barcode is scanned, offline too; a list of what waits to be sent with "Send now";
+  camera light; larger buttons for gloves.
+
 ### Activity log
 - Every change made through hasr is recorded in **Hasr Activity Log**: receiving, stock counts, scans sent from
   the phone and the scheduled jobs (expired freezes, ABC classes). Each record has the user, the phone, the IP

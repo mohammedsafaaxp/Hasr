@@ -43,7 +43,7 @@ class TestActivityLog(HasrTestCase, FrappeTestCase):
 				if fn in frappe.whitelisted and methods == ["POST"]:
 					self.assertTrue(hasattr(fn, "hasr_activity"), f"{module.__name__}.{name} is not logged")
 					checked += 1
-		self.assertEqual(checked, 28)  # 16 receiving, 1 sync, 11 counting
+		self.assertEqual(checked, 29)  # 17 receiving, 1 sync, 11 counting
 
 	def test_starting_a_shipment_is_logged_with_its_order(self):
 		row = last(action="start_session")

@@ -99,7 +99,7 @@ class TestReceiving(HasrTestCase, FrappeTestCase):
 		sync.push_scans([fx.scan(s["name"], fx.MILK_UNIT), fx.scan(s["name"], fx.MILK_UNIT)])
 		out = api.set_line(s["name"], po_item, 10)
 		self.assertEqual(out["lines"][0]["received_qty"], 10)
-		self.assertNotIn("rejected_qty", out["lines"][0], "no rejected quantity in hasr")
+		self.assertEqual(out["lines"][0]["rejected_qty"], 0, "nothing rejected unless the worker says so")
 		out = sync.push_scans([fx.scan(s["name"], fx.MILK_UNIT)])  # a later scan adds on top
 		self.assertEqual(out["lines"][0]["received_qty"], 11)
 		self.assertRaises(frappe.ValidationError, api.set_line, s["name"], po_item, -1)

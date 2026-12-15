@@ -750,3 +750,25 @@ Quantity typed: {0},الكمية المكتوبة: {0}
 Undo a scan,تراجع عن مسح
 Not counted: {0},لم يُحتسب: {0}
 Tap to close,اضغط للإغلاق
+Rejected (Damaged),المرفوض (التالف)
+"Part of the received quantity that is damaged or refused, in the stock unit. It goes to the rejected goods warehouse.",جزء الكمية المستلمة التالف أو المرفوض، بوحدة المخزون. يذهب إلى مستودع البضاعة المرفوضة.
+Rejection Reason,سبب الرفض
+Damaged,تالف
+Expired or short shelf life,منتهي أو صلاحيته قصيرة
+Wrong temperature,درجة حرارة غير مناسبة
+Rejection Note,ملاحظة الرفض
+Rejection Photo,صورة الرفض
+Close the Rest of the Order,إغلاق باقي الأمر
+Set by the approver when the supplier will not send the rest: the purchase order is closed when the Purchase Receipt is submitted.,يحدده المعتمد عندما لن يرسل المورد الباقي: يُغلق أمر الشراء عند ترحيل إيصال الاستلام.
+Rejected Goods Warehouse,مستودع البضاعة المرفوضة
+"Damaged or refused goods are received into this warehouse (quarantine), apart from good stock. Leave empty to turn off recording rejected goods on the phone.",تُستلم البضاعة التالفة أو المرفوضة في هذا المستودع (الحجر)، بعيدًا عن المخزون السليم. اتركه فارغًا لإيقاف تسجيل المرفوض من الجوال.
+Set the Rejected Goods Warehouse in Hasr Settings to record rejected goods.,حدّد مستودع البضاعة المرفوضة في إعدادات حصر لتسجيل المرفوض.
+The rejected quantity cannot be more than what was received.,لا يمكن أن تكون الكمية المرفوضة أكثر من المستلمة.
+Choose why the goods are rejected.,اختر سبب رفض البضاعة.
+Rejected: {0} {1} of {2} ({3}).,مرفوض: {0} {1} من {2} ({3}).
+Close the rest of the order only when the supplier will not send it.,أغلق باقي الأمر فقط عندما لن يرسله المورد.
+The supplier will not send the rest of purchase order {0}: it was closed when {1} was submitted.,لن يرسل المورد باقي أمر الشراء {0}: أُغلق عند ترحيل {1}.
+Row {0}: {1} has a rejected quantity but no rejected warehouse. Set the Rejected Goods Warehouse in Hasr Settings.,السطر {0}: للصنف {1} كمية مرفوضة بلا مستودع للمرفوض. حدّد مستودع البضاعة المرفوضة في إعدادات حصر.
+{0} rejected: {1},{0} مرفوض: {1}
+Close the rest of the purchase order,إغلاق باقي أمر الشراء
+The worker said the supplier will not send the rest. The order is closed when the Purchase Receipt is submitted.,قال العامل إن المورد لن يرسل الباقي. يُغلق الأمر عند ترحيل إيصال الاستلام.
