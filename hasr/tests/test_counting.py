@@ -494,3 +494,29 @@ class TestDraftCannotHoldCounts(HasrTestCase, FrappeTestCase):
 		started = frappe.get_doc(COUNT, doc.name)
 		self.assertEqual((started.status, len(started.entries)), ("Counting", 0))
 		self.assertNotIn(fx.COUNTER_2, counting.counted_by_users(started))
+
+
+class TestSupervisorWhoCountsIsBlind(HasrTestCase, FrappeTestCase):
+	"""A supervisor given a zone or a recount sees the count like a counter while it is open (owner decision)."""
+
+	def test_system_quantities_are_hidden_from_a_supervisor_who_counts(self):
+		name = new_count(["HASR-MILK"], zones=[{"zone_name": "Aisle 1", "counter": fx.SUPERVISOR_2}])
+		frappe.set_user(fx.SUPERVISOR_2)
+		review = api.review(name)
+		self.assertTrue(review["blind"])
+		self.assertEqual({review["lines"][0][f] for f in ("system_qty", "final_qty", "variance_qty")}, {None})
+		got = frappe.client.get(COUNT, name)
+		self.assertEqual((got["lines"], got["entries"]), ([], []), "the form and /api/resource leave them out")
+		self.assertNotIn(name, frappe.get_list(COUNT, pluck="name"), "not in their Desk list or reports")
+		self.assertFalse(
+			frappe.get_list("Hasr Count Line", filters={"parent": name}, fields=["system_qty"], parent_doctype=COUNT)
+		)
+
+		frappe.set_user(fx.SUPERVISOR)  # who does not count in it sees everything
+		self.assertFalse(api.review(name)["blind"])
+		self.assertIsNotNone(api.review(name)["lines"][0]["system_qty"])
+		self.assertIn(name, frappe.get_list(COUNT, pluck="name"))
+		self.assertIsNotNone(frappe.client.get(COUNT, name)["lines"][0]["system_qty"])
+
+		frappe.set_user("Administrator")
+		self.assertIsNotNone(frappe.get_doc(COUNT, name).lines[0].system_qty, "hasr's own code is not masked")

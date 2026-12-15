@@ -41,6 +41,17 @@ class HasrCountSession(Document):
 		for field in ("frozen_until", "started_at", "closed_at", "approved_by", "approved_at", "stock_reconciliation"):
 			self.set(field, None)
 
+	def apply_fieldlevel_read_permissions(self):
+		"""Every read of the whole count (Desk form, /api/resource, frappe.client.get) passes here: a supervisor
+		who counts in it gets it without its lines and entries while it is open (Frappe would send a hidden
+		number as 0, which reads like a real balance); the review panel shows them masked."""
+		super().apply_fieldlevel_read_permissions()
+		from hasr.counting import is_blind_to
+
+		if is_blind_to(self):
+			self.set("lines", [])
+			self.set("entries", [])
+
 	def after_insert(self):
 		from hasr import activity
 

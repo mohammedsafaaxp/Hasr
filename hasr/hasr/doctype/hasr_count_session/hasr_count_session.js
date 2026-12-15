@@ -76,7 +76,7 @@ function count_render(frm) {
 	frappe.call({ method: HASR_COUNT_API + "review", args: { session: frm.doc.name } }).then((r) => {
 		const data = r.message;
 		const esc = frappe.utils.escape_html;
-		const fmt = (v) => format_number(v, null, 3).replace(/\.?0+$/, "") || "0";
+		const fmt = (v) => (v === null || v === undefined ? "—" : format_number(v, null, 3).replace(/\.?0+$/, "") || "0");
 		const money = (v) => format_currency(v, data.currency);
 		const t = data.totals;
 		count_actions(frm, data);
@@ -125,7 +125,7 @@ function count_render(frm) {
 		const summary = `<div class="hasr-summary">
 			<span>${__("{0} of {1} lines counted", [t.counted, t.lines])}</span>
 			${
-				["Pending Approval", "Approved"].includes(data.status)
+				["Pending Approval", "Approved"].includes(data.status) && !data.blind
 					? `<span>${__("Differences")}: <b>${t.differences}</b></span>
 					   <span>${__("Gain")}: <b class="text-success">${money(t.gain_value)}</b></span>
 					   <span>${__("Loss")}: <b class="text-danger">${money(t.loss_value)}</b></span>`
@@ -133,7 +133,14 @@ function count_render(frm) {
 			}
 		</div>`;
 
-		const show_final = ["Pending Approval", "Approved"].includes(data.status);
+		const show_final = ["Pending Approval", "Approved"].includes(data.status) && !data.blind;
+		const blind = data.blind
+			? `<div class="hasr-card hasr-warn"><div class="hasr-card-body">
+					<div class="hasr-card-title">${__("You count in this stock count")}</div>
+					<div class="text-muted">${__(
+						"So it is blind for you: system quantities, other counts and differences are hidden until it is approved."
+					)}</div></div></div>`
+			: "";
 		const state = (l) => {
 			if (l.needs_recount && !l.recounted) return `<span class="indicator-pill orange">${__("Recount")}</span>`;
 			if (l.test_sample && !l.test_counted) return `<span class="indicator-pill blue">${__("Test count")}</span>`;
@@ -179,7 +186,7 @@ function count_render(frm) {
 				.hasr-num { text-align: end; white-space: nowrap; }
 				.hasr-steps { margin: 8px 0; padding-inline-start: 18px; }
 			</style>
-			${freeze}
+			${blind}${freeze}
 			<h5>${__("Zones")}</h5>
 			${zones}
 			${steps.length ? `<ul class="hasr-steps">${steps.map((s) => `<li>${s}</li>`).join("")}</ul>` : ""}

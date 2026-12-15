@@ -42,6 +42,9 @@ doc_events = {
 	},
 }
 
+# open counts a supervisor counts in stay out of their Desk lists and reports (blind counting)
+permission_query_conditions = {"Hasr Count Session": "hasr.counting.count_query_conditions"}
+
 scheduler_events = {
 	"hourly": ["hasr.stock_freeze.release_expired_freezes"],
 	"weekly": ["hasr.abc.recompute_abc_classes"],

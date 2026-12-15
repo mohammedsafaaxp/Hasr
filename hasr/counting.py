@@ -72,6 +72,38 @@ def counted_by_users(doc) -> set[str]:
 	} | {l.recount_by for l in doc.lines if l.recount_by}
 
 
+OPEN_STATUSES = ("Counting", "Recount", "Pending Approval")
+# what a counter must not see while the count is open: the system's numbers, and what others counted
+BLIND_LINE_FIELDS = (
+	"system_qty", "count_1_qty", "count_2_qty", "test_count_qty", "final_qty", "variance_qty", "variance_value",
+	"within_tolerance", "tolerance_pct", "valuation_rate",
+)
+
+
+def is_blind_to(doc, user=None) -> bool:
+	"""A supervisor who counts or recounts in this count sees it like a counter while it is open: blind."""
+	user = user or frappe.session.user
+	return doc.status in OPEN_STATUSES and user in counted_by_users(doc)
+
+
+def mask_lines(doc):
+	for line in doc.lines:
+		for field in BLIND_LINE_FIELDS:
+			line.set(field, None)
+
+
+def count_query_conditions(user=None):
+	"""Desk lists and reports (child-table columns included) leave out open counts the user counts in, so their
+	system quantities cannot be read there; the count's form and review are masked for them instead."""
+	user = frappe.db.escape(user or frappe.session.user)
+	statuses = ", ".join(frappe.db.escape(s) for s in OPEN_STATUSES)
+	return f"""not (`tabHasr Count Session`.status in ({statuses}) and (
+		exists (select 1 from `tabHasr Count Zone` z where z.parent = `tabHasr Count Session`.name
+			and z.parenttype = 'Hasr Count Session' and z.counter = {user})
+		or exists (select 1 from `tabHasr Count Line` l where l.parent = `tabHasr Count Session`.name
+			and l.parenttype = 'Hasr Count Session' and l.recount_by = {user})))"""
+
+
 def deciding_test_counters(doc) -> set[str]:
 	"""Supervisors whose test count replaced what the counters counted: they set a final quantity themselves."""
 	decided = {
@@ -557,9 +589,13 @@ def cancel(name):
 
 
 def review(name):
-	"""What the supervisor sees in Desk; quantities included."""
+	"""What the supervisor sees in Desk; quantities included, unless they count in this count (then it is blind
+	for them until it is approved)."""
 	doc = get_count_doc(name)
 	check_count_supervisor(doc)
+	blind = is_blind_to(doc)
+	if blind:
+		mask_lines(doc)
 	lines = doc.lines
 	differences = [l for l in lines if abs(flt(l.variance_qty)) > EPSILON]
 	return {
@@ -585,7 +621,7 @@ def review(name):
 			"unassigned_recount": len([l for l in lines if l.needs_recount and not l.recount_by]),
 			"test_sample": len([l for l in lines if l.test_sample]),
 			"test_counted": len([l for l in lines if l.test_counted]),
-			"differences": len(differences),
+			"differences": None if blind else len(differences),
 			"missing_reasons": len([l for l in differences if not l.reason]),
 			"variance_value": sum(flt(l.variance_value) for l in differences),
 			"gain_value": sum(flt(l.variance_value) for l in differences if flt(l.variance_value) > 0),
@@ -599,21 +635,21 @@ def review(name):
 				"batch_no": l.batch_no,
 				"stock_uom": l.stock_uom,
 				"abc_class": l.abc_class,
-				"system_qty": flt(l.system_qty),
-				"count_1_qty": flt(l.count_1_qty),
+				"system_qty": None if blind else flt(l.system_qty),
+				"count_1_qty": None if blind else flt(l.count_1_qty),
 				"counted": l.counted,
 				"needs_recount": l.needs_recount,
 				"recount_by": l.recount_by,
-				"count_2_qty": flt(l.count_2_qty),
+				"count_2_qty": None if blind else flt(l.count_2_qty),
 				"recounted": l.recounted,
 				"test_sample": l.test_sample,
-				"test_count_qty": flt(l.test_count_qty),
+				"test_count_qty": None if blind else flt(l.test_count_qty),
 				"test_counted": l.test_counted,
-				"final_qty": flt(l.final_qty),
-				"variance_qty": flt(l.variance_qty),
-				"variance_value": flt(l.variance_value),
+				"final_qty": None if blind else flt(l.final_qty),
+				"variance_qty": None if blind else flt(l.variance_qty),
+				"variance_value": None if blind else flt(l.variance_value),
 				"within_tolerance": l.within_tolerance,
-				"tolerance_pct": flt(l.tolerance_pct),
+				"tolerance_pct": None if blind else flt(l.tolerance_pct),
 				"reason": l.reason,
 				"reason_note": l.reason_note,
 				"added_by_counter": l.added_by_counter,
@@ -621,6 +657,7 @@ def review(name):
 			for l in lines
 		],
 		"reasons": list(REASONS),
+		"blind": blind,
 		"approval_block_reason": approval_block_reason(doc),
 		"currency": frappe.get_cached_value("Company", doc.company, "default_currency") if doc.company else None,
 	}
