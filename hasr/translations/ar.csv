@@ -723,3 +723,5 @@ Added to the Order By,أضافه إلى الأمر
 Approvers who added items to the purchase order from the review. They cannot approve this shipment.,المعتمدون الذين أضافوا أصنافًا إلى أمر الشراء من المراجعة. لا يمكنهم اعتماد هذه الشحنة.
 You count in this stock count,أنت تعدّ في هذا الجرد
 "So it is blind for you: system quantities, other counts and differences are hidden until it is approved.",لذلك هو أعمى بالنسبة لك: كميات النظام وعدّ الآخرين والفروقات مخفية حتى يُعتمد.
+"{0} has serial numbers. Count it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. اجرده في ERPNext وليس في حصر.
+"{0} has serial numbers. Receive it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. استلمه في ERPNext وليس في حصر.

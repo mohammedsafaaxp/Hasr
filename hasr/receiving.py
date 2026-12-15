@@ -382,9 +382,21 @@ def split_free(batches, free_qty) -> list[dict]:
 	return rows
 
 
+def is_serial_item(item_code) -> bool:
+	return bool(frappe.get_cached_value("Item", item_code, "has_serial_no"))
+
+
+def serial_refusal(item_code, item_name=None) -> str:
+	"""hasr does not take serial numbers yet (owner decision): say so before anything is counted, instead of the
+	Purchase Receipt failing in ERPNext later."""
+	return _("{0} has serial numbers. Receive it in ERPNext, not in hasr.").format(item_name or item_code)
+
+
 def set_line(session, po_item, received_qty, batches=None, free_qty=None):
 	doc = get_editable_session(session)
 	line = doc.get_line(po_item)
+	if is_serial_item(line.item_code) and parse_qty(received_qty):
+		frappe.throw(serial_refusal(line.item_code, line.item_name))
 	received_qty = parse_qty(received_qty)
 	if free_qty is not None:
 		free_qty = parse_qty(free_qty)
@@ -665,6 +677,10 @@ def _resolve_typed_item(scan):
 
 
 def apply_item_qty(doc, scan, uuid, resolved, qty):
+	if is_serial_item(resolved.item_code):
+		msg = serial_refusal(resolved.item_code, resolved.item_name)
+		_log_scan(doc, scan, uuid, "Rejected", msg, resolved, qty=qty)
+		return {"client_uuid": uuid, "status": "rejected", "code": "serial_item", "message": msg, "item_code": resolved.item_code}
 	line = _match_line(doc, resolved.item_code, scan.po_item)
 	if not line:
 		code, note = not_on_order_reason(doc, resolved.item_code)
@@ -770,6 +786,8 @@ def identify(session, code):
 		return {"status": "unknown", "barcode": code, "message": _("Barcode {0} is not linked to any item.").format(code)}
 	if resolved.disabled:
 		return {"status": "disabled", "message": _("Item {0} is disabled.").format(resolved.item_code)}
+	if is_serial_item(resolved.item_code):
+		return {"status": "serial_item", "message": serial_refusal(resolved.item_code, resolved.item_name)}
 	line = _match_line(doc, resolved.item_code)
 	if line:
 		# a typed item code says nothing about the unit; a barcode does
@@ -1384,6 +1402,9 @@ def approve(session, decisions=None, submit=False):
 	if missing_expiry:
 		frappe.throw(_("Enter the expiry date for: {0}").format(", ".join(missing_expiry)), title=_("Expiry date needed"))
 	check_whole_units(doc)
+	serial = [l.item_name or l.item_code for l in doc.lines if flt(l.received_qty) and is_serial_item(l.item_code)]
+	if serial:
+		frappe.throw(serial_refusal(", ".join(serial)))
 	if frappe.db.exists(MISMATCH, {"session_doctype": SESSION, "session": doc.name, "status": "Open"}):
 		frappe.throw(_("Decide on the reported item mismatches first."), title=_("Needs your decision"))
 
