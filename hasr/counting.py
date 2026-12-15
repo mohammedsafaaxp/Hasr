@@ -167,7 +167,8 @@ def scope_items(doc) -> list[str]:
 		items = problem_items(wh)
 	else:
 		frappe.throw(_("Choose what to count."))
-	stock = set(erp_count.stock_items({"name": ["in", list(items) or [""]]}))
+	# serial-numbered items are counted in ERPNext, by serial number (hasr does not take serial numbers yet)
+	stock = set(erp_count.stock_items({"name": ["in", list(items) or [""]], "has_serial_no": 0}))
 	return sorted(i for i in dict.fromkeys(items) if i in stock)
 
 
@@ -817,6 +818,8 @@ def identify(name, code):
 		return {"status": "unknown", "barcode": code, "message": _("Barcode {0} is not linked to any item.").format(code)}
 	if resolved.disabled:
 		return {"status": "rejected", "message": _("Item {0} is disabled.").format(resolved.item_code)}
+	if frappe.get_cached_value("Item", resolved.item_code, "has_serial_no"):
+		return {"status": "rejected", "message": _("{0} has serial numbers. Count it in ERPNext, not in hasr.").format(resolved.item_name)}
 	in_count = any(l.item_code == resolved.item_code for l in doc.lines)
 	if not in_count and not (doc.scope_type == "Warehouse" and doc.status == "Counting"):
 		return {
@@ -855,9 +858,13 @@ def set_count(name, item_code, qty, batch_no=None, client_uuid=None, counted_at=
 	if zone and zone.handed_over:
 		frappe.throw(_("You handed over zone {0}; it can no longer be changed.").format(zone.zone_name))
 	qty = parse_qty(qty)
-	item = frappe.db.get_value("Item", item_code, ["item_name", "has_batch_no", "is_stock_item", "disabled"], as_dict=True)
+	item = frappe.db.get_value(
+		"Item", item_code, ["item_name", "has_batch_no", "has_serial_no", "is_stock_item", "disabled"], as_dict=True
+	)
 	if not item or not item.is_stock_item:
 		frappe.throw(_("Item {0} not found.").format(item_code))
+	if item.has_serial_no:
+		frappe.throw(_("{0} has serial numbers. Count it in ERPNext, not in hasr.").format(item.item_name))
 	check_whole_units(item_code, item.item_name, qty)
 	batch_no = (batch_no or "").strip() or None
 	if item.has_batch_no and not batch_no:
