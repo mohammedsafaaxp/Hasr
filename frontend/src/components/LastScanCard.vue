@@ -21,7 +21,7 @@
       <button
         v-if="editable"
         type="button"
-        class="inline-flex h-10 items-center gap-1.5 rounded-hasr bg-hasr-warning-bg px-3 text-[14px] font-medium text-hasr-warning"
+        class="inline-flex h-12 items-center gap-1.5 rounded-hasr bg-hasr-warning-bg px-3 text-[14px] font-medium text-hasr-warning"
         @click="$emit('mismatch')"
       >
         <LucideScanSearch class="size-4" />{{ __('Does not match?') }}

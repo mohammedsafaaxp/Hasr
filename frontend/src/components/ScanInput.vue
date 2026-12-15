@@ -1,7 +1,7 @@
 <template>
   <form class="flex items-center gap-3" @submit.prevent="submit">
     <label
-      class="flex h-11 flex-1 items-center gap-2 rounded-hasr bg-hasr-surface2 px-3 ring-hasr-ink focus-within:ring-[1.5px]"
+      class="flex h-12 flex-1 items-center gap-2 rounded-hasr bg-hasr-surface2 px-3 ring-hasr-ink focus-within:ring-[1.5px]"
       :class="disabled ? 'opacity-50' : ''"
     >
       <LucideScanBarcode class="size-5 shrink-0 text-hasr-secondary" />
@@ -9,6 +9,7 @@
         ref="input"
         v-model="code"
         type="text"
+        :inputmode="typing ? 'text' : 'none'"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -17,7 +18,8 @@
         :placeholder="__('Scan or type a barcode')"
         :aria-label="__('Scan or type a barcode')"
         class="h-full w-full min-w-0 border-0 bg-transparent p-0 text-[15px] placeholder:text-hasr-muted focus:ring-0"
-        @blur="refocusSoon"
+        @blur="onBlur"
+        @pointerdown="startTyping"
       />
     </label>
     <IconButton :label="__('Type item code')" :disabled="disabled" @click="$emit('type')">
@@ -38,6 +40,25 @@ const props = defineProps({ active: { type: Boolean, default: true }, disabled: 
 const emit = defineEmits(['scan', 'camera', 'type'])
 const input = ref(null)
 const code = ref('')
+// inputmode none until the worker taps the field: a hardware scanner still types here, but holding focus no longer
+// pops up the phone keyboard over the screen
+const typing = ref(false)
+
+function startTyping() {
+  if (typing.value) return
+  typing.value = true
+  // the keyboard only reads inputmode on focus
+  input.value?.blur()
+  setTimeout(() => input.value?.focus(), 0)
+}
+
+function onBlur() {
+  // looked at after startTyping has focused the field again, so its own blur does not turn typing off
+  setTimeout(() => {
+    if (document.activeElement !== input.value) typing.value = false
+  }, 100)
+  refocusSoon()
+}
 
 function submit() {
   const value = code.value.trim()
