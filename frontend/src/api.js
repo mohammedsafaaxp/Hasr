@@ -3,9 +3,10 @@ import { __, lang } from './i18n'
 
 const BASE = 'hasr.api.'
 
-// `_lang` makes Frappe answer (errors included) in the app's language, not the user's Desk language
+// `_lang` makes Frappe answer (errors included) in the app's language, not the user's Desk language;
+// `_device` tells the activity log which phone made the change
 export function api(method, args = {}) {
-  return call(BASE + method, { ...args, _lang: lang.value })
+  return call(BASE + method, { ...args, _lang: lang.value, _device: deviceId() })
 }
 
 /** No answer from the server at all (offline, or the server is down); an error the server sent has a status. */

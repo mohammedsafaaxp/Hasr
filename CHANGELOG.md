@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Activity log
+- Every change made through hasr is recorded in **Hasr Activity Log**: receiving, stock counts, scans sent from
+  the phone and the scheduled jobs (expired freezes, ABC classes). Each record has the user, the phone, the IP
+  address, the shipment or count, its purchase order or warehouse, how long it took and whether it was done,
+  refused or failed.
+- A refused or failed action changes nothing, and its record is kept, so a supervisor sees what was tried.
+- Photos and invoice files are never copied into the log. Nobody can edit the log by hand; Log Settings clears
+  records after a year by default.
+- An **Activity** button on shipments and stock counts in Desk.
+
 ## 1.0.0 — 2026-11-10
 
 First public release. Works on ERPNext v15 and v16, in English and Arabic.

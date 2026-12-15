@@ -203,6 +203,25 @@ needs access to every warehouse on it. A worker only sees the lines of their own
 - **Uploads.** Invoice files and photos are private files, limited in size, and their content must match their
   type (a renamed HTML file is refused).
 
+## Activity log
+
+Every change made through hasr leaves one record in **Hasr Activity Log** (Desk → search "Hasr Activity Log",
+or the **Activity** button on a shipment or a stock count):
+
+- **Who and where:** the user, the phone that sent it (each phone has its own ID; Desk shows "Desk"), and the
+  IP address.
+- **What:** the area (Receiving, Count, Sync, Scheduler), the action (start a shipment, set a line, approve, start
+  a count, push scans, lift an expired freeze...) and the shipment or count it worked on, with its purchase order
+  or warehouse for filtering.
+- **How it ended:** *Done*, *Refused* (a rule or a permission said no, with the message the user saw) or *Error*
+  (something unexpected, with its type). A refused or failed action changes nothing, but its record is kept.
+- **Details:** the values that were sent, shortened. Photos and invoice files are never copied into the log, only
+  their size; a batch of scans shows how many were applied, duplicates or rejected.
+
+Supervisors and System Managers can read and export it; nobody can edit, add or delete records by hand, not even
+a System Manager. Records older than a year are deleted by ERPNext's daily clean-up; change the period in
+**Log Settings**.
+
 ## Settings
 
 **Hasr Settings** explains each option on the page. Only a System Manager changes them:

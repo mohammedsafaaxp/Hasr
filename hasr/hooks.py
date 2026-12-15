@@ -47,6 +47,9 @@ scheduler_events = {
 	"weekly": ["hasr.abc.recompute_abc_classes"],
 }
 
+# the activity log keeps a year by default; change it in Log Settings
+default_log_clearing_doctypes = {"Hasr Activity Log": 365}
+
 after_install = "hasr.install.after_install"
 after_migrate = "hasr.install.after_migrate"
 

@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { call } from 'frappe-ui'
 import { lang } from './i18n'
-import { isNetworkError } from './api'
+import { deviceId, isNetworkError } from './api'
 import { session as signedIn } from './session'
 
 /**
@@ -58,8 +58,8 @@ export function createScanQueue(session, onResult) {
         try {
           // other changes made while offline (a typed line, a count) wait here too, in order with the scans
           out = scan.method
-            ? { answer: await call(`hasr.api.${scan.method}`, { ...scan.args, _lang: lang.value }) }
-            : await call('hasr.api.sync.push_scans', { scans: [scan], _lang: lang.value })
+            ? { answer: await call(`hasr.api.${scan.method}`, { ...scan.args, _lang: lang.value, _device: deviceId() }) }
+            : await call('hasr.api.sync.push_scans', { scans: [scan], _lang: lang.value, _device: deviceId() })
         } catch (e) {
           if (isNetworkError(e)) {
             offline.value = true
