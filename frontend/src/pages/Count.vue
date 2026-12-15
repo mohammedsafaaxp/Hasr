@@ -12,11 +12,13 @@
             {{ c.round === 'Recount' ? __('Recount') : __('Zone {0}', [c.zone]) }}
           </p>
         </div>
-        <Pill v-if="queue && queue.pending.value.length" :theme="queue.offline.value || !online ? 'orange' : 'gray'">
-          <LucideCloudOff v-if="queue.offline.value || !online" class="size-4" />
-          <LucideLoader v-else class="size-4 animate-spin" />
-          {{ __('{0} waiting', [queue.pending.value.length]) }}
-        </Pill>
+        <button v-if="queue && queue.pending.value.length" type="button" class="flex h-11 shrink-0 items-center" :aria-label="__('Waiting to be sent')" @click="queueOpen = true">
+          <Pill :theme="queue.offline.value || queue.paused.value || !online ? 'orange' : 'gray'">
+            <LucideCloudOff v-if="queue.offline.value || queue.paused.value || !online" class="size-4" />
+            <LucideLoader v-else class="size-4 animate-spin" />
+            {{ __('{0} waiting', [queue.pending.value.length]) }}
+          </Pill>
+        </button>
         <Pill v-else-if="!online" theme="orange"><LucideCloudOff class="size-4" />{{ __('Offline') }}</Pill>
       </div>
 
@@ -70,13 +72,13 @@
     </ul>
 
     <footer v-if="c && c.editable && c.round === 'Count'" class="sticky bottom-0 space-y-3 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-      <ScanToast :toast="toast" />
+      <ScanToast :toast="toast" @dismiss="toast = null" />
       <button type="button" class="h-12 w-full rounded-hasr bg-hasr-ink text-[16px] font-medium text-white" @click="handOverOpen = true">
         {{ __('Finish zone and hand over') }}
       </button>
     </footer>
     <footer v-else-if="c" class="sticky bottom-0 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-      <ScanToast :toast="toast" />
+      <ScanToast :toast="toast" @dismiss="toast = null" />
     </footer>
 
     <CountSheet
@@ -89,6 +91,7 @@
       @details="(code) => router.push({ name: 'ItemDetails', params: { itemCode: code } })"
     />
     <CameraSheet v-model:open="cameraOpen" @scan="onScan" />
+    <QueueSheet v-model:open="queueOpen" :queue="queue" :describe="describeEntry" />
     <Sheet v-model:open="handOverOpen" :label="__('Finish zone and hand over')">
       <div class="space-y-4 pb-2">
         <h2 class="text-lg font-semibold">{{ __('Finish zone {0}?', [c ? c.zone : '']) }}</h2>
@@ -117,6 +120,7 @@ import CameraSheet from '../components/CameraSheet.vue'
 import CountSheet from '../components/CountSheet.vue'
 import Sheet from '../components/Sheet.vue'
 import QueueNotice from '../components/QueueNotice.vue'
+import QueueSheet from '../components/QueueSheet.vue'
 import { api, errorMessage, isNetworkError, uuid4 } from '../api'
 import { cachedApi, cacheWriter } from '../offline'
 import { createScanQueue } from '../scanQueue'
@@ -133,6 +137,7 @@ const search = ref('')
 const searchOpen = ref(false)
 const cameraOpen = ref(false)
 const handOverOpen = ref(false)
+const queueOpen = ref(false)
 const handingOver = ref(false)
 const handOverError = ref('')
 const activeItem = ref(null)
@@ -142,7 +147,7 @@ const online = ref(navigator.onLine)
 const queue = shallowRef(null)
 let toastTimer = null
 
-const sheetOpen = computed(() => !!(activeItem.value || cameraOpen.value || handOverOpen.value))
+const sheetOpen = computed(() => !!(activeItem.value || cameraOpen.value || handOverOpen.value || queueOpen.value))
 const showList = computed(() => c.value && (c.value.entry_method === 'List' || c.value.round === 'Recount'))
 
 // what this person counted, "item|batch" → qty: the server's answer plus counts still waiting on the phone
@@ -178,10 +183,19 @@ const shownItems = computed(() => {
   return items.slice(0, 300)
 })
 
+// t.sticky: stays until the worker taps it (a count the server refused)
 function showToast(t) {
   toast.value = t
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => (toast.value = null), t.error ? 6000 : 4000)
+  if (!t.sticky) toastTimer = setTimeout(() => (toast.value = null), t.error ? 6000 : 4000)
+}
+
+/** One waiting count in words, for the waiting list. */
+function describeEntry(q) {
+  const a = q.args || {}
+  const item = c.value && c.value.items.find((i) => i.item_code === a.item_code)
+  const batch = a.batch_no ? ` · ${a.batch_no}` : ''
+  return { title: item ? item.item_name : a.item_code || '', subtitle: `${__('Counted {0}', [formatNumber(a.qty)])}${batch}` }
 }
 
 async function load() {
@@ -199,8 +213,10 @@ async function load() {
 
 function onQueueResult({ answer, error }, entry) {
   if (error) {
+    // the count shown on the phone goes back to what the server has (the entry has left the queue)
     feedbackError()
-    showToast({ title: errorMessage(error), error: true })
+    const item = c.value && c.value.items.find((i) => i.item_code === entry.args?.item_code)
+    showToast({ title: errorMessage(error), subtitle: item ? __('Not counted: {0}', [item.item_name]) : '', error: true, sticky: true })
     load()
     return
   }

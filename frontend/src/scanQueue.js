@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { call } from 'frappe-ui'
 import { lang } from './i18n'
-import { checkSignedIn, classifyError, signInExpired } from './api'
+import { checkSignedIn, classifyError, errorMessage, signInExpired } from './api'
 import { evictCache } from './offline'
 import { session as signedIn } from './session'
 
@@ -14,6 +14,9 @@ import { session as signedIn } from './session'
  * Only a real refusal from the server (a ValidationError, a permission hasr itself refuses) drops a scan, and
  * that is reported to the page. No answer, a timeout or a server error keeps it and retries with a growing
  * pause; an expired sign-in keeps the whole queue and pauses it (signInExpired) until the person signs in again.
+ *
+ * Each entry may carry `_local`, what only the phone needs: when it was queued, the last error trying to send it,
+ * and `optimistic` (the quantity a page already shows for it). `_local` is never sent to the server.
  *
  * The queue belongs to the person who is signed in: what one worker scanned without a connection is never
  * sent under the name of the next person to use the phone. It waits until its owner signs in again.
@@ -41,6 +44,23 @@ export function pendingCount(user = signedIn.user) {
   } catch (e) {
     return 0
   }
+}
+
+/**
+ * What the waiting scans add to each receiving line, po_item → stock qty, as the page shows it before the server
+ * answers. A quantity typed for the line (set_line) replaces everything scanned for it before.
+ */
+export function queuedReceipts(pending) {
+  const out = {}
+  for (const q of pending || []) {
+    if (q.method === 'receiving.set_line') {
+      if (q.args && q.args.po_item in out) out[q.args.po_item] = 0
+      continue
+    }
+    const o = q._local && q._local.optimistic
+    if (o) out[o.po_item] = (out[o.po_item] || 0) + o.qty
+  }
+  return out
 }
 
 export function createScanQueue(session, onResult) {
@@ -94,9 +114,22 @@ export function createScanQueue(session, onResult) {
     storageFull.value = true
   }
 
-  function add(scan) {
-    pending.value = [...pending.value, scan]
+  function add(scan, local = {}) {
+    pending.value = [...pending.value, { ...scan, _local: { queued_at: Date.now(), ...local } }]
     save()
+    flush()
+  }
+
+  // what went wrong the last time the first entry was tried, kept with it for the waiting list
+  function noteError(e) {
+    const [first, ...rest] = pending.value
+    pending.value = [{ ...first, _local: { ...(first._local || {}), last_error: errorMessage(e), tried_at: Date.now() } }, ...rest]
+    save()
+  }
+
+  /** "Send now": try at once, without waiting out the pause. */
+  function retryNow() {
+    delay = FIRST_DELAY
     flush()
   }
 
@@ -107,7 +140,8 @@ export function createScanQueue(session, onResult) {
     delay = Math.min(delay * 2, MAX_DELAY)
   }
 
-  function send(scan) {
+  function send(entry) {
+    const { _local, ...scan } = entry
     // other changes made while offline (a typed line, a count) wait here too, in order with the scans
     return scan.method
       ? call(`hasr.api.${scan.method}`, { ...scan.args, _lang: lang.value }).then((answer) => ({ answer }))
@@ -131,6 +165,7 @@ export function createScanQueue(session, onResult) {
             const who = await checkSignedIn(signedIn.user)
             kind = who === 'yes' ? 'refused' : who === 'no' ? 'auth' : 'transient'
           }
+          if (kind !== 'refused') noteError(e)
           if (kind === 'transient') {
             offline.value = true
             retryLater()
@@ -166,5 +201,5 @@ export function createScanQueue(session, onResult) {
     clearTimeout(retryTimer)
   }
 
-  return { pending, offline, paused, add, flush, stop }
+  return { pending, offline, paused, add, flush, retryNow, stop }
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('frappe-ui', () => ({ call: vi.fn() }))
 
 const { call } = await import('frappe-ui')
-const { createScanQueue, pendingCount, storageFull } = await import('../src/scanQueue')
+const { createScanQueue, pendingCount, queuedReceipts, storageFull } = await import('../src/scanQueue')
 const { session } = await import('../src/session')
 const { signInExpired, errorMessage } = await import('../src/api')
 
@@ -236,5 +236,62 @@ describe('scan queue', () => {
     q.stop()
     expect(storageFull.value).toBe(true)
     expect(q.pending.value).toHaveLength(1)
+  })
+})
+
+describe('waiting list details', () => {
+  it('never sends what only the phone needs', async () => {
+    server({})
+    const q = createScanQueue('S1', vi.fn())
+    q.add(scan(1), { optimistic: { po_item: 'p1', qty: 12 } })
+    await settle()
+    const sentScan = call.mock.calls[0][1].scans[0]
+    expect(sentScan).toEqual(scan(1))
+    expect(sentScan._local).toBeUndefined()
+  })
+
+  it('keeps when it was queued and the last error, and "Send now" tries at once', async () => {
+    let down = true
+    const sent = server({ next: () => (down ? networkError() : null) })
+    const q = createScanQueue('S1', vi.fn())
+    q.add(scan(1))
+    await settle()
+    const local = q.pending.value[0]._local
+    expect(local.queued_at).toBe(Date.now())
+    expect(local.last_error).toBe('No connection. Try again.')
+    expect(stored('hasr_queue_ana@example.com_S1')[0]._local.last_error).toBe('No connection. Try again.')
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(1000) // waiting out a 4 s pause now
+    expect(sent).toHaveLength(2)
+    down = false
+    q.retryNow()
+    await settle()
+    expect(sent).toHaveLength(3)
+    expect(q.pending.value).toEqual([])
+  })
+
+  it('a refused scan takes its on-screen count back with it', async () => {
+    server({ next: () => httpError(417, 'ValidationError', 'Expired goods cannot be received.') })
+    const onResult = vi.fn()
+    const q = createScanQueue('S1', onResult)
+    q.add(scan(1), { optimistic: { po_item: 'p1', qty: 1 } })
+    expect(queuedReceipts(q.pending.value)).toEqual({ p1: 1 })
+    await settle()
+    expect(queuedReceipts(q.pending.value)).toEqual({})
+    expect(onResult.mock.calls[0][1]._local.optimistic).toEqual({ po_item: 'p1', qty: 1 })
+  })
+})
+
+describe('queuedReceipts', () => {
+  const opt = (po_item, qty) => ({ client_uuid: 'x', _local: { optimistic: { po_item, qty } } })
+  it('adds up what the waiting scans count per line', () => {
+    expect(queuedReceipts([opt('a', 1), opt('a', 12), opt('b', 1), { client_uuid: 'y', barcode: 'z' }])).toEqual({ a: 13, b: 1 })
+  })
+  it('a typed quantity for the line replaces the scans before it', () => {
+    const typed = { method: 'receiving.set_line', args: { po_item: 'a', received_qty: 5 } }
+    expect(queuedReceipts([opt('a', 3), typed, opt('a', 1)])).toEqual({ a: 1 })
+  })
+  it('is empty without a queue', () => {
+    expect(queuedReceipts(null)).toEqual({})
   })
 })
