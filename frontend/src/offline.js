@@ -109,6 +109,8 @@ export function registerServiceWorker() {
         () => import('./pages/ItemDetails.vue'),
         () => import('./pages/CountList.vue'),
         () => import('./pages/Count.vue'),
+        () => import('./pages/ReviewList.vue'),
+        () => import('./pages/Review.vue'),
       ])
         page().catch(() => {})
     })
