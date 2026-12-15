@@ -697,6 +697,8 @@ Stock count {0} has not started yet.,الجرد {0} لم يبدأ بعد.
 Sign in again. {0} scans are kept on this phone.,سجّل الدخول مرة أخرى. {0} من عمليات المسح محفوظة على هذا الهاتف.
 Your sign-in has expired. Sign in again.,انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.
 "The phone storage is full. Waiting scans are kept only while the app stays open: do not close it, connect to send them.",ذاكرة الهاتف ممتلئة. عمليات المسح المنتظرة محفوظة فقط ما دام التطبيق مفتوحًا: لا تغلقه، واتصل بالشبكة لإرسالها.
+Loading…,جارٍ التحميل…
+PDF,PDF
 Sign out anyway,تسجيل الخروج على أي حال
 Sign out?,تسجيل الخروج؟
 Stay signed in,البقاء متصلًا
