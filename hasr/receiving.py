@@ -619,14 +619,18 @@ def push_scans(scans):
 		scan = frappe._dict(scan)
 		savepoint = "hasr_scan"
 		frappe.db.savepoint(savepoint)
+		# the database goes back to the savepoint on a failure; the sessions held here must go back with it
+		kept = {name: [(l.batches_json, l.manual_adjust_qty) for l in d.lines] for name, d in touched.items()}
 		try:
 			result = _apply_scan(scan, touched)
 		except (frappe.DuplicateEntryError, frappe.UniqueValidationError):
 			# a concurrent request logged the same client_uuid first
+			_restore(touched, kept)
 			frappe.db.rollback(save_point=savepoint)
 			frappe.clear_messages()
 			result = _duplicate_result(scan.client_uuid)
 		except frappe.ValidationError as e:
+			_restore(touched, kept)
 			frappe.db.rollback(save_point=savepoint)
 			frappe.clear_messages()
 			result = {"client_uuid": scan.client_uuid, "status": "rejected", "code": "invalid", "message": str(e)}
@@ -637,6 +641,17 @@ def push_scans(scans):
 		doc.save(ignore_permissions=True)
 		lines.extend(session_payload(doc)["lines"])
 	return {"results": results, "lines": lines}
+
+
+def _restore(touched, kept):
+	for name in list(touched):
+		if name not in kept:
+			touched.pop(name)  # loaded by the scan that failed: load it again next time
+			continue
+		for line, (batches_json, manual) in zip(touched[name].lines, kept[name], strict=False):
+			line.batches_json, line.manual_adjust_qty = batches_json, manual
+		for line in touched[name].lines:
+			touched[name].recompute_line(line)
 
 
 def _duplicate_result(client_uuid):
@@ -797,8 +812,10 @@ def apply_item_qty(doc, scan, uuid, resolved, qty):
 			)
 			_log_scan(doc, scan, uuid, "Rejected", msg, resolved, qty=qty, qty_stock=qty_stock)
 			return {"client_uuid": uuid, "status": "rejected", "code": "expired", "message": msg, "item_code": resolved.item_code}
-		add_to_batch(line, resolved.expiry_date, qty_stock)
+	# the scan is logged first: a duplicate scan id fails there, before anything changes on the line
 	_log_scan(doc, scan, uuid, "Applied", None, resolved, po_item=line.po_item, qty=qty, qty_stock=qty_stock)
+	if resolved.get("expiry_date") and erp.get_batch_settings(resolved.item_code).has_batch_no:
+		add_to_batch(line, resolved.expiry_date, qty_stock)
 	doc.recompute_line(line)
 	return {
 		"client_uuid": uuid,
