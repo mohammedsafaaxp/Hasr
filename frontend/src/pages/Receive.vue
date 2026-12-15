@@ -32,6 +32,15 @@
 
       <p v-if="loadError" class="rounded-hasr bg-hasr-danger-bg p-3 text-sm text-hasr-danger">{{ loadError }}</p>
       <QueueNotice :queue="queue" />
+      <div v-if="!s && !loadError" class="space-y-3" role="status" :aria-label="__('Loading…')">
+        <div class="h-5 w-2/3 animate-pulse rounded bg-hasr-surface2" />
+        <div class="h-1.5 animate-pulse rounded-full bg-hasr-surface2" />
+        <div class="h-14 animate-pulse rounded-hasr bg-hasr-surface2" />
+        <div v-for="n in 4" :key="n" class="flex items-center gap-3">
+          <div class="size-[72px] shrink-0 animate-pulse rounded-tile bg-hasr-surface2" />
+          <div class="h-10 flex-1 animate-pulse rounded bg-hasr-surface2" />
+        </div>
+      </div>
 
       <template v-if="s">
         <div
@@ -109,7 +118,7 @@
         :key="l.po_item"
         :ref="(el) => (rowEls[l.po_item] = el)"
         class="flex items-start gap-3 border-b border-hasr-line px-4 py-3"
-        :class="[isIssue(l) ? 'bg-[#FFFAF0]' : '', lastScan && lastScan.po_item === l.po_item ? 'outline outline-2 -outline-offset-2 outline-hasr-ink' : '']"
+        :class="[isIssue(l) ? 'bg-hasr-warning-faint' : '', lastScan && lastScan.po_item === l.po_item ? 'outline outline-2 -outline-offset-2 outline-hasr-ink' : '']"
       >
         <button type="button" class="shrink-0" :aria-label="__('Photo')" @click="zoom(l.image)">
           <ItemThumb :src="l.image" :size="72" />
@@ -129,7 +138,7 @@
           <span class="ltr-text">{{ formatNumber(paid(l)) }} / {{ formatNumber(l.pending_qty) }}</span>
         </button>
       </li>
-      <li v-for="u in openUnknown" :key="u.name" class="flex items-center gap-3 border-b border-hasr-line bg-[#FFFAF0] px-4 py-3.5">
+      <li v-for="u in openUnknown" :key="u.name" class="flex items-center gap-3 border-b border-hasr-line bg-hasr-warning-faint px-4 py-3.5">
         <div class="flex size-12 shrink-0 items-center justify-center rounded-tile bg-hasr-warning-bg text-hasr-warning">
           <LucideScanBarcode class="size-6" />
         </div>

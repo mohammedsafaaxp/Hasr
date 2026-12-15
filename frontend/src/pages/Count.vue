@@ -58,8 +58,8 @@
             <span class="block text-[17px] leading-snug" dir="auto">{{ i.item_name }}</span>
             <span class="ltr-text block text-[14px] text-hasr-muted">{{ i.item_code }}</span>
           </span>
-          <span v-if="totalOf(i) !== null" class="tabular flex items-center gap-1 text-[17px] font-semibold text-hasr-success">
-            <LucideCheck class="size-5" />{{ formatNumber(totalOf(i)) }}
+          <span v-if="totals.has(i.item_code)" class="tabular flex items-center gap-1 text-[17px] font-semibold text-hasr-success">
+            <LucideCheck class="size-5" />{{ formatNumber(totals.get(i.item_code)) }}
           </span>
           <span v-else class="text-[14px] text-hasr-muted">{{ __('not counted') }}</span>
         </button>
@@ -154,21 +154,25 @@ const counts = computed(() => {
   }
   return out
 })
-const countedItems = computed(() => [...new Set(Object.keys(counts.value).map((k) => k.split('|')[0]))])
-
-function totalOf(item) {
-  const prefix = `${item.item_code}|`
-  const keys = Object.keys(counts.value).filter((k) => k.startsWith(prefix))
-  return keys.length ? keys.reduce((t, k) => t + counts.value[k], 0) : null
-}
+// item → total over its batches, in the order the items were first counted
+const totals = computed(() => {
+  const out = new Map()
+  for (const [k, qty] of Object.entries(counts.value)) {
+    const code = k.slice(0, k.lastIndexOf('|'))
+    out.set(code, (out.get(code) || 0) + qty)
+  }
+  return out
+})
+const countedItems = computed(() => [...totals.value.keys()])
 
 const shownItems = computed(() => {
   if (!c.value) return []
   const q = search.value.trim().toLowerCase()
   let items = c.value.items
   if (!showList.value && !q) {
-    const done = countedItems.value
-    items = items.filter((i) => done.includes(i.item_code)).sort((a, b) => done.indexOf(b.item_code) - done.indexOf(a.item_code))
+    // the latest counted first
+    const order = new Map(countedItems.value.map((code, n) => [code, n]))
+    items = items.filter((i) => order.has(i.item_code)).sort((a, b) => order.get(b.item_code) - order.get(a.item_code))
   }
   if (q) items = items.filter((i) => i.item_code.toLowerCase().includes(q) || i.item_name.toLowerCase().includes(q))
   return items.slice(0, 300)

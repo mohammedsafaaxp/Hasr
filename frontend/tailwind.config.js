@@ -19,6 +19,8 @@ export default {
           'success-bg': '#E8F7EE',
           warning: '#A14A05',
           'warning-bg': '#FFF3E0',
+          // a row that needs attention, quieter than warning-bg
+          'warning-faint': '#FFFAF0',
           danger: '#B42318',
           'danger-bg': '#FDECEC',
           info: '#0B5CAD',
