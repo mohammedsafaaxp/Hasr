@@ -21,6 +21,7 @@
       </div>
 
       <p v-if="loadError" class="rounded-hasr bg-hasr-danger-bg p-3 text-sm text-hasr-danger">{{ loadError }}</p>
+      <QueueNotice :queue="queue" />
 
       <template v-if="c">
         <div v-if="c.handed_over" class="flex items-center gap-2 rounded-hasr bg-hasr-info-bg p-3 text-sm text-hasr-info">
@@ -115,8 +116,9 @@ import ScanToast from '../components/ScanToast.vue'
 import CameraSheet from '../components/CameraSheet.vue'
 import CountSheet from '../components/CountSheet.vue'
 import Sheet from '../components/Sheet.vue'
+import QueueNotice from '../components/QueueNotice.vue'
 import { api, errorMessage, isNetworkError, uuid4 } from '../api'
-import { cachedApi, writeCache } from '../offline'
+import { cachedApi, cacheWriter } from '../offline'
 import { createScanQueue } from '../scanQueue'
 import { gtinCandidates, parseGs1 } from '../gs1'
 import { __, formatNumber } from '../i18n'
@@ -291,7 +293,9 @@ const setOnline = () => {
   online.value = navigator.onLine
   if (online.value && queue.value) queue.value.flush()
 }
-watch(c, (v) => v && writeCache(`count_${v.name}`, v), { deep: true })
+// the whole count is saved for offline use at most once a second, not on every change
+const cache = cacheWriter()
+watch(c, (v) => v && cache.write(`count_${v.name}`, v), { deep: true })
 onMounted(() => {
   window.addEventListener('online', setOnline)
   window.addEventListener('offline', setOnline)
@@ -301,6 +305,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', setOnline)
   window.removeEventListener('offline', setOnline)
   clearTimeout(toastTimer)
+  cache.flush()
   if (queue.value) queue.value.stop()
 })
 </script>

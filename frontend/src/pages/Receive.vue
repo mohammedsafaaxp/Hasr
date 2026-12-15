@@ -31,6 +31,7 @@
       </div>
 
       <p v-if="loadError" class="rounded-hasr bg-hasr-danger-bg p-3 text-sm text-hasr-danger">{{ loadError }}</p>
+      <QueueNotice :queue="queue" />
 
       <template v-if="s">
         <div
@@ -203,13 +204,14 @@ import MismatchSheet from '../components/MismatchSheet.vue'
 import NotOnOrderSheet from '../components/NotOnOrderSheet.vue'
 import ItemEntrySheet from '../components/ItemEntrySheet.vue'
 import ImageZoom from '../components/ImageZoom.vue'
+import QueueNotice from '../components/QueueNotice.vue'
 import { barcodeRows, orderedText } from '../uom'
 import { api, deviceId, errorMessage, uuid4 } from '../api'
 import { __, formatNumber } from '../i18n'
 import { feedbackError, feedbackSuccess, feedbackWarning } from '../sound'
 import { createScanQueue } from '../scanQueue'
 import { gtinCandidates, parseGs1 } from '../gs1'
-import { cachedApi, writeCache } from '../offline'
+import { cachedApi, cacheWriter } from '../offline'
 
 const props = defineProps({ session: String, poItem: String })
 const route = useRoute()
@@ -571,7 +573,9 @@ const setOnline = () => {
   if (online.value && queue.value) queue.value.flush()
 }
 watch(() => props.session, load)
-watch(s, (v) => v && writeCache(`session_${v.name}`, v), { deep: true })
+// the whole shipment is saved for offline use at most once a second, not on every change
+const cache = cacheWriter()
+watch(s, (v) => v && cache.write(`session_${v.name}`, v), { deep: true })
 onMounted(() => {
   window.addEventListener('online', setOnline)
   window.addEventListener('offline', setOnline)
@@ -581,6 +585,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', setOnline)
   window.removeEventListener('offline', setOnline)
   clearTimeout(toastTimer)
+  cache.flush()
   if (queue.value) queue.value.stop()
 })
 </script>
