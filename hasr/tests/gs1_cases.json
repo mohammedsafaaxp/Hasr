@@ -1,0 +1,401 @@
+{
+ "_comment": "GS1 parser cases shared by hasr/tests/test_gs1.py and frontend/tests/gs1.test.js. 'today' (default below) fixes the century of two-digit years; expected null means not a GS1 code.",
+ "today": "2026-06-01",
+ "cases": [
+  {
+   "note": "brackets: GTIN, expiry, batch",
+   "code": "(01)09501101530003(17)270315(10)AB12",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2027-03-15",
+    "batch": "AB12"
+   }
+  },
+  {
+   "note": "DataMatrix ]d2, GS after the batch, expiry day 00, serial",
+   "code": "]d2010950110153000310AB-12\u001d1727030021SN1",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "AB-12",
+    "expiry_date": "2027-03-31",
+    "serial": "SN1"
+   }
+  },
+  {
+   "note": "raw without prefix, fixed fields first",
+   "code": "01095011015300031727031510LOT9",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2027-03-15",
+    "batch": "LOT9"
+   }
+  },
+  {
+   "note": "GS1-128 ]C1, batch ended by GS",
+   "code": "]C1010950110153000310LOT1\u001d17270315",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "LOT1",
+    "expiry_date": "2027-03-15"
+   }
+  },
+  {
+   "note": "GS1 QR ]Q3",
+   "code": "]Q301095011015300031727031510ABC",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2027-03-15",
+    "batch": "ABC"
+   }
+  },
+  {
+   "note": "GS1 DataBar ]e0 with net weight 3103",
+   "code": "]e00109501101530003310300050015270315",
+   "expected": {
+    "gtin": "09501101530003",
+    "best_before": "2027-03-15"
+   }
+  },
+  {
+   "note": "brackets: net weight AI hasr does not use is skipped",
+   "code": "(01)09501101530003(3103)000500(15)270315",
+   "expected": {
+    "gtin": "09501101530003",
+    "best_before": "2027-03-15"
+   }
+  },
+  {
+   "note": "raw: net weight AI is fixed length, no GS needed",
+   "code": "0109501101530003310300050015270315",
+   "expected": {
+    "gtin": "09501101530003",
+    "best_before": "2027-03-15"
+   }
+  },
+  {
+   "note": "raw with GS: weight then batch",
+   "code": "01095011015300033103000500\u001d10L7\u001d",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L7"
+   }
+  },
+  {
+   "note": "raw: unused variable AIs 240 and serial, ended by GS",
+   "code": "]d2010950110153000321SER\u001d240ABC\u001d10L2\u001d17270315",
+   "expected": {
+    "gtin": "09501101530003",
+    "serial": "SER",
+    "batch": "L2",
+    "expiry_date": "2027-03-15"
+   }
+  },
+  {
+   "note": "brackets: company-internal AIs 91 and 92",
+   "code": "(01)09501101530003(10)L1(91)INTERNAL-X(92)Z",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L1"
+   }
+  },
+  {
+   "note": "raw: company-internal AI 99 at the end",
+   "code": "010950110153000399X",
+   "expected": {
+    "gtin": "09501101530003"
+   }
+  },
+  {
+   "note": "raw: order number 400 ended by GS",
+   "code": "0109501101530003400PO-123\u001d10L5",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L5"
+   }
+  },
+  {
+   "note": "brackets: 4-digit AI 7003 (expiry date and time) is skipped",
+   "code": "(01)09501101530003(7003)2703151200(10)L",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L"
+   }
+  },
+  {
+   "note": "brackets: AI 02 with count of trade items 37",
+   "code": "(02)09501101530003(37)12",
+   "expected": {
+    "gtin": "09501101530003",
+    "count": 12
+   }
+  },
+  {
+   "note": "production date, best before and count",
+   "code": "(01)09501101530003(11)260101(15)261231(30)24",
+   "expected": {
+    "gtin": "09501101530003",
+    "production_date": "2026-01-01",
+    "best_before": "2026-12-31",
+    "count": 24
+   }
+  },
+  {
+   "note": "batch only",
+   "code": "(10)LOT-7",
+   "expected": {
+    "batch": "LOT-7"
+   }
+  },
+  {
+   "note": "invalid production date (31 Feb) is dropped, rest kept",
+   "code": "(01)09501101530003(11)260231(17)280101(10)L1",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2028-01-01",
+    "batch": "L1"
+   }
+  },
+  {
+   "note": "invalid production date raw form",
+   "code": "0109501101530003112602311728010110L1",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2028-01-01",
+    "batch": "L1"
+   }
+  },
+  {
+   "note": "invalid expiry (month 13) is dropped, GTIN kept",
+   "code": "(01)09501101530003(17)271315",
+   "expected": {
+    "gtin": "09501101530003"
+   }
+  },
+  {
+   "note": "invalid expiry (31 Feb) is dropped, batch kept",
+   "code": "01095011015300031727023110L3",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L3"
+   }
+  },
+  {
+   "note": "invalid best before (30 Feb) is dropped",
+   "code": "(01)09501101530003(15)270230(10)L",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L"
+   }
+  },
+  {
+   "note": "day 00 in a leap year",
+   "code": "(01)09501101530003(17)240200",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2024-02-29"
+   }
+  },
+  {
+   "note": "day 00 in a common year",
+   "code": "(01)09501101530003(17)250200",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2025-02-28"
+   }
+  },
+  {
+   "note": "day 00 in best before",
+   "code": "(01)09501101530003(15)280200",
+   "expected": {
+    "gtin": "09501101530003",
+    "best_before": "2028-02-29"
+   }
+  },
+  {
+   "note": "century: 50 years ahead stays in this century",
+   "code": "(01)09501101530003(17)760101",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2076-01-01"
+   },
+   "today": "2026-06-01"
+  },
+  {
+   "note": "century: 51 years ahead is the previous century",
+   "code": "(01)09501101530003(11)770101",
+   "expected": {
+    "gtin": "09501101530003",
+    "production_date": "1977-01-01"
+   },
+   "today": "2026-06-01"
+  },
+  {
+   "note": "century: 99 is 1999 in 2026",
+   "code": "(01)09501101530003(11)990101",
+   "expected": {
+    "gtin": "09501101530003",
+    "production_date": "1999-01-01"
+   },
+   "today": "2026-06-01"
+  },
+  {
+   "note": "century: 50 years back is the next century",
+   "code": "(01)09501101530003(17)300101",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2130-01-01"
+   },
+   "today": "2080-06-01"
+  },
+  {
+   "note": "century: 49 years back stays in this century",
+   "code": "(01)09501101530003(11)310101",
+   "expected": {
+    "gtin": "09501101530003",
+    "production_date": "2031-01-01"
+   },
+   "today": "2080-06-01"
+  },
+  {
+   "note": "variable field at the very end needs no GS",
+   "code": "]d201095011015300031727031510LOT9",
+   "expected": {
+    "gtin": "09501101530003",
+    "expiry_date": "2027-03-15",
+    "batch": "LOT9"
+   }
+  },
+  {
+   "note": "trailing GS is ignored",
+   "code": "010950110153000310LOT9\u001d",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "LOT9"
+   }
+  },
+  {
+   "note": "leading GS (FNC1 sent as GS)",
+   "code": "\u001d010950110153000310L1",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L1"
+   }
+  },
+  {
+   "note": "leading GS, GTIN alone",
+   "code": "\u001d0109501101530003",
+   "expected": {
+    "gtin": "09501101530003"
+   }
+  },
+  {
+   "note": "prefix then brackets",
+   "code": "]C1(01)09501101530003(10)L",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "L"
+   }
+  },
+  {
+   "note": "spaces around the scan and the values",
+   "code": "  (01) 09501101530003 (10) AB  ",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "AB"
+   }
+  },
+  {
+   "note": "batch of exactly 20",
+   "code": "010950110153000310XXXXXXXXXXXXXXXXXXXX",
+   "expected": {
+    "gtin": "09501101530003",
+    "batch": "XXXXXXXXXXXXXXXXXXXX"
+   }
+  },
+  {
+   "note": "raw batch longer than 20 is refused",
+   "code": "010950110153000310XXXXXXXXXXXXXXXXXXXXX",
+   "expected": null
+  },
+  {
+   "note": "bracketed batch longer than 20 is refused",
+   "code": "(01)09501101530003(10)XXXXXXXXXXXXXXXXXXXXX",
+   "expected": null
+  },
+  {
+   "note": "raw count longer than 8 digits is refused",
+   "code": "010950110153000330123456789",
+   "expected": null
+  },
+  {
+   "note": "GTIN too short",
+   "code": "(01)0950110153000(17)270315",
+   "expected": null
+  },
+  {
+   "note": "junk after the GTIN",
+   "code": "(01)09501101530003junk",
+   "expected": null
+  },
+  {
+   "note": "AI outside the GS1 table (brackets)",
+   "code": "(01)09501101530003(05)123",
+   "expected": null
+  },
+  {
+   "note": "AI outside the GS1 table (raw)",
+   "code": "01095011015300030512",
+   "expected": null
+  },
+  {
+   "note": "letters in a digits-only AI",
+   "code": "(01)09501101530003(3103)00A500",
+   "expected": null
+  },
+  {
+   "note": "date of the wrong length breaks the code",
+   "code": "(01)09501101530003(17)2703",
+   "expected": null
+  },
+  {
+   "note": "truncated raw code",
+   "code": "]d20109501101",
+   "expected": null
+  },
+  {
+   "note": "empty value",
+   "code": "(10)",
+   "expected": null
+  },
+  {
+   "note": "no GTIN and no batch",
+   "code": "(99)123",
+   "expected": null
+  },
+  {
+   "note": "plain EAN-13",
+   "code": "6281007070444",
+   "expected": null
+  },
+  {
+   "note": "plain GTIN-14",
+   "code": "16281007030126",
+   "expected": null
+  },
+  {
+   "note": "item code",
+   "code": "HASR-MILK",
+   "expected": null
+  },
+  {
+   "note": "empty",
+   "code": "",
+   "expected": null
+  },
+  {
+   "note": "Arabic-Indic digits are not GS1 digits",
+   "code": "(01)٠٩٥٠١١٠١٥٣٠٠٠٣",
+   "expected": null
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import datetime
+import json
 import unittest
 
 import frappe
@@ -76,6 +77,16 @@ class TestGS1Parser(unittest.TestCase):
 		self.assertEqual(gs1.parse("(01)09501101530003(3103)000500(15)270315"), expected)
 		self.assertEqual(gs1.parse("]C1" + "0109501101530003" + "3103000500" + "15270315"), expected)
 		self.assertEqual(gs1.parse("0109501101530003" + "99X"), {"gtin": "09501101530003"})
+
+	def test_shared_cases(self):
+		"""The cases the phone parser (frontend/tests/gs1.test.js) is checked against too."""
+		with open(frappe.get_app_path("hasr", "tests", "gs1_cases.json"), encoding="utf-8") as f:
+			data = json.load(f)
+		self.assertGreaterEqual(len(data["cases"]), 25)
+		for case in data["cases"]:
+			today = datetime.date.fromisoformat(case.get("today", data["today"]))
+			with self.subTest(case["note"]):
+				self.assertEqual(gs1.parse(case["code"], today), case["expected"], case["code"])
 
 	def test_batch_only(self):
 		self.assertEqual(gs1.parse("(10)LOT-7"), {"batch": "LOT-7"})
