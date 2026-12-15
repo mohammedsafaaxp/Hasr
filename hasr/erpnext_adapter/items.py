@@ -78,6 +78,8 @@ def add_item_barcode(item_code: str, barcode: str, uom: str | None = None) -> No
 	item.append("barcodes", {"barcode": barcode, "uom": uom or None})
 	item.flags.ignore_permissions = True
 	item.save()
+	# the approver may not edit items themselves: the item says who added the barcode, and from where
+	item.add_comment("Comment", _("Barcode {0} added with hasr by {1}.").format(barcode, frappe.session.user))
 
 
 def get_item_details(item_code: str) -> dict:

@@ -93,6 +93,7 @@ class TestSync(HasrTestCase, FrappeTestCase):
 		api.finish_session(self.session)
 		rows_before = {r.name: (r.item_code, r.qty, r.rate) for r in frappe.get_doc("Purchase Order", self.po.name).items}
 		exceptions = {u["item_code"]: u for u in api.get_session(self.session)["unknown_barcodes"]}
+		self.assertNotIn("suggested_rate", exceptions["HASR-BUTTER"], "purchase prices are not for the phone")
 		self.assertRaises(frappe.PermissionError, api.add_to_order, exceptions["HASR-BUTTER"]["name"], 3)
 
 		frappe.set_user(fx.SUPERVISOR)
@@ -120,10 +121,24 @@ class TestSync(HasrTestCase, FrappeTestCase):
 		cream_line = next(l for l in out["lines"] if l["item_code"] == "HASR-CREAM-B")
 		self.assertEqual([(b["expiry_date"], b["qty"]) for b in cream_line["batches"]], [(expiry, 2)])
 
+		# the quantities and rates were the supervisor's own: someone else approves
+		self.assertIn("added items", api.get_review(self.session)["approve_block_reason"])
+		self.assertRaisesRegex(frappe.PermissionError, "added items", api.approve, self.session)
+		frappe.set_user(fx.SUPERVISOR_2)
+		self.assertIsNone(api.get_review(self.session)["approve_block_reason"])
 		pr = frappe.get_doc("Purchase Receipt", api.approve(self.session)["purchase_receipt"])
 		row = next(r for r in pr.items if r.item_code == "HASR-BUTTER")
 		self.assertEqual((row.purchase_order, row.purchase_order_item, row.qty), (self.po.name, line["po_item"], 3))
 		self.assertTrue(next(r for r in pr.items if r.item_code == "HASR-CREAM-B").batch_no)
+
+	def test_a_scan_id_tells_nothing_about_someone_elses_scan(self):
+		scan = fx.scan(self.session, fx.YOGURT_UNIT, uuid="shared-uuid-0001")
+		sync.push_scans([scan])
+		other = fx.make_po([("HASR-YOGURT", 5)])
+		frappe.set_user(fx.COUNTER_2)
+		theirs = api.start_session(other.name)["name"]
+		r = sync.push_scans([fx.scan(theirs, fx.YOGURT_UNIT, uuid="shared-uuid-0001")])["results"][0]
+		self.assertEqual((r["status"], r["po_item"], r["item_code"]), ("duplicate", None, None))
 
 	def test_identify(self):
 		case = api.identify(self.session, fx.MILK_CASE)

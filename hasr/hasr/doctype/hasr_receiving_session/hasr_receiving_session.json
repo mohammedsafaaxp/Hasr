@@ -23,6 +23,7 @@
   "remaining_expected",
   "purchase_receipt",
   "open_lock",
+  "added_to_order_by",
   "review_section",
   "review_html",
   "review_note",
@@ -158,6 +159,14 @@
    "unique": 1
   },
   {
+   "fieldname": "added_to_order_by",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Added to the Order By",
+   "description": "Approvers who added items to the purchase order from the review. They cannot approve this shipment."
+  },
+  {
    "fieldname": "review_section",
    "fieldtype": "Section Break",
    "label": "Needs your decision"
@@ -189,7 +198,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-02 11:29:29.000000",
+ "modified": "2026-12-15 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Receiving Session",
