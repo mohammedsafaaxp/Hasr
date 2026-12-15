@@ -772,3 +772,8 @@ Row {0}: {1} has a rejected quantity but no rejected warehouse. Set the Rejected
 {0} rejected: {1},{0} مرفوض: {1}
 Close the rest of the purchase order,إغلاق باقي أمر الشراء
 The worker said the supplier will not send the rest. The order is closed when the Purchase Receipt is submitted.,قال العامل إن المورد لن يرسل الباقي. يُغلق الأمر عند ترحيل إيصال الاستلام.
+Does not look like {0} · {1} units,لا يشبه {0} · {1} وحدة
+Compare the photo with the item.,قارن الصورة بالمادة.
+Wrong item: remove it,مادة خاطئة: احذفها
+It is the right item,المادة صحيحة
+"{0} is not clear: use a point for decimals, as in 2.5.",{0} غير واضح: استخدم النقطة للكسور، مثل 2.5.

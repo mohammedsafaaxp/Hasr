@@ -1,3 +1,5 @@
+import re
+
 import frappe
 
 from hasr.permissions import COUNTER_ROLES, has_any_role
@@ -16,6 +18,14 @@ def parse_json_arg(value, default=None):
 
 
 MAX_QTY = 1e9
+NUMBER_RE = re.compile(r"^-?([0-9]+(\.[0-9]*)?|\.[0-9]+)$")
+THOUSANDS_RE = re.compile(r"^-?[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$")
+# Arabic-Indic and Persian digits, the Arabic decimal point and thousands separator
+_QTY_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫٬", "01234567890123456789.,")
+
+
+def _normalize_qty_text(value: str) -> str:
+	return value.strip().translate(_QTY_DIGITS).replace(" ", "").replace("\u00a0", "")
 
 
 def parse_qty(value) -> float:
@@ -28,9 +38,16 @@ def parse_qty(value) -> float:
 	if isinstance(value, bool) or value is None:
 		frappe.throw(_("Type a quantity."))
 	if isinstance(value, str):
-		value = value.strip().replace(",", "")
+		value = _normalize_qty_text(value)
 		if not value:
 			frappe.throw(_("Type a quantity."))
+		if "," in value:
+			if not THOUSANDS_RE.match(value):
+				# "2,5" may mean two and a half or twenty-five: never guess
+				frappe.throw(_("{0} is not clear: use a point for decimals, as in 2.5.").format(value))
+			value = value.replace(",", "")
+		if not NUMBER_RE.match(value):
+			frappe.throw(_("{0} is not a quantity.").format(value))
 	try:
 		qty = float(value)
 	except (TypeError, ValueError):

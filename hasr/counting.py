@@ -852,6 +852,9 @@ def set_count(name, item_code, qty, batch_no=None, client_uuid=None, counted_at=
 		return {"status": "duplicate", "client_uuid": uuid}
 
 	doc = get_counter_doc(name, for_update=True)
+	if uuid and frappe.db.exists("Hasr Scan", {"client_uuid": uuid}):
+		# the same count sent twice at once: the second waited for the lock and finds the first's record
+		return {"status": "duplicate", "client_uuid": uuid}
 	user = frappe.session.user
 	round_ = current_round(doc)
 	zone = my_zone(doc, user) if round_ == "Count" else None
