@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 import { call } from 'frappe-ui'
 import { lang } from './i18n'
-import { isNetworkError } from './api'
+import { checkSignedIn, classifyError, signInExpired } from './api'
+import { evictCache } from './offline'
 import { session as signedIn } from './session'
 
 /**
@@ -10,35 +11,87 @@ import { session as signedIn } from './session'
  * cannot reach the server is retried. Retrying is safe because each scan carries its own
  * client_uuid and the server counts a uuid once.
  *
+ * Only a real refusal from the server (a ValidationError, a permission hasr itself refuses) drops a scan, and
+ * that is reported to the page. No answer, a timeout or a server error keeps it and retries with a growing
+ * pause; an expired sign-in keeps the whole queue and pauses it (signInExpired) until the person signs in again.
+ *
  * The queue belongs to the person who is signed in: what one worker scanned without a connection is never
  * sent under the name of the next person to use the phone. It waits until its owner signs in again.
  */
+
+const FIRST_DELAY = 2000
+const MAX_DELAY = 30000
+const PREFIX = 'hasr_queue_'
+
+/** Set when the phone could not save the queue: the scans then live only as long as the app stays open. */
+export const storageFull = ref(false)
+
+/** Scans and changes of this person still waiting on the phone, over all their shipments and counts. */
+export function pendingCount(user = signedIn.user) {
+  try {
+    return Object.keys(localStorage)
+      .filter((k) => k.startsWith(`${PREFIX}${user}_`))
+      .reduce((n, k) => {
+        try {
+          return n + (JSON.parse(localStorage.getItem(k) || '[]').length || 0)
+        } catch (e) {
+          return n
+        }
+      }, 0)
+  } catch (e) {
+    return 0
+  }
+}
+
 export function createScanQueue(session, onResult) {
-  const key = `hasr_queue_${signedIn.user}_${session}`
+  const key = `${PREFIX}${signedIn.user}_${session}`
   const pending = ref(load())
   const offline = ref(false)
+  // paused until the person signs in again; the queue is kept as it is
+  const paused = ref(false)
   let flushing = false
+  let stopped = false
   let retryTimer = null
-  let delay = 2000
+  let delay = FIRST_DELAY
 
   function load() {
     try {
       // queues saved before 1.0 had no owner: they go to whoever opens the session first, as they did then
-      const old = localStorage.getItem(`hasr_queue_${session}`)
+      const old = localStorage.getItem(`${PREFIX}${session}`)
       if (old && !localStorage.getItem(key)) localStorage.setItem(key, old)
-      localStorage.removeItem(`hasr_queue_${session}`)
+      localStorage.removeItem(`${PREFIX}${session}`)
       return JSON.parse(localStorage.getItem(key) || '[]')
     } catch (e) {
       return []
     }
   }
 
+  function write() {
+    if (pending.value.length) localStorage.setItem(key, JSON.stringify(pending.value))
+    else localStorage.removeItem(key)
+  }
+
+  // The queue is never dropped silently: when storage is full, the saved page copies make room first
+  // (they come back from the server); if even that is not enough, the page warns (storageFull).
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify(pending.value))
+      write()
+      storageFull.value = false
+      return
     } catch (e) {
-      /* storage full or blocked: the queue still lives in memory */
+      /* full or blocked: make room below */
     }
+    for (const level of ['pages', 'all']) {
+      evictCache(level)
+      try {
+        write()
+        storageFull.value = false
+        return
+      } catch (e) {
+        /* still full */
+      }
+    }
+    storageFull.value = true
   }
 
   function add(scan) {
@@ -47,8 +100,22 @@ export function createScanQueue(session, onResult) {
     flush()
   }
 
+  function retryLater() {
+    if (stopped) return
+    clearTimeout(retryTimer)
+    retryTimer = setTimeout(flush, delay)
+    delay = Math.min(delay * 2, MAX_DELAY)
+  }
+
+  function send(scan) {
+    // other changes made while offline (a typed line, a count) wait here too, in order with the scans
+    return scan.method
+      ? call(`hasr.api.${scan.method}`, { ...scan.args, _lang: lang.value }).then((answer) => ({ answer }))
+      : call('hasr.api.sync.push_scans', { scans: [scan], _lang: lang.value })
+  }
+
   async function flush() {
-    if (flushing) return
+    if (flushing || stopped) return
     flushing = true
     clearTimeout(retryTimer)
     try {
@@ -56,15 +123,24 @@ export function createScanQueue(session, onResult) {
         const scan = pending.value[0]
         let out
         try {
-          // other changes made while offline (a typed line, a count) wait here too, in order with the scans
-          out = scan.method
-            ? { answer: await call(`hasr.api.${scan.method}`, { ...scan.args, _lang: lang.value }) }
-            : await call('hasr.api.sync.push_scans', { scans: [scan], _lang: lang.value })
+          out = await send(scan)
         } catch (e) {
-          if (isNetworkError(e)) {
+          let kind = classifyError(e)
+          if (kind === 'permission') {
+            // a 403 from an expired session looks like hasr's own refusals: ask who is signed in
+            const who = await checkSignedIn(signedIn.user)
+            kind = who === 'yes' ? 'refused' : who === 'no' ? 'auth' : 'transient'
+          }
+          if (kind === 'transient') {
             offline.value = true
-            retryTimer = setTimeout(flush, delay)
-            delay = Math.min(delay * 2, 30000)
+            retryLater()
+            return
+          }
+          if (kind === 'auth') {
+            paused.value = true
+            signInExpired.value = true
+            delay = MAX_DELAY // look again now and then, in case the person signed in on another tab
+            retryLater()
             return
           }
           pending.value = pending.value.slice(1)
@@ -73,7 +149,9 @@ export function createScanQueue(session, onResult) {
           continue
         }
         offline.value = false
-        delay = 2000
+        paused.value = false
+        signInExpired.value = false
+        delay = FIRST_DELAY
         pending.value = pending.value.slice(1)
         save()
         onResult(scan.method ? { answer: out.answer } : { result: out.results[0], lines: out.lines }, scan)
@@ -84,8 +162,9 @@ export function createScanQueue(session, onResult) {
   }
 
   function stop() {
+    stopped = true
     clearTimeout(retryTimer)
   }
 
-  return { pending, offline, add, flush, stop }
+  return { pending, offline, paused, add, flush, stop }
 }
