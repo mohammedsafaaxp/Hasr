@@ -36,8 +36,17 @@ self.addEventListener('message', (event) => {
     // the app sends the files it has loaded, so they are there next time without a connection
     event.waitUntil(caches.open(STATIC).then((c) => Promise.all(msg.urls.map((u) => c.add(u).catch(() => {})))))
   } else if (msg.type === 'clear') {
-    // signed out: nothing of this user stays on the phone
-    event.waitUntil(Promise.all([SHELL, PHOTOS].map((k) => caches.delete(k))))
+    // signed out: this user's photos go. The app itself stays, so the sign-in page still opens without a
+    // connection; its copy is replaced by the signed-out page when there is one (the old copy carries the
+    // previous user's boot data, which the app ignores after a sign-out, see session.js).
+    event.waitUntil(
+      Promise.all([
+        caches.delete(PHOTOS),
+        fetch(new Request('/hasr', { credentials: 'include' }))
+          .then((res) => res.ok && caches.open(SHELL).then((c) => c.put('/hasr', res)))
+          .catch(() => {}),
+      ]),
+    )
   }
 })
 

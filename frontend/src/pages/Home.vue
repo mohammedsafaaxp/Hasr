@@ -90,7 +90,16 @@
         <p class="text-sm text-hasr-muted">{{ session.user }}</p>
         <LanguageSelect class="w-full" />
         <a href="/app/hasr-receiving-session" class="flex h-11 items-center rounded-hasr bg-hasr-surface2 px-3 text-[15px]">{{ __('Open Desk') }}</a>
-        <button type="button" class="h-11 w-full rounded-hasr bg-hasr-surface2 text-[15px] text-hasr-danger" @click="logout">{{ __('Sign out') }}</button>
+        <button type="button" class="h-11 w-full rounded-hasr bg-hasr-surface2 text-[15px] text-hasr-danger" @click="askLogout">{{ __('Sign out') }}</button>
+      </div>
+    </Sheet>
+    <Sheet v-model:open="logoutConfirmOpen" :label="__('Sign out')">
+      <div class="space-y-4 pb-2">
+        <h2 class="text-lg font-semibold">{{ __('Sign out?') }}</h2>
+        <p class="text-[15px] text-hasr-secondary">{{ __('{0} scans have not been sent yet. Sign out anyway?', [waitingScans]) }}</p>
+        <p class="text-[15px] text-hasr-secondary">{{ __('They stay on this phone and are sent when you sign in again.') }}</p>
+        <button type="button" class="h-12 w-full rounded-hasr bg-hasr-danger text-[16px] font-medium text-white" @click="logout">{{ __('Sign out anyway') }}</button>
+        <button type="button" class="h-12 w-full rounded-hasr bg-hasr-surface2 text-[15px]" @click="logoutConfirmOpen = false">{{ __('Stay signed in') }}</button>
       </div>
     </Sheet>
   </div>
@@ -111,6 +120,7 @@ import { cachedApi } from '../offline'
 import { __, formatTime, lang } from '../i18n'
 import { initials, logout, session } from '../session'
 import { feedbackError } from '../sound'
+import { pendingCount } from '../scanQueue'
 
 const router = useRouter()
 const route = useRoute()
@@ -129,6 +139,16 @@ const loaded = ref(false)
 const error = ref('')
 const opening = ref(null)
 const menuOpen = ref(false)
+const logoutConfirmOpen = ref(false)
+const waitingScans = ref(0)
+
+// scans still on the phone: ask first, so nobody signs out thinking everything was sent
+function askLogout() {
+  waitingScans.value = pendingCount()
+  if (!waitingScans.value) return logout()
+  menuOpen.value = false
+  logoutConfirmOpen.value = true
+}
 const online = ref(navigator.onLine)
 const syncedAt = ref('')
 
