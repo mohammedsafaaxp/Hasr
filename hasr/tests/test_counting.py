@@ -442,3 +442,32 @@ class TestCounting(HasrTestCase, FrappeTestCase):
 		execute()
 		s = frappe.get_doc("Hasr Settings")
 		self.assertEqual((s.freeze_max_hours, flt(s.test_count_sample_pct)), (24, 10))
+
+
+class TestDraftCannotHoldCounts(HasrTestCase, FrappeTestCase):
+	"""A draft is set up in Desk or /api/resource; counts in it could be planted in someone else's name."""
+
+	def test_counts_and_results_planted_in_a_draft_are_dropped(self):
+		frappe.set_user(fx.SUPERVISOR)
+		planted = {"round": "Count", "zone": "Aisle 1", "counted_by": fx.COUNTER_2, "item_code": "HASR-MILK", "qty": 99}
+		doc = frappe.get_doc(
+			{
+				"doctype": COUNT,
+				"warehouse": fx.warehouse("Hasr Count"),
+				"count_type": "Cycle",
+				"entry_method": "Scan",
+				"scope_type": "Items",
+				"scope_items": [{"item_code": "HASR-MILK"}],
+				"zones": [{"zone_name": "Aisle 1", "counter": fx.COUNTER, "handed_over": 1}],
+				"entries": [planted],
+				"approved_by": fx.SUPERVISOR,
+			}
+		).insert()
+		self.assertEqual((len(doc.entries), doc.zones[0].handed_over, doc.approved_by), (0, 0, None))
+		doc.append("entries", planted)
+		doc.save()
+		self.assertEqual(len(frappe.get_doc(COUNT, doc.name).entries), 0)
+		api.start(doc.name)
+		started = frappe.get_doc(COUNT, doc.name)
+		self.assertEqual((started.status, len(started.entries)), ("Counting", 0))
+		self.assertNotIn(fx.COUNTER_2, counting.counted_by_users(started))
