@@ -12,15 +12,18 @@
             {{ c.round === 'Recount' ? __('Recount') : __('Zone {0}', [c.zone]) }}
           </p>
         </div>
-        <Pill v-if="queue && queue.pending.value.length" :theme="queue.offline.value || !online ? 'orange' : 'gray'">
-          <LucideCloudOff v-if="queue.offline.value || !online" class="size-4" />
-          <LucideLoader v-else class="size-4 animate-spin" />
-          {{ __('{0} waiting', [queue.pending.value.length]) }}
-        </Pill>
+        <button v-if="queue && queue.pending.value.length" type="button" class="flex h-11 shrink-0 items-center" :aria-label="__('Waiting to be sent')" @click="queueOpen = true">
+          <Pill :theme="queue.offline.value || queue.paused.value || !online ? 'orange' : 'gray'">
+            <LucideCloudOff v-if="queue.offline.value || queue.paused.value || !online" class="size-4" />
+            <LucideLoader v-else class="size-4 animate-spin" />
+            {{ __('{0} waiting', [queue.pending.value.length]) }}
+          </Pill>
+        </button>
         <Pill v-else-if="!online" theme="orange"><LucideCloudOff class="size-4" />{{ __('Offline') }}</Pill>
       </div>
 
       <p v-if="loadError" class="rounded-hasr bg-hasr-danger-bg p-3 text-sm text-hasr-danger">{{ loadError }}</p>
+      <QueueNotice :queue="queue" />
 
       <template v-if="c">
         <div v-if="c.handed_over" class="flex items-center gap-2 rounded-hasr bg-hasr-info-bg p-3 text-sm text-hasr-info">
@@ -57,8 +60,8 @@
             <span class="block text-[17px] leading-snug" dir="auto">{{ i.item_name }}</span>
             <span class="ltr-text block text-[14px] text-hasr-muted">{{ i.item_code }}</span>
           </span>
-          <span v-if="totalOf(i) !== null" class="tabular flex items-center gap-1 text-[17px] font-semibold text-hasr-success">
-            <LucideCheck class="size-5" />{{ formatNumber(totalOf(i)) }}
+          <span v-if="totals.has(i.item_code)" class="tabular flex items-center gap-1 text-[17px] font-semibold text-hasr-success">
+            <LucideCheck class="size-5" />{{ formatNumber(totals.get(i.item_code)) }}
           </span>
           <span v-else class="text-[14px] text-hasr-muted">{{ __('not counted') }}</span>
         </button>
@@ -69,13 +72,13 @@
     </ul>
 
     <footer v-if="c && c.editable && c.round === 'Count'" class="sticky bottom-0 space-y-3 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-      <ScanToast :toast="toast" />
+      <ScanToast :toast="toast" @dismiss="toast = null" />
       <button type="button" class="h-12 w-full rounded-hasr bg-hasr-ink text-[16px] font-medium text-white" @click="handOverOpen = true">
         {{ __('Finish zone and hand over') }}
       </button>
     </footer>
     <footer v-else-if="c" class="sticky bottom-0 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-      <ScanToast :toast="toast" />
+      <ScanToast :toast="toast" @dismiss="toast = null" />
     </footer>
 
     <CountSheet
@@ -88,6 +91,7 @@
       @details="(code) => router.push({ name: 'ItemDetails', params: { itemCode: code } })"
     />
     <CameraSheet v-model:open="cameraOpen" @scan="onScan" />
+    <QueueSheet v-model:open="queueOpen" :queue="queue" :describe="describeEntry" />
     <Sheet v-model:open="handOverOpen" :label="__('Finish zone and hand over')">
       <div class="space-y-4 pb-2">
         <h2 class="text-lg font-semibold">{{ __('Finish zone {0}?', [c ? c.zone : '']) }}</h2>
@@ -115,8 +119,10 @@ import ScanToast from '../components/ScanToast.vue'
 import CameraSheet from '../components/CameraSheet.vue'
 import CountSheet from '../components/CountSheet.vue'
 import Sheet from '../components/Sheet.vue'
+import QueueNotice from '../components/QueueNotice.vue'
+import QueueSheet from '../components/QueueSheet.vue'
 import { api, errorMessage, isNetworkError, uuid4 } from '../api'
-import { cachedApi, writeCache } from '../offline'
+import { cachedApi, cacheWriter } from '../offline'
 import { createScanQueue } from '../scanQueue'
 import { gtinCandidates, parseGs1 } from '../gs1'
 import { __, formatNumber } from '../i18n'
@@ -131,6 +137,7 @@ const search = ref('')
 const searchOpen = ref(false)
 const cameraOpen = ref(false)
 const handOverOpen = ref(false)
+const queueOpen = ref(false)
 const handingOver = ref(false)
 const handOverError = ref('')
 const activeItem = ref(null)
@@ -140,7 +147,7 @@ const online = ref(navigator.onLine)
 const queue = shallowRef(null)
 let toastTimer = null
 
-const sheetOpen = computed(() => !!(activeItem.value || cameraOpen.value || handOverOpen.value))
+const sheetOpen = computed(() => !!(activeItem.value || cameraOpen.value || handOverOpen.value || queueOpen.value))
 const showList = computed(() => c.value && (c.value.entry_method === 'List' || c.value.round === 'Recount'))
 
 // what this person counted, "item|batch" → qty: the server's answer plus counts still waiting on the phone
@@ -152,30 +159,43 @@ const counts = computed(() => {
   }
   return out
 })
-const countedItems = computed(() => [...new Set(Object.keys(counts.value).map((k) => k.split('|')[0]))])
-
-function totalOf(item) {
-  const prefix = `${item.item_code}|`
-  const keys = Object.keys(counts.value).filter((k) => k.startsWith(prefix))
-  return keys.length ? keys.reduce((t, k) => t + counts.value[k], 0) : null
-}
+// item → total over its batches, in the order the items were first counted
+const totals = computed(() => {
+  const out = new Map()
+  for (const [k, qty] of Object.entries(counts.value)) {
+    const code = k.slice(0, k.lastIndexOf('|'))
+    out.set(code, (out.get(code) || 0) + qty)
+  }
+  return out
+})
+const countedItems = computed(() => [...totals.value.keys()])
 
 const shownItems = computed(() => {
   if (!c.value) return []
   const q = search.value.trim().toLowerCase()
   let items = c.value.items
   if (!showList.value && !q) {
-    const done = countedItems.value
-    items = items.filter((i) => done.includes(i.item_code)).sort((a, b) => done.indexOf(b.item_code) - done.indexOf(a.item_code))
+    // the latest counted first
+    const order = new Map(countedItems.value.map((code, n) => [code, n]))
+    items = items.filter((i) => order.has(i.item_code)).sort((a, b) => order.get(b.item_code) - order.get(a.item_code))
   }
   if (q) items = items.filter((i) => i.item_code.toLowerCase().includes(q) || i.item_name.toLowerCase().includes(q))
   return items.slice(0, 300)
 })
 
+// t.sticky: stays until the worker taps it (a count the server refused)
 function showToast(t) {
   toast.value = t
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => (toast.value = null), t.error ? 6000 : 4000)
+  if (!t.sticky) toastTimer = setTimeout(() => (toast.value = null), t.error ? 6000 : 4000)
+}
+
+/** One waiting count in words, for the waiting list. */
+function describeEntry(q) {
+  const a = q.args || {}
+  const item = c.value && c.value.items.find((i) => i.item_code === a.item_code)
+  const batch = a.batch_no ? ` · ${a.batch_no}` : ''
+  return { title: item ? item.item_name : a.item_code || '', subtitle: `${__('Counted {0}', [formatNumber(a.qty)])}${batch}` }
 }
 
 async function load() {
@@ -193,8 +213,10 @@ async function load() {
 
 function onQueueResult({ answer, error }, entry) {
   if (error) {
+    // the count shown on the phone goes back to what the server has (the entry has left the queue)
     feedbackError()
-    showToast({ title: errorMessage(error), error: true })
+    const item = c.value && c.value.items.find((i) => i.item_code === entry.args?.item_code)
+    showToast({ title: errorMessage(error), subtitle: item ? __('Not counted: {0}', [item.item_name]) : '', error: true, sticky: true })
     load()
     return
   }
@@ -291,7 +313,9 @@ const setOnline = () => {
   online.value = navigator.onLine
   if (online.value && queue.value) queue.value.flush()
 }
-watch(c, (v) => v && writeCache(`count_${v.name}`, v), { deep: true })
+// the whole count is saved for offline use at most once a second, not on every change
+const cache = cacheWriter()
+watch(c, (v) => v && cache.write(`count_${v.name}`, v), { deep: true })
 onMounted(() => {
   window.addEventListener('online', setOnline)
   window.addEventListener('offline', setOnline)
@@ -301,6 +325,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', setOnline)
   window.removeEventListener('offline', setOnline)
   clearTimeout(toastTimer)
+  cache.flush()
   if (queue.value) queue.value.stop()
 })
 </script>

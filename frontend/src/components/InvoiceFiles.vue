@@ -9,7 +9,7 @@
         <a :href="f.file_url" target="_blank" class="block size-20 overflow-hidden rounded-tile border border-hasr-line bg-hasr-surface2">
           <img v-if="!isPdf(f)" :src="f.file_url" alt="" class="h-full w-full object-cover" />
           <span v-else class="flex h-full flex-col items-center justify-center gap-1 text-hasr-secondary">
-            <LucideFileText class="size-7" /><span class="text-[11px]">PDF</span>
+            <LucideFileText class="size-7" /><span class="text-[11px]">{{ __('PDF') }}</span>
           </span>
         </a>
         <button

@@ -214,12 +214,12 @@
             </template>
           </p>
           <div class="flex flex-wrap justify-center gap-2">
-            <button v-if="lastExpiry" type="button" class="h-9 rounded-full border border-hasr-line px-3 text-sm" @click="useLastExpiry">
+            <button v-if="lastExpiry" type="button" class="h-12 rounded-full border border-hasr-line px-3 text-sm" @click="useLastExpiry">
               <span class="ltr-text tabular">{{ displayDate(lastExpiry) }}</span> {{ __('last date') }}
             </button>
             <button
               type="button"
-              class="h-9 rounded-full border px-3 text-sm"
+              class="h-12 rounded-full border px-3 text-sm"
               :class="monthOnly ? 'border-hasr-ink bg-hasr-ink text-white' : 'border-hasr-line'"
               :aria-pressed="monthOnly"
               @click="toggleMonthOnly"
@@ -236,7 +236,7 @@
                 type="number"
                 min="0"
                 inputmode="decimal"
-                class="tabular h-9 w-20 rounded-hasr border-0 bg-white text-center"
+                class="tabular h-12 w-20 rounded-hasr border-0 bg-white text-center"
                 :aria-label="__('Qty')"
               />
               <span class="text-hasr-muted">{{ __(line.stock_uom) }}</span>
