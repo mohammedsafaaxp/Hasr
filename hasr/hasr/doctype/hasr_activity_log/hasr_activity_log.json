@@ -30,7 +30,7 @@
    "fieldname": "area",
    "fieldtype": "Select",
    "label": "Area",
-   "options": "Receiving\nCount\nSync\nScheduler\nReturns",
+   "options": "Receiving\nCount\nSync\nScheduler\nReturns\nTransfers",
    "in_list_view": 1,
    "in_standard_filter": 1
   },

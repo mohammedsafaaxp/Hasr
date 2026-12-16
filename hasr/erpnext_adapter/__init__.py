@@ -38,10 +38,28 @@ from hasr.erpnext_adapter.purchase_return import (
 	stock_balance,
 	supplier_receipt_balances,
 )
+from hasr.erpnext_adapter.stock_transfer import (
+	create_transfer_entry,
+	is_transit,
+	open_transfer_requests,
+	outgoing_rows,
+	requested_left,
+	require_stock_entry_permission,
+	transfer_material_request,
+	transit_warehouse,
+)
 from hasr.erpnext_adapter.stock import get_over_receipt_allowance, get_over_receipt_limit, get_warehouses
 from hasr.erpnext_adapter.version import erpnext_major, erpnext_version, uses_serial_batch_bundle
 
 __all__ = [
+	"create_transfer_entry",
+	"is_transit",
+	"open_transfer_requests",
+	"outgoing_rows",
+	"requested_left",
+	"require_stock_entry_permission",
+	"transfer_material_request",
+	"transit_warehouse",
 	"batch_balances",
 	"billed_qty",
 	"create_debit_note",

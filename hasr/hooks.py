@@ -50,12 +50,15 @@ doc_events = {
 	},
 }
 
-# open counts a supervisor counts in, and blind shipments a worker receives, stay out of their Desk lists and
+# open counts a supervisor counts in, and blind shipments and transfers a worker receives, stay out of their Desk lists and
 # reports (blind counting and receiving)
 permission_query_conditions = {
 	"Hasr Count Session": "hasr.counting.count_query_conditions",
 	"Hasr Receiving Session": "hasr.receiving.receiving_query_conditions",
+	"Hasr Transfer": "hasr.transfers.transfer_query_conditions",
 }
+# the worker receiving a transfer counts blind: they do not open it in Desk, where the dispatched quantities are
+has_permission = {"Hasr Transfer": "hasr.transfers.has_permission"}
 
 scheduler_events = {
 	"hourly": ["hasr.stock_freeze.release_expired_freezes"],
