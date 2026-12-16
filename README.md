@@ -71,6 +71,8 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - **Today's Shipments:** one click approves a shipment that matches its order exactly.
 - **Review on the phone:** supervisors review, decide, send back and approve from the phone too, with the same
   rules as Desk.
+- **Dashboard:** a supplier scorecard and receiving, counting and operations figures for managers, filtered by
+  period, warehouse, supplier and company.
 - **Locked down:** records change only through hasr's checks, never by editing them directly; uploads are checked.
 - **Separation of duties:** approver roles are a setting, nobody approves what they received, and every line is
   checked against the user's warehouses.
