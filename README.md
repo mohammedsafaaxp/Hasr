@@ -62,6 +62,10 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - Approval creates a **Stock Reconciliation** with a reason for every difference. An **accuracy report** per
   warehouse, ABC class and month.
 
+**Returns to suppliers**
+- Rejected, expired, near-expiry and damaged goods go back from the phone, traced to the receipts they came on;
+  approval creates Purchase Receipt returns, and a draft debit note for what was already invoiced.
+
 **In Desk (supervisor)**
 - **Receipt review:** summary, every line with its status, the invoice, and decision cards.
 - **Decisions:** accept an over-receipt or return the excess; return a wrong item or **add it to the purchase order**;

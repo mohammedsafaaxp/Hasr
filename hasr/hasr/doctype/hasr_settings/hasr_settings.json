@@ -13,6 +13,8 @@
   "enable_free_qty",
   "rejected_warehouse",
   "blind_receiving",
+  "returns_section",
+  "near_expiry_days",
   "approval_section",
   "approver_roles",
   "quick_approve_submits",
@@ -82,6 +84,19 @@
    "default": "0",
    "label": "Blind Receiving",
    "description": "The worker does not see the ordered quantity: they count what arrived and type it. Over and short are shown only to the supervisor, who decides as usual. A supplier can override this (Supplier → Blind Receiving). Fixed when a shipment starts: changing it later does not change open shipments."
+  },
+  {
+   "fieldname": "returns_section",
+   "fieldtype": "Section Break",
+   "label": "Returns to Suppliers"
+  },
+  {
+   "default": "30",
+   "description": "Batches that expire within this many days are suggested for return as near expiry.",
+   "fieldname": "near_expiry_days",
+   "fieldtype": "Int",
+   "label": "Near Expiry (days)",
+   "non_negative": 1
   },
   {
    "fieldname": "approval_section",

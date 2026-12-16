@@ -12,7 +12,7 @@ import time
 
 import frappe
 
-AREAS = ("Receiving", "Count", "Sync", "Scheduler")
+AREAS = ("Receiving", "Count", "Returns", "Sync", "Scheduler")
 SAVEPOINT = "hasr_activity"
 MAX_VALUE = 140
 # arguments that carry files or long lists: logged by size, never by content
@@ -172,6 +172,7 @@ def _context(doctype, name) -> dict:
 	fields = {
 		"Hasr Receiving Session": ("purchase_order", None),
 		"Hasr Count Session": (None, "warehouse"),
+		"Hasr Return Session": (None, "warehouse"),
 	}.get(doctype)
 	if not fields:
 		return {}

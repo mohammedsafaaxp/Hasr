@@ -5,6 +5,7 @@ from frappe.utils import add_to_date, now_datetime
 from hasr import abc, activity, stock_freeze
 from hasr.api import counting as count_api
 from hasr.api import receiving as api
+from hasr.api import returns as returns_api
 from hasr.api import sync
 from hasr.tests import fixtures as fx
 from hasr.tests.test_counting import new_count
@@ -34,7 +35,7 @@ class TestActivityLog(HasrTestCase, FrappeTestCase):
 
 	def test_every_write_call_is_logged(self):
 		checked = 0
-		for module in (api, sync, count_api):
+		for module in (api, sync, count_api, returns_api):
 			for name in dir(module):
 				fn = getattr(module, name)
 				if not callable(fn) or getattr(fn, "__module__", None) != module.__name__:
@@ -43,7 +44,7 @@ class TestActivityLog(HasrTestCase, FrappeTestCase):
 				if fn in frappe.whitelisted and methods == ["POST"]:
 					self.assertTrue(hasattr(fn, "hasr_activity"), f"{module.__name__}.{name} is not logged")
 					checked += 1
-		self.assertEqual(checked, 29)  # 17 receiving, 1 sync, 11 counting
+		self.assertEqual(checked, 36)  # 17 receiving, 1 sync, 11 counting, 7 returns
 
 	def test_starting_a_shipment_is_logged_with_its_order(self):
 		row = last(action="start_session")
