@@ -354,7 +354,7 @@ the period and the filters.
 
 | Chart | What it counts |
 |---|---|
-| Where the shipments are | The period's shipments by status now; being received is counted at this moment. |
+| Where the shipments are | The period's shipments by status now; still being received is counted at this moment. |
 | How long shipments wait for approval | Approved shipments by the wait from hand-in to approval: under 1 h, 1–4 h, 4–24 h, 1–3 days, over 3 days. |
 | How the lines arrived | Lines exactly as ordered, short (less paid for than still expected), over, with rejected goods, with free goods. A line can be in more than one. |
 | Problems reported on shipments | The scorecard's problem figures added up for all suppliers. |
