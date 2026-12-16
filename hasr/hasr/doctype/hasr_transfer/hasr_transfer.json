@@ -1,0 +1,352 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "naming_series:",
+ "creation": "2026-12-16 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "from_warehouse",
+  "to_warehouse",
+  "transit_warehouse",
+  "company",
+  "material_request",
+  "column_break_1",
+  "status",
+  "lost_in_transit",
+  "prepared_by",
+  "started_at",
+  "finished_at",
+  "approved_by",
+  "approved_at",
+  "column_break_2",
+  "received_by",
+  "receipt_started_at",
+  "receipt_finished_at",
+  "receipt_approved_by",
+  "receipt_approved_at",
+  "dispatch_section",
+  "driver_name",
+  "vehicle_plate",
+  "seal_no",
+  "seal_photo",
+  "note",
+  "column_break_3",
+  "arrival_seal_no",
+  "receipt_note",
+  "outgoing_entry",
+  "receipt_entry",
+  "over_entry",
+  "open_lock",
+  "review_section",
+  "review_html",
+  "review_note",
+  "lines_section",
+  "lines"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "read_only": 0,
+   "default": "TRF-.YYYY.-.#####",
+   "hidden": 1,
+   "no_copy": 1,
+   "options": "TRF-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_warehouse",
+   "fieldtype": "Link",
+   "label": "From Warehouse",
+   "read_only": 1,
+   "options": "Warehouse",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_warehouse",
+   "fieldtype": "Link",
+   "label": "To Warehouse",
+   "read_only": 1,
+   "options": "Warehouse",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "transit_warehouse",
+   "fieldtype": "Link",
+   "label": "In-Transit Warehouse",
+   "read_only": 1,
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "read_only": 1,
+   "options": "Company"
+  },
+  {
+   "fieldname": "material_request",
+   "fieldtype": "Link",
+   "label": "Material Request",
+   "read_only": 1,
+   "options": "Material Request",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "default": "Draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "options": "Draft\nIn Progress\nPending Approval\nIn Transit\nReceiving\nPending Receipt Approval\nReceived\nCancelled"
+  },
+  {
+   "fieldname": "lost_in_transit",
+   "fieldtype": "Check",
+   "label": "Lost in Transit",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Part of what was dispatched did not arrive and stays in the in-transit warehouse."
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Dispatched By",
+   "read_only": 1,
+   "options": "User",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "label": "Started At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finished_at",
+   "fieldtype": "Datetime",
+   "label": "Loaded At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Dispatch Approved By",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "approved_at",
+   "fieldtype": "Datetime",
+   "label": "Dispatch Approved At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Link",
+   "label": "Received By",
+   "read_only": 1,
+   "options": "User",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "receipt_started_at",
+   "fieldtype": "Datetime",
+   "label": "Receipt Started At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "receipt_finished_at",
+   "fieldtype": "Datetime",
+   "label": "Receipt Finished At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "receipt_approved_by",
+   "fieldtype": "Link",
+   "label": "Receipt Approved By",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "receipt_approved_at",
+   "fieldtype": "Datetime",
+   "label": "Receipt Approved At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_section",
+   "fieldtype": "Section Break",
+   "label": "Dispatch"
+  },
+  {
+   "fieldname": "driver_name",
+   "fieldtype": "Data",
+   "label": "Driver",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vehicle_plate",
+   "fieldtype": "Data",
+   "label": "Vehicle Plate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "seal_no",
+   "fieldtype": "Data",
+   "label": "Seal Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "seal_photo",
+   "fieldtype": "Attach Image",
+   "label": "Seal Photo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Dispatch Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "arrival_seal_no",
+   "fieldtype": "Data",
+   "label": "Seal Number on Arrival",
+   "read_only": 1
+  },
+  {
+   "fieldname": "receipt_note",
+   "fieldtype": "Small Text",
+   "label": "Receipt Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outgoing_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry into Transit",
+   "read_only": 1,
+   "options": "Stock Entry"
+  },
+  {
+   "fieldname": "receipt_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry out of Transit",
+   "read_only": 1,
+   "options": "Stock Entry"
+  },
+  {
+   "fieldname": "over_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry for the Extra",
+   "read_only": 1,
+   "options": "Stock Entry",
+   "description": "Extra units that arrived, taken from the sending warehouse when the supervisor decided so."
+  },
+  {
+   "fieldname": "open_lock",
+   "fieldtype": "Data",
+   "label": "Open Lock",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "description": "Holds the route (and material request) while the transfer is being loaded: one open dispatch per route."
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Review"
+  },
+  {
+   "fieldname": "review_html",
+   "fieldtype": "HTML",
+   "label": "Review"
+  },
+  {
+   "fieldname": "review_note",
+   "fieldtype": "Small Text",
+   "label": "Note from the Supervisor",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lines_section",
+   "fieldtype": "Section Break",
+   "label": "Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Lines",
+   "options": "Hasr Transfer Line"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hasr",
+ "name": "Hasr Transfer",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Hasr Supervisor",
+   "share": 1
+  },
+  {
+   "if_owner": 1,
+   "read": 1,
+   "role": "Hasr Counter"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager"
+  }
+ ],
+ "search_fields": "from_warehouse,to_warehouse",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "to_warehouse",
+ "track_changes": 1
+}
