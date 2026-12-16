@@ -5,3 +5,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 hasr.patches.drop_rejected_quantity
 hasr.patches.set_counting_defaults
+hasr.patches.drop_dashboard_page

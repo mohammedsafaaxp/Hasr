@@ -351,14 +351,14 @@ SCAN_JOIN = f"""from `tabHasr Scan` sc
 	left join `tab{COUNT}` cs on sc.session_doctype = '{COUNT}' and cs.name = sc.session"""
 
 
-def operations(f: Filters) -> dict:
+def operations(f: Filters, limit=TOP) -> dict:
 	scan_where = f"""sc.status = 'Applied' and sc.undone = 0 and sc.scanned_at >= %(from_dt)s
 		and sc.scanned_at < %(to_dt)s and {f.joined()}"""
 	workers = _sql(
 		f"""select sc.user, coalesce(u.full_name, sc.user) as full_name, count(*) as scans,
 			count(distinct date(sc.scanned_at)) as days, count(*) / count(distinct date(sc.scanned_at)) as per_day
 		{SCAN_JOIN} left join `tabUser` u on u.name = sc.user
-		where {scan_where} group by sc.user, u.full_name order by per_day desc, scans desc, sc.user limit {TOP}""",
+		where {scan_where} group by sc.user, u.full_name order by per_day desc, scans desc, sc.user limit {cint(limit)}""",
 		f,
 	)
 	refused = _sql(
@@ -443,7 +443,7 @@ def _over(l="l"):
 	return f"(coalesce({l}.over_allowance_state, 'OK') not in ('', 'OK'))"
 
 
-def receiving_charts(f: Filters, suppliers: list[dict]) -> dict:
+def receiving_charts(f: Filters, suppliers: list[dict], limit=TOP) -> dict:
 	states = dict(
 		frappe.db.sql(f"select s.status, count(*) from `tab{SESSION}` s where {f.session()} group by s.status", f.values)
 	)
@@ -473,7 +473,7 @@ def receiving_charts(f: Filters, suppliers: list[dict]) -> dict:
 		where {f.session()} and {f.line()} and (l.pending_qty > 0 or l.received_qty > 0)
 		group by l.item_code
 		having sum({_short()}) + sum({_over()}) + sum(l.rejected_qty > 0) > 0
-		order by sum({_short()}) + sum({_over()}) + sum(l.rejected_qty > 0) desc, l.item_code limit {TOP}""",
+		order by sum({_short()}) + sum({_over()}) + sum(l.rejected_qty > 0) desc, l.item_code limit {cint(limit)}""",
 		f,
 	)
 	reasons = {}
@@ -516,7 +516,7 @@ def receiving_charts(f: Filters, suppliers: list[dict]) -> dict:
 	}
 
 
-def counting_charts(f: Filters) -> dict:
+def counting_charts(f: Filters, limit=TOP) -> dict:
 	join = f"""from `tab{COUNT}` c join `tabHasr Count Line` l on l.parent = c.name and l.parenttype = '{COUNT}'
 		and {COUNTED} where {f.count()}"""
 	daily = _sql(
@@ -545,7 +545,7 @@ def counting_charts(f: Filters) -> dict:
 		f"""select l.item_code, max(l.item_name) as item_name, count(distinct c.name) as counts,
 			sum(l.variance_qty) as qty, sum(l.variance_value) as value
 		{join} and abs(l.variance_qty) >= 0.000001
-		group by l.item_code order by sum(abs(l.variance_value)) desc, l.item_code limit {TOP}""",
+		group by l.item_code order by sum(abs(l.variance_value)) desc, l.item_code limit {cint(limit)}""",
 		f,
 	)
 	return {

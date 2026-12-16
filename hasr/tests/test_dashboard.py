@@ -170,6 +170,24 @@ class TestDashboard(HasrTestCase, FrappeTestCase):
 		empty = self.board(from_date=add_days(nowdate(), -60), to_date=add_days(nowdate(), -31))["receiving_charts"]
 		self.assertEqual((sum(r["count"] for r in empty["wait"]), empty["problem_items"]), (0, []))
 
+	def test_workspace_cards_charts_and_scorecard(self):
+		from hasr.api import dashboard_widgets as w
+		from hasr.hasr.report.hasr_supplier_scorecard import hasr_supplier_scorecard as scorecard
+
+		frappe.set_user(fx.SUPERVISOR)
+		f = {"supplier": self.supplier}
+		self.assertEqual(w.card_shipments(f)["value"], 2)
+		self.assertEqual(w.card_exact_lines_pct(f), {"value": 33.3, "fieldtype": "Percent"})
+		self.assertEqual(w.card_median_hours_to_approve(f)["value"], 3.0)
+		self.assertEqual(w.chart_line_outcomes(f)["datasets"][0]["values"], [1, 1, 1, 1, 0])
+		self.assertEqual(w.chart_approval_wait(f)["datasets"][0]["values"], [0, 1, 1, 0, 0])
+		self.assertEqual(w.chart_rejected_by_reason(f)["datasets"][0]["values"], [1.0])
+		columns, rows, message, chart = scorecard.execute({"supplier": self.supplier})
+		self.assertEqual([(r["supplier"], r["score"]) for r in rows], [(self.supplier, 72.5)])
+		self.assertEqual(chart["data"]["datasets"][0]["values"], [72.5])
+		# the counting cards show a dash when nothing was counted
+		self.assertEqual(w.card_count_accuracy_pct({"from_date": add_days(nowdate(), -90), "to_date": add_days(nowdate(), -61)}), "—")
+
 	def test_waiting_for_approval_now(self):
 		po = fx.make_po([("HASR-BUTTER", 5)], supplier_name=self.supplier)
 		frappe.set_user(fx.COUNTER)

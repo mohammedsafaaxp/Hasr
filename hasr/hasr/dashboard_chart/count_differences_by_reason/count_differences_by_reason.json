@@ -1,0 +1,36 @@
+{
+ "chart_name": "Count Differences by Reason",
+ "chart_type": "Custom",
+ "color": "#ff5858",
+ "creation": "2026-12-16 13:00:00.000000",
+ "custom_options": "{\"colors\": [\"#ff5858\"], \"axisOptions\": {\"seriesLabelSpaceRatio\": 1.8}}",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart",
+ "dynamic_filters_json": "",
+ "filters_json": "{}",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "modified": "2026-12-16 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hasr",
+ "name": "Count Differences by Reason",
+ "number_of_groups": 0,
+ "owner": "Administrator",
+ "roles": [
+  {
+   "role": "Hasr Supervisor"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "source": "Hasr Count Differences by Reason",
+ "timeseries": 0,
+ "type": "Bar",
+ "use_report_chart": 0,
+ "y_axis": []
+}
