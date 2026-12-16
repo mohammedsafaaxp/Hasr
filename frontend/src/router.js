@@ -15,6 +15,7 @@ const routes = [
   // supervisors: shipments waiting for approval (the server refuses everyone else)
   { path: '/review', name: 'ReviewList', component: () => import('./pages/ReviewList.vue') },
   { path: '/review/:session', name: 'Review', component: () => import('./pages/Review.vue'), props: true },
+  { path: '/return/:session', name: 'Return', component: () => import('./pages/Return.vue'), props: true },
   { path: '/items/:itemCode', name: 'ItemDetails', component: () => import('./pages/ItemDetails.vue'), props: true },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

@@ -32,8 +32,11 @@ doc_events = {
 		"validate": "hasr.receiving.set_supplier_invoice_no",
 		"on_update": "hasr.receiving.copy_receipt_files_to_invoice",
 	},
-	# the approver said the supplier will not send the rest: the order closes with the receipt
-	"Purchase Receipt": {"on_submit": "hasr.receiving.close_rest_of_order"},
+	# the approver said the supplier will not send the rest: the order closes with the receipt; a return to the
+	# supplier of goods already invoiced gets its draft debit note
+	"Purchase Receipt": {
+		"on_submit": ["hasr.receiving.close_rest_of_order", "hasr.returns.return_receipt_submitted"],
+	},
 	# stock frozen for a count: every stock movement passes here
 	"Stock Ledger Entry": {"validate": "hasr.stock_freeze.validate_sle"},
 	# a count's reconciliation keeps "balance now + counted difference" and ends the freeze
