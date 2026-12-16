@@ -314,7 +314,11 @@ def create_debit_note(return_receipt: str, remarks: str | None = None):
 		row.idx = idx
 	pi.is_return = 1
 	pi.return_against = invoices.pop() if len(invoices) == 1 else None
-	if not pi.return_against:
+	if pi.return_against:
+		# ERPNext defaults a debit note to keeping its own outstanding; settle the invoice it returns against
+		# instead (ERPNext turns this back on by itself when the invoice's outstanding is smaller)
+		pi.update_outstanding_for_self = 0
+	else:
 		for row in pi.items:
 			row.purchase_invoice_item = None
 	if remarks:
