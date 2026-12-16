@@ -1701,6 +1701,7 @@ def todays_shipments():
 				"received_by": doc.received_by,
 				"received_by_name": frappe.utils.get_fullname(doc.received_by),
 				"finished_at": doc.finished_at,
+				"waiting_minutes": waiting_minutes(doc.finished_at),
 				"shipment_no": doc.shipment_no,
 				"lines": len(doc.lines),
 				"supplier_invoice_no": doc.supplier_invoice_no,
@@ -1728,6 +1729,14 @@ def quick_approve(session):
 	return approve(session, submit=submit)
 
 
+def waiting_minutes(finished_at) -> int | None:
+	"""Minutes since a shipment was sent for review, on the server's clock: the phone may be in another time zone
+	than the site, so it must not compare the site's local times with its own."""
+	if not finished_at:
+		return None
+	return max(0, int(frappe.utils.time_diff_in_seconds(frappe.utils.now_datetime(), finished_at) // 60))
+
+
 def get_review(session):
 	doc = get_session_doc(session)
 	payload = session_payload(doc)
@@ -1738,6 +1747,7 @@ def get_review(session):
 		as_dict=True,
 	)
 	payload["scan_counts"] = {s.status: s.n for s in scans}
+	payload["waiting_minutes"] = waiting_minutes(doc.finished_at)
 	if payload["blind"]:
 		# the problems name ordered quantities; the supervisor's review has them
 		payload["allowance"], payload["match_problems"] = {}, []
