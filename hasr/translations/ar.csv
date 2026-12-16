@@ -820,3 +820,130 @@ Waiting {0} h,بالانتظار منذ {0} ساعة
 Waiting {0} min,بالانتظار منذ {0} دقيقة
 Still coming,سيصل لاحقًا
 Supplier will not send,لن يرسله المورد
+Rejected at receipt,مرفوض عند الاستلام
+Expired,منتهي الصلاحية
+Near expiry,قريب الانتهاء
+Type a whole number of {0}.,اكتب عددًا صحيحًا من {0}.
+At most {0} can go back.,يمكن إرجاع {0} على الأكثر.
+Last bought from {0}.,آخر شراء كان من {0}.
+Which batch goes back?,أي دفعة تُرجَع؟
+up to {0},حتى {0}
+No batch of this item can go back to this supplier.,لا توجد دفعة من هذه المادة يمكن إرجاعها إلى هذا المورّد.
+Kind of return,نوع الإرجاع
+How many go back?,كم الكمية المُرجَعة؟
+{0} {1} are on the return. Type the total again to change it.,{0} {1} على الإرجاع. اكتب المجموع من جديد لتغييره.
+up to {0} {1},حتى {0} {1}
+Photo taken,التُقطت الصورة
+Photo (optional),صورة (اختيارية)
+Put on the return,أضِف إلى الإرجاع
+Take off the return,احذف من الإرجاع
+Rejected goods,البضاعة المرفوضة
+Sent for approval. The supervisor reviews it.,أُرسل للموافقة. يراجعه المشرف.
+Suggested: {0},مقترح: {0}
+On the return,على الإرجاع
+"Tap a suggestion, or scan what goes back.",اختر من المقترحات، أو امسح ما يُرجَع.
+"Tap a suggestion, or scan what is damaged or expired.",اختر من المقترحات، أو امسح التالف أو منتهي الصلاحية.
+Hand over and send for approval,سلّم وأرسل للموافقة
+Cancel the return,ألغِ الإرجاع
+Item code or barcode,رمز المادة أو الباركود
+Find,ابحث
+Hand over to the supplier,التسليم إلى المورّد
+Who takes the goods? Photograph the paper the driver signed.,من يستلم البضاعة؟ صوّر الورقة التي وقّعها السائق.
+Driver,السائق
+Vehicle plate,رقم السيارة
+Signed paper photographed,صُوّرت الورقة الموقّعة
+Photograph the signed paper,صوّر الورقة الموقّعة
+Send for approval,أرسل للموافقة
+Cancel this return?,إلغاء هذا الإرجاع؟
+Nothing leaves the stock. The goods stay where they are.,لا يخرج شيء من المخزون. تبقى البضاعة في مكانها.
+Keep it,أبقِه
+Not on the return: {0},لم يُضَف إلى الإرجاع: {0}
+On the return: {0},على الإرجاع: {0}
+Taken off: {0},حُذف: {0}
+Connect to the network; the return can be sent once everything on this phone is sent.,اتصل بالشبكة؛ يمكن إرسال الإرجاع بعد إرسال كل ما على هذا الهاتف.
+Sent for approval,أُرسل للموافقة
+Return,إرجاع
+New return to a supplier,إرجاع جديد إلى مورّد
+Your returns,إرجاعاتك
+"Expired, damaged or rejected goods that go back to a supplier are prepared here.",هنا تُجهَّز البضاعة المنتهية أو التالفة أو المرفوضة التي تعود إلى المورّد.
+Rejected goods (from {0}),البضاعة المرفوضة (من {0})
+From warehouse,من المستودع
+Choose a warehouse,اختر مستودعًا
+Search suppliers,ابحث عن مورّد
+No suppliers match.,لا يوجد مورّد مطابق.
+Start the return,ابدأ الإرجاع
+You prepared this return. Another approver has to approve it.,أنت من جهّز هذا الإرجاع. يجب أن يوافق عليه شخص آخر.
+Supplier {0} not found.,المورّد {0} غير موجود.
+Supplier {0} is disabled.,المورّد {0} معطّل.
+Choose a warehouse to return from.,اختر المستودع الذي يُرجَع منه.
+{0} is already preparing a return to {1} from {2} ({3}).,{0} يجهّز إرجاعًا إلى {1} من {2} ({3}).
+Already open,مفتوح مسبقًا
+Someone is already preparing a return to {0} from {1}.,هناك من يجهّز إرجاعًا إلى {0} من {1}.
+"{0} has serial numbers. Return it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. أرجِعه في ERPNext وليس في حَصر.
+"Nothing of {0} in {1} can go back to {2}: it was not bought from them, or none of it is left.",لا يمكن إرجاع شيء من {0} في {1} إلى {2}: لم يُشترَ منه، أو لم يبقَ منه شيء.
+{0} is returned per batch. Choose the batch.,{0} يُرجَع حسب الدفعة. اختر الدفعة.
+Choose the kind of return.,اختر نوع الإرجاع.
+{0} is returned in whole {1}. Type a whole number.,{0} يُرجَع بوحدات {1} كاملة. اكتب عددًا صحيحًا.
+Choose why the goods are damaged.,اختر سبب تلف البضاعة.
+Take a photo of the damaged goods.,صوّر البضاعة التالفة.
+Everything in the rejected goods warehouse goes back as rejected at receipt.,كل ما في مستودع البضاعة المرفوضة يُرجَع على أنه مرفوض عند الاستلام.
+Rejected goods are returned from the rejected goods warehouse ({0}).,تُرجَع البضاعة المرفوضة من مستودع البضاعة المرفوضة ({0}).
+Batch {0} of {1} has not expired.,الدفعة {0} من {1} لم تنتهِ صلاحيتها.
+Batch {0} of {1} does not expire within {2} days.,الدفعة {0} من {1} لا تنتهي صلاحيتها خلال {2} يومًا.
+"{0} in {1} was not bought from {2}, or it is already being returned.",{0} في {1} لم يُشترَ من {2}، أو هو قيد الإرجاع مسبقًا.
+"At most {0} {1} of {2} can go back to {3}: {4} on the shelf, {5} bought from them.",يمكن إرجاع {0} {1} على الأكثر من {2} إلى {3}: {4} على الرف، و{5} اشتُريت منه.
+Enter the name of the driver who takes the goods.,اكتب اسم السائق الذي يستلم البضاعة.
+Take a photo of the handover paper the driver signed.,صوّر ورقة التسليم التي وقّعها السائق.
+"{0}: {1} to return, {2} on the shelf.",{0}: {1} للإرجاع، و{2} على الرف.
+{0}: {1} cannot take back {2} more; it was returned already.,{0}: لا يمكن أن يُرجَع إلى {1} {2} أخرى؛ أُرجعت مسبقًا.
+"Returned to the supplier with hasr, return {0}.",أُرجع إلى المورّد عبر حَصر، الإرجاع {0}.
+Handed to {0}.,سُلّم إلى {0}.
+{0}: {1} {2} of {3}{4}.,{0}: {1} {2} من {3}{4}.
+Send it back to be corrected,أعِده للتصحيح
+"{0} gives back goods the supplier has already invoiced. A debit note is needed: someone who makes Purchase Invoices opens {0} and uses Create, Purchase Invoice.",{0} يُرجع بضاعة سبق أن فوترها المورّد. يلزم إشعار مدين: يفتح {0} من يُنشئ فواتير الشراء ويستخدم إنشاء ثم فاتورة شراء.
+Debit note for return {0} (hasr {1}).,إشعار مدين للإرجاع {0} (حَصر {1}).
+The debit note for {0} could not be prepared: {1},تعذّر تجهيز الإشعار المدين لـ {0}: {1}
+Draft debit note {0} prepared for {1}.,جُهّز إشعار مدين مسودة {0} لـ {1}.
+"{0} is {1}, not approved.",{0} حالته {1}، وليس موافقًا عليه.
+You need permission to create Purchase Invoices.,تحتاج إلى صلاحية إنشاء فواتير الشراء.
+"This record is changed in the hasr app and the review screen, not edited directly.",يتغيّر هذا السجل من تطبيق حَصر وشاشة المراجعة، ولا يُعدَّل مباشرة.
+{0} {1} not found.,{0} {1} غير موجود.
+{0} belongs to {1}.,{0} يخص {1}.
+"Only {0}, who is preparing {1}, can change it.",وحده {0}، الذي يجهّز {1}، يمكنه تغييره.
+{0} is {1} and can no longer be changed.,{0} حالته {1} ولم يعد قابلًا للتغيير.
+Add at least one item first.,أضِف مادة واحدة على الأقل أولًا.
+"{0} is {1}, not waiting for approval.",{0} حالته {1}، وليس بانتظار الموافقة.
+Another one for the same supplier and warehouse is open. Finish or cancel it first.,هناك واحد آخر مفتوح للمورّد والمستودع نفسيهما. أنهِه أو ألغِه أولًا.
+{0} is {1} and cannot be cancelled.,{0} حالته {1} ولا يمكن إلغاؤه.
+Only a Hasr Supervisor can cancel what is waiting for approval.,وحده مشرف حَصر يمكنه إلغاء ما ينتظر الموافقة.
+Row {0} of {1} has nothing left to return.,لم يبقَ شيء للإرجاع في السطر {0} من {1}.
+Already returned,أُرجع مسبقًا
+"{0}: {1} {2} is not a whole number of {3} (1 {3} = {4} {2}), the unit it was received in.",{0}: {1} {2} ليست عددًا صحيحًا من {3} (1 {3} = {4} {2})، وهي الوحدة التي استُلم بها.
+Cancel this return? Nothing leaves the stock.,إلغاء هذا الإرجاع؟ لا يخرج شيء من المخزون.
+What should the worker fix?,ماذا يجب أن يصحّح العامل؟
+Approve and create the return,وافق وأنشئ الإرجاع
+Prepare debit notes,جهّز الإشعارات المدينة
+Debit notes prepared,جُهّزت الإشعارات المدينة
+One draft Purchase Receipt return is created for each receipt the goods came on. Stock leaves the warehouse only when it is submitted. What the supplier already invoiced gets a draft debit note once the return is submitted.,يُنشأ مرتجع إيصال شراء مسودة لكل إيصال وصلت به البضاعة. لا يخرج المخزون من المستودع إلا عند اعتماده. وما فوترَه المورّد مسبقًا يُجهَّز له إشعار مدين مسودة عند اعتماد الإرجاع.
+Submit the returns now,اعتمد المرتجعات الآن
+Return created,أُنشئ الإرجاع
+Handed to {0},سُلّم إلى {0}
+Signed handover paper,ورقة التسليم الموقّعة
+From {0},من {0}
+invoiced by {0},مفوتر في {0}
+submitted,معتمد
+cancelled,ملغى
+draft,مسودة
+Return {0} ({1}),الإرجاع {0} ({1})
+Debit note {0},الإشعار المدين {0}
+"The supplier already invoiced these goods: a debit note is needed. Someone who makes Purchase Invoices prepares it here, or from the return with Create, Purchase Invoice.",فوتر المورّد هذه البضاعة مسبقًا: يلزم إشعار مدين. يجهّزه من يُنشئ فواتير الشراء هنا، أو من الإرجاع عبر إنشاء ثم فاتورة شراء.
+A draft debit note is prepared when the return is submitted.,يُجهَّز إشعار مدين مسودة عند اعتماد الإرجاع.
+Kind,النوع
+Quantity,الكمية
+Broken packaging,تغليف مكسور
+In Progress,قيد التنفيذ
+Hasr Return Session,إرجاع حَصر
+Returns to Suppliers,الإرجاع إلى المورّدين
+Near Expiry (days),قرب انتهاء الصلاحية (أيام)
+Batches that expire within this many days are suggested for return as near expiry.,تُقترح للإرجاع الدفعات التي تنتهي صلاحيتها خلال هذا العدد من الأيام على أنها قريبة الانتهاء.
+Hasr Return Line,سطر إرجاع حَصر

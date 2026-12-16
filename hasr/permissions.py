@@ -42,14 +42,25 @@ def require_approver():
 
 def approval_block_reason(doc, user=None) -> str | None:
 	"""Why `user` may not approve or decide on this session, or None. Segregation of duties + warehouses."""
+	return separation_block_reason(
+		doc.received_by,
+		{l.warehouse for l in doc.lines},
+		_("You received this shipment. Another approver has to approve it."),
+		user,
+	)
+
+
+def separation_block_reason(prepared_by, warehouses, own_work_message, user=None) -> str | None:
+	"""Why `user` may not approve work that `prepared_by` did in `warehouses`, or None: an approver role, never
+	their own work, and access to every warehouse. Shared by receipts, returns and transfers."""
 	user = user or frappe.session.user
 	if not is_approver(user):
 		return _("Your role cannot approve receipts. See Hasr Settings.")
-	if doc.received_by == user:
-		return _("You received this shipment. Another approver has to approve it.")
+	if prepared_by == user:
+		return own_work_message
 	allowed = get_allowed_warehouses(user)
 	if allowed is not None:
-		missing = sorted({l.warehouse for l in doc.lines if l.warehouse and l.warehouse not in allowed})
+		missing = sorted({w for w in warehouses if w and w not in allowed})
 		if missing:
 			return _("You do not have access to these warehouses: {0}").format(", ".join(missing))
 	return None

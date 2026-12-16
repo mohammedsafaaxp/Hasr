@@ -29,11 +29,26 @@ def clear_cache():
 	frappe.cache.delete_value(CACHE_KEY)
 
 
-def validate_sle(doc, method=None):
+def frozen_by(warehouse, item_code) -> str | None:
+	"""The stock count that freezes this item in this warehouse, if any."""
 	freezes = active_freezes()
-	if not freezes:
-		return
-	session = freezes.get((doc.warehouse, doc.item_code)) or freezes.get((doc.warehouse, ""))
+	return (freezes.get((warehouse, item_code)) or freezes.get((warehouse, ""))) if freezes else None
+
+
+def check_not_frozen(warehouse, item_code):
+	"""Refuse early (on the phone, at approval) what the Stock Ledger Entry check would refuse later."""
+	session = frozen_by(warehouse, item_code)
+	if session:
+		frappe.throw(
+			_("{0} is frozen in {1} for stock count {2}. Wait until the count is approved.").format(
+				item_code, warehouse, session
+			),
+			title=_("Stock frozen for a count"),
+		)
+
+
+def validate_sle(doc, method=None):
+	session = frozen_by(doc.warehouse, doc.item_code)
 	if not session:
 		return
 	if doc.voucher_type == "Stock Reconciliation" and (

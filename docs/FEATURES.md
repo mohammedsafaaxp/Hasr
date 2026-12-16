@@ -207,6 +207,28 @@ who counted them, also when someone else uses the phone in between.
 - **Hasr Inventory Accuracy** (report): the share of counted lines within tolerance per warehouse, ABC class or
   month, with the value of gains and losses.
 
+## Returns to suppliers
+
+Goods go back to the supplier by kind, from the phone's **Return** tab:
+
+- **Rejected at receipt:** what sits in the Rejected Goods Warehouse (Hasr Settings) from that supplier's receipts,
+  with the reason and photo recorded when it arrived.
+- **Expired** and **near expiry** batches (within Hasr Settings → *Near Expiry (days)*, 30 by default).
+- **Damaged in store:** the worker scans the item (GS1 codes find the batch), types how many, picks a reason and
+  takes a photo.
+
+The worker chooses the supplier and the warehouse (or *Rejected goods*), sees the suggestions by kind, scans what
+is handed over and types quantities on the keypad. Never more goes back than is on the shelf and was bought from
+that supplier, less what other returns hold. Each line is traced to the Purchase Receipt it came on, the newest
+first. Handing over records the driver, the vehicle plate and a photo of the paper the driver signed. Quantities
+wait on the phone when it is offline and are sent once each.
+
+The supervisor reviews it in **Desk → Hasr Return Session** and approves (not their own return). hasr creates one
+**Purchase Receipt return** per original receipt (`return_against` it, negative quantities, the same batch and
+rate), as drafts or submitted. When the supplier already invoiced the goods, a **draft debit note** is prepared
+from the return once it is submitted, against that invoice, by someone who may make Purchase Invoices; otherwise
+the return and the review say that one is needed. Items frozen for a stock count are not returned.
+
 ## Review receipts in Desk
 
 Open **Hasr Receiving Session** for a shipment in *Pending Approval*.

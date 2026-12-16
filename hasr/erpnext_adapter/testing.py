@@ -41,3 +41,15 @@ def _complete_setup():
 			}
 		)
 	frappe.db.commit()
+
+
+def invoice_receipt(purchase_receipt, submit=True):
+	"""Tests: the supplier's invoice for a submitted Purchase Receipt, as ERPNext's "Create → Purchase Invoice"."""
+	from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
+
+	pi = make_purchase_invoice(purchase_receipt)
+	pi.bill_no = frappe.generate_hash(length=8)
+	pi.insert()
+	if submit:
+		pi.submit()
+	return pi
