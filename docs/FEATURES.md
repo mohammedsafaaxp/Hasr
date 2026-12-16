@@ -348,6 +348,25 @@ recounted or with a system balance, as in the Inventory Accuracy report.
 ten) and refused or failed calls from the activity log by area and action. **Day by day:** shipments handed in
 and scans applied each day.
 
+**Charts.** Under every number the page says what it means and whether higher or lower is better; under every
+chart, what it shows, how it is counted and how to read it. A "How to read this dashboard" box at the top sums up
+the period and the filters.
+
+| Chart | What it counts |
+|---|---|
+| Where the shipments are | The period's shipments by status now; being received is counted at this moment. |
+| How long shipments wait for approval | Approved shipments by the wait from hand-in to approval: under 1 h, 1–4 h, 4–24 h, 1–3 days, over 3 days. |
+| How the lines arrived | Lines exactly as ordered, short (less paid for than still expected), over, with rejected goods, with free goods. A line can be in more than one. |
+| Problems reported on shipments | The scorecard's problem figures added up for all suppliers. |
+| Rejected goods by reason | Rejected quantity by the reason the counter chose. |
+| Lines exactly as ordered, day by day | Share of exact lines in each day's shipments; days without shipments are left out. |
+| Items with the most problems | Ten items with the most short, over or rejected lines. |
+| Count accuracy, day by day | Share of counted lines with no difference, by approval day. |
+| Accuracy by ABC class | The same, per ABC class the line had when counted. |
+| Differences by reason | Value of the differences by the reason given at approval. |
+| Gains and losses by warehouse | Positive and negative difference values per warehouse; ten with the largest losses. |
+| Items with the largest differences | Ten items whose differences were worth the most. |
+
 The approval time comes from the approve call in the activity log, which keeps a year by default (Log Settings).
 
 ## What lands in ERPNext

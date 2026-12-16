@@ -145,6 +145,31 @@ class TestDashboard(HasrTestCase, FrappeTestCase):
 		}
 		self.assertEqual({k: r[k] for k in expected}, expected)
 
+	def test_receiving_charts(self):
+		out = self.board()
+		c = out["receiving_charts"]
+		self.assertEqual(
+			{r["status"]: r["count"] for r in c["states"]},
+			{"Open": 0, "Pending Approval": 0, "Sent Back": 0, "Approved": 2},
+		)
+		# waited 2 h and 4 h from hand-in to approval
+		self.assertEqual([r["count"] for r in c["wait"]], [0, 1, 1, 0, 0])
+		# milk exact; yogurt 8 of 10 with 1 rejected; cheese 12 of 10 accepted
+		self.assertEqual(c["line_outcomes"], {"lines": 3, "exact": 1, "short": 1, "over": 1, "rejected": 1, "free": 0})
+		self.assertEqual(
+			c["problems"],
+			{"over_receipts": 1, "mismatches": 1, "unknown_barcodes": 1, "not_on_order": 0, "missing_invoice_no": 1, "sent_back": 1},
+		)
+		self.assertEqual(c["rejected_by_reason"], [{"reason": "Damaged", "qty": 1.0}])
+		self.assertEqual(
+			[(i["item_code"], i["short"], i["over"], i["rejected"]) for i in c["problem_items"]],
+			[("HASR-YOGURT", 1, 0, 1), ("HASR-CHEESE", 0, 1, 0)],  # two problems first
+		)
+		self.assertEqual(out["series"]["exact_pct"][-1], 33.3)
+		# a period with nothing: the charts are empty, not missing
+		empty = self.board(from_date=add_days(nowdate(), -60), to_date=add_days(nowdate(), -31))["receiving_charts"]
+		self.assertEqual((sum(r["count"] for r in empty["wait"]), empty["problem_items"]), (0, []))
+
 	def test_waiting_for_approval_now(self):
 		po = fx.make_po([("HASR-BUTTER", 5)], supplier_name=self.supplier)
 		frappe.set_user(fx.COUNTER)
@@ -291,6 +316,14 @@ class TestCountingDashboard(HasrTestCase, FrappeTestCase):
 		self.assertAlmostEqual(c["loss_value"], -100)
 		self.assertAlmostEqual(c["gain_value"], 0)
 		self.assertAlmostEqual(c["net_value"], -100)
+		ch = dashboard.get_dashboard(warehouse=self.wh)["counting_charts"]
+		self.assertEqual([(d["lines"], d["accuracy_pct"]) for d in ch["daily"]], [(3, 66.7)])
+		self.assertEqual(sum(r["lines"] for r in ch["by_class"]), 3)
+		self.assertEqual([(r["reason"], r["lines"], r["value"]) for r in ch["by_reason"]], [("Damage", 1, -100.0)])
+		self.assertEqual(ch["by_warehouse"], [{"warehouse": self.wh, "gain": 0.0, "loss": -100.0}])
+		self.assertEqual(
+			[(i["item_code"], i["counts"], i["qty"], i["value"]) for i in ch["items"]], [("HASR-CHEESE", 1, -2.0, -100.0)]
+		)
 
 		# restricted to another warehouse: none of these counts
 		perm = fx.restrict(fx.SUPERVISOR_2, fx.warehouse("Hasr Main"))
