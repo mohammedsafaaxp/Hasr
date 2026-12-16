@@ -1194,3 +1194,26 @@ Stock Entry into Transit,قيد المخزون إلى الطريق
 Stock Entry out of Transit,قيد المخزون من الطريق
 Stock Entry for the Extra,قيد المخزون للزيادة
 Transfers,النقل بين المستودعات
+Damage Note,ملاحظة التلف
+Damage Photo,صورة التلف
+Damage Reason,سبب التلف
+Dispatch Approved At,وقت اعتماد الإرسال
+Dispatch Approved By,اعتمد الإرسال
+Dispatch Note,ملاحظة الإرسال
+Dispatched (stock unit),المُرسَل (وحدة المخزون)
+Extra Units,وحدات زائدة
+Loaded At,وقت التحميل
+Material Request Row,سطر طلب المواد
+Receipt Approved At,وقت اعتماد الاستلام
+Receipt Approved By,اعتمد الاستلام
+Receipt Finished At,وقت انتهاء الاستلام
+Receipt Note,ملاحظة الاستلام
+Receipt Started At,وقت بدء الاستلام
+Received Damaged (stock unit),المستلَم تالفاً (وحدة المخزون)
+Received in Good Condition (stock unit),المستلَم سليماً (وحدة المخزون)
+Requested (stock unit),المطلوب (وحدة المخزون)
+Rows of the Stock Entry into Transit,سطور قيد المخزون إلى الطريق
+Scanned at Dispatch,الممسوح عند الإرسال
+Scanned at Receipt,الممسوح عند الاستلام
+Seal Photo,صورة الختم
+Shortage,النقص
