@@ -77,14 +77,15 @@
     </main>
 
     <CountList v-else-if="tab === 'count'" ref="countList" />
-    <ReturnList v-else ref="returnList" :warehouses="warehouses" :warehouse="warehouse" />
+    <ReturnList v-else-if="tab === 'return'" ref="returnList" :warehouses="warehouses" :warehouse="warehouse" />
+    <TransferList v-else ref="transferList" :warehouses="warehouses" :warehouse="warehouse" />
 
     <footer class="sticky bottom-0 flex items-center justify-between border-t border-hasr-line bg-white px-4 py-3">
       <span class="flex items-center gap-2 text-[15px] text-hasr-secondary">
         <span class="size-2.5 rounded-full" :class="online ? 'bg-green-600' : 'bg-hasr-warning'" />
         {{ online ? __('Online · {0}', [syncedAt]) : syncedAt ? __('Offline · saved {0}', [syncedAt]) : __('Offline') }}
       </span>
-      <IconButton :label="__('Refresh')" @click="tab === 'count' ? countList?.load() : tab === 'return' ? returnList?.load() : load()"><LucideRefreshCw class="size-5" :class="loading ? 'animate-spin' : ''" /></IconButton>
+      <IconButton :label="__('Refresh')" @click="tab === 'count' ? countList?.load() : tab === 'return' ? returnList?.load() : tab === 'transfer' ? transferList?.load() : load()"><LucideRefreshCw class="size-5" :class="loading ? 'animate-spin' : ''" /></IconButton>
     </footer>
 
     <Sheet v-model:open="menuOpen" :label="__('Account')">
@@ -120,6 +121,7 @@ import LanguageSelect from '../components/LanguageSelect.vue'
 import CountList from './CountList.vue'
 import ReviewEntry from '../components/ReviewEntry.vue'
 import ReturnList from './ReturnList.vue'
+import TransferList from './TransferList.vue'
 import { api, errorMessage } from '../api'
 import { cachedApi } from '../offline'
 import { __, formatTime, lang } from '../i18n'
@@ -129,13 +131,15 @@ import { pendingCount } from '../scanQueue'
 
 const router = useRouter()
 const route = useRoute()
-const tab = ref(['count', 'return'].includes(route.query.tab) ? route.query.tab : 'receive')
+const tab = ref(['count', 'return', 'transfer'].includes(route.query.tab) ? route.query.tab : 'receive')
 const countList = ref(null)
 const returnList = ref(null)
+const transferList = ref(null)
 const tabs = computed(() => [
   { value: 'receive', label: __('Receive') },
   { value: 'count', label: __('Count') },
   { value: 'return', label: __('Return') },
+  { value: 'transfer', label: __('Transfer') },
 ])
 const orders = ref([])
 const warehouses = ref([])

@@ -66,6 +66,11 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - Rejected, expired, near-expiry and damaged goods go back from the phone, traced to the receipts they came on;
   approval creates Purchase Receipt returns, and a draft debit note for what was already invoiced.
 
+**Transfers between warehouses**
+- Scanned onto the truck at one branch and again on arrival at the other, blind; each end's supervisor approves.
+  ERPNext's in-transit flow: one Stock Entry into transit, one out of it, with shortages lost in transit or sent
+  back, damaged units to the rejected goods warehouse. Can start from a Material Request.
+
 **In Desk (supervisor)**
 - **Receipt review:** summary, every line with its status, the invoice, and decision cards.
 - **Decisions:** accept an over-receipt or return the excess; return a wrong item or **add it to the purchase order**;

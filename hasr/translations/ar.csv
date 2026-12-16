@@ -1015,3 +1015,134 @@ Returns to Suppliers,الإرجاع إلى المورّدين
 Near Expiry (days),قرب انتهاء الصلاحية (أيام)
 Batches that expire within this many days are suggested for return as near expiry.,تُقترح للإرجاع الدفعات التي تنتهي صلاحيتها خلال هذا العدد من الأيام على أنها قريبة الانتهاء.
 Hasr Return Line,سطر إرجاع حَصر
+Another transfer on the same route is being loaded. Finish or cancel it first.,يجري تحميل نقل آخر على المسار نفسه. أنهِه أو ألغِه أولًا.
+Approve and send,اعتمد وأرسل
+Approve the receipt,اعتمد الاستلام
+Arrived,وصل
+At most {0} can be sent.,يمكن إرسال {0} على الأكثر.
+At most {0} {1} of {2} can be sent: that is what is left on the shelf in {3}.,يمكن إرسال {0} {1} على الأكثر من {2}: هذا ما بقي على الرف في {3}.
+Cancel the transfer,ألغِ النقل
+Cancel this transfer?,إلغاء هذا النقل؟
+Cancel this transfer? Nothing leaves the stock.,إلغاء هذا النقل؟ لن يخرج شيء من المخزون.
+Choose the warehouse the goods go to.,اختر المستودع الذي تذهب إليه البضاعة.
+Choose the warehouse the goods leave from.,اختر المستودع الذي تخرج منه البضاعة.
+Clear this quantity,امسح هذه الكمية
+Cleared: {0},مُسحت: {0}
+Condition,الحالة
+Connect to the network; it can be sent once everything on this phone is sent.,اتصل بالشبكة؛ يمكن إرساله بعد إرسال كل ما على هذا الهاتف.
+Counted: {0},عُدّ: {0}
+Damaged goods are recorded when the transfer arrives.,تُسجَّل البضاعة التالفة عند وصول النقل.
+Decide what happens to the extra units of {0}.,قرّر مصير الوحدات الزائدة من {0}.
+Decide what happens to the {0} {1} of {2} that did not arrive.,قرّر مصير {0} {1} من {2} لم تصل.
+Decision,القرار
+Driver {0}.,السائق {0}.
+Enter the plate of the vehicle.,أدخل رقم السيارة.
+Everything that arrived is counted? The supervisor compares it with what was sent.,هل عُدّ كل ما وصل؟ يقارنه المشرف بما أُرسل.
+Extra units,وحدات زائدة
+"Extra units that arrived with transfer {0}, sent from {1} without being scanned.",وحدات زائدة وصلت مع النقل {0}، أُرسلت من {1} دون مسحها.
+Finish receiving,أنهِ الاستلام
+Finish receiving and send for approval,أنهِ الاستلام وأرسل للموافقة
+"Goods for another branch are loaded here, scanned onto the truck.",تُحمَّل هنا بضاعة فرع آخر، وتُمسح عند وضعها في الشاحنة.
+Hand over to the driver,التسليم إلى السائق
+How many arrived damaged?,كم وصل تالفًا؟
+How many arrived in good condition?,كم وصل سليمًا؟
+How many go on the truck?,كم يوضع في الشاحنة؟
+In good condition,سليم
+Into transit,إلى الطريق
+It arrived: start receiving,وصل: ابدأ الاستلام
+Loading,قيد التحميل
+Lost in Transit,فُقد في الطريق
+Lost in transit,فُقد في الطريق
+Back to source,يعود إلى المصدر
+Not booked,لا يُسجَّل
+From source,من المصدر
+Lost in transit: it stays in {0} and is reported. Back to source: it goes back to {1}.,فُقد في الطريق: يبقى في {0} ويُبلَّغ عنه. يعود إلى المصدر: يرجع إلى {1}.
+Material request {0} is {1}.,طلب المواد {0} حالته {1}.
+New transfer to another warehouse,نقل جديد إلى مستودع آخر
+No batch of this item is on the shelf.,لا توجد تشغيلة من هذا الصنف على الرف.
+No in-transit warehouse,لا يوجد مستودع للبضاعة في الطريق
+No {0} is left on the shelf in {1}.,لم يبقَ شيء من {0} على الرف في {1}.
+Not booked: a stock count settles them. From source: they were sent from {0} without being scanned.,لا يُسجَّل: يسوّيها الجرد. من المصدر: أُرسلت من {0} دون مسحها.
+Not recorded: {0},لم يُسجَّل: {0}
+Nothing counted yet.,لم يُعدّ شيء بعد.
+Nothing is counted: everything is reported as missing.,لم يُعدّ شيء: سيُبلَّغ عن كل شيء أنه ناقص.
+Nothing is on the way.,لا شيء في الطريق.
+On arrival,عند الوصول
+On the truck,في الشاحنة
+On the truck: {0},في الشاحنة: {0}
+On the way,في الطريق
+On the way to us,في الطريق إلينا
+On the way to {0}. It is received there.,في الطريق إلى {0}. يُستلم هناك.
+Out of transit,من الطريق
+Part of this transfer was lost in transit and stays in {0}.,فُقد جزء من هذا النقل في الطريق ويبقى في {0}.
+Photograph the seal (optional),صوّر الختم (اختياري)
+Put on the truck,ضعه في الشاحنة
+"Received with hasr, transfer {0}, from {1}.",استُلم بحَصر، النقل {0}، من {1}.
+Record,سجّل
+Requested,المطلوب
+Requested by a branch,طلبه فرع
+"Requested, still to load",مطلوب، لم يُحمَّل بعد
+Say whether the goods arrived in good condition or damaged.,حدّد هل وصلت البضاعة سليمة أم تالفة.
+Say why {0} of {1} is lost in transit.,اذكر سبب فقدان {0} من {1} في الطريق.
+Scan and count everything that arrived. Damaged units are counted apart.,امسح وعُدّ كل ما وصل. تُعدّ الوحدات التالفة على حدة.
+Scan what arrived.,امسح ما وصل.
+Scan what goes on the truck.,امسح ما يوضع في الشاحنة.
+Seal,الختم
+Seal number (optional),رقم الختم (اختياري)
+Seal number on the truck (if there is one),رقم الختم على الشاحنة (إن وُجد)
+Seal photo,صورة الختم
+Seal photographed,صُوّر الختم
+Seal {0}.,الختم {0}.
+Sent,المُرسل
+"Sent with hasr, transfer {0}, to {1}.",أُرسل بحَصر، النقل {0}، إلى {1}.
+Set a Default In-Transit Warehouse on company {0} (a warehouse of type Transit).,حدّد مستودع البضاعة في الطريق الافتراضي للشركة {0} (مستودع من نوع Transit).
+Someone is already loading a transfer from {0} to {1}.,يقوم شخص آخر بتحميل نقل من {0} إلى {1}.
+Start loading,ابدأ التحميل
+Take off the truck,أنزله من الشاحنة
+The goods leave {0} into {1}: the Stock Entry into transit is submitted.,تخرج البضاعة من {0} إلى {1}: يُعتمد قيد المخزون إلى الطريق.
+To send,للإرسال
+To warehouse,إلى المستودع
+To {0},إلى {0}
+Transfer,نقل
+Transfer {0}: {1} They stay in {2}.,النقل {0}: {1} تبقى في {2}.
+"What arrived goes to {0}, damaged units to {1}. Decide what happens to each difference.",ما وصل يذهب إلى {0}، والوحدات التالفة إلى {1}. قرّر مصير كل فرق.
+Which batch arrived?,أي تشغيلة وصلت؟
+Which batch goes on the truck?,أي تشغيلة توضع في الشاحنة؟
+You dispatched this transfer. Another approver has to approve it.,أنت أرسلت هذا النقل. يجب أن يعتمده معتمد آخر.
+You dispatched this transfer. Another approver has to approve the receipt.,أنت أرسلت هذا النقل. يجب أن يعتمد استلامه معتمد آخر.
+You dispatched this transfer. Someone at {0} receives it.,أنت أرسلت هذا النقل. يستلمه شخص في {0}.
+You need permission to create and submit Stock Entries.,تحتاج إلى صلاحية إنشاء قيود المخزون واعتمادها.
+You received this transfer. Another approver has to approve it.,أنت استلمت هذا النقل. يجب أن يعتمده معتمد آخر.
+does not match,غير مطابق
+{0} and {1} belong to different companies.,{0} و{1} يتبعان شركتين مختلفتين.
+{0} damaged,{0} تالف
+"{0} has left the warehouse. It is received at {1}, not cancelled.",{0} خرج من المستودع. يُستلم في {1} ولا يُلغى.
+"{0} has serial numbers. Transfer it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. انقله في ERPNext لا في حَصر.
+{0} is already loading a transfer from {1} to {2} ({3}).,يقوم {0} بتحميل نقل من {1} إلى {2} ({3}).
+{0} is already receiving {1}.,يقوم {0} باستلام {1}.
+{0} is not a stock item.,{0} ليس صنفًا مخزنيًا.
+{0} is not a submitted material request to transfer goods.,{0} ليس طلب مواد معتمدًا لنقل البضاعة.
+{0} is transferred per batch. Choose the batch.,يُنقل {0} حسب التشغيلة. اختر التشغيلة.
+"{0} is {1}, not on the way.",{0} حالته {1}، وليس في الطريق.
+{0} {1} are recorded. Type the total again to change it.,سُجّل {0} {1}. اكتب المجموع من جديد لتغييره.
+{0} {1} did not arrive,{0} {1} لم تصل
+{0} {1} more than were sent,{0} {1} أكثر مما أُرسل
+{0} {1} of {2} lost in transit: {3}.,{0} {1} من {2} فُقدت في الطريق: {3}.
+{0}: more than what is in transit for it.,{0}: أكثر مما في الطريق منه.
+"{0}: {1} extra units cannot come from {2}, which has {3}.",{0}: لا يمكن أخذ {1} وحدة زائدة من {2}، وفيه {3}.
+"{0}: {1} to send, {2} left on the shelf in {3}.",{0}: {1} للإرسال، وبقي {2} على الرف في {3}.
+In Transit,في الطريق
+Pending Receipt Approval,بانتظار اعتماد الاستلام
+Hasr Transfer,نقل حَصر
+Hasr Transfer Line,سطر نقل حَصر
+From Warehouse,من المستودع
+To Warehouse,إلى المستودع
+In-Transit Warehouse,مستودع البضاعة في الطريق
+Dispatched By,أرسله
+Received By,استلمه
+Seal Number,رقم الختم
+Seal Number on Arrival,رقم الختم عند الوصول
+Stock Entry into Transit,قيد المخزون إلى الطريق
+Stock Entry out of Transit,قيد المخزون من الطريق
+Stock Entry for the Extra,قيد المخزون للزيادة
+Transfers,النقل بين المستودعات
