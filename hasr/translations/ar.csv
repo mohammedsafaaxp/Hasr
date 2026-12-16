@@ -1280,7 +1280,7 @@ No invoice number: shipments handed in without the supplier's invoice number. Se
 No item had a problem in these shipments.,لا يوجد صنف فيه مشكلة في هذه الشحنات.
 No reason,بلا سبب
 Nothing to show for these filters.,لا يوجد ما يُعرض لهذه الفلاتر.
-"One big slice is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life.",الشريحة الكبيرة مشكلة واحدة يجب مناقشتها مع الموردين، مثل التلف بسبب سوء التغليف أو قصر الصلاحية.
+"One long bar is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life.",العمود الطويل مشكلة واحدة يجب مناقشتها مع الموردين، مثل التلف بسبب سوء التغليف أو قصر الصلاحية.
 Over-receipts: lines that went over what may be received. Does not match: items the counter reported as different from the order. Unknown barcodes and Not on order: items scanned that the order does not know.,استلام فوق المطلوب: أسطر تجاوزت المسموح استلامه. غير مطابق: أصناف أبلغ العادّ أنها تختلف عن الطلب. باركودات غير معروفة وليس ضمن الأمر: أصناف مُسحت ولا يعرفها أمر الشراء.
 "Positive and negative differences at the valuation rate, added up separately; the ten warehouses with the largest losses.",الفروقات الموجبة والسالبة بسعر التقييم، مجموعة كلٌّ على حدة؛ لأكبر عشرة مستودعات خسارةً.
 Problems reported on shipments,المشاكل المبلَّغ عنها في الشحنات
@@ -1318,3 +1318,4 @@ What it shows,ماذا يبيّن
 Where the shipments are,أين وصلت الشحنات
 With free goods,فيه بضاعة مجانية
 With rejected goods,فيه بضاعة مرفوضة
+Still being received,قيد الاستلام

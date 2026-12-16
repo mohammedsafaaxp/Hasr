@@ -69,9 +69,9 @@ frappe.pages["hasr-dashboard"].on_page_load = function (wrapper) {
 		const max = Math.max(...rows.map((r) => Math.abs(r[1] || 0)), 0);
 		if (!max) return null;
 		const fmt = opts.format || num;
-		return `<div class="hasr-bars">${rows.map(([label, value]) => {
+		return `<div class="hasr-bars">${rows.map(([label, value], i) => {
 			const width = Math.max((Math.abs(value || 0) / max) * 100, value ? 2 : 0);
-			const color = opts.color ? opts.color(value) : "#5e64ff";
+			const color = opts.color ? opts.color(value, i) : "#5e64ff";
 			return `<div class="hasr-bar-row"><div class="hasr-bar-label">${esc(label)}</div>
 				<div class="hasr-bar-track"><div class="hasr-bar" style="width:${width}%;background:${color}"></div></div>
 				<div class="hasr-bar-value">${fmt(value)}</div></div>`;
@@ -83,6 +83,7 @@ frappe.pages["hasr-dashboard"].on_page_load = function (wrapper) {
 		return `<div class="hasr-panel${wide ? " hasr-wide" : ""}"><h5>${esc(title)}</h5>${html || empty(__("Nothing to show for these filters."))}${text}</div>`;
 	}
 	const signColor = (v) => (v < 0 ? "#ff5858" : "#29cd42");
+	const STATE_COLORS = { Open: "#5e64ff", "Pending Approval": "#ffa00a", "Sent Back": "#ff5858", Approved: "#29cd42" };
 
 	function guide() {
 		return `<details class="hasr-guide" open><summary>${esc(__("How to read this dashboard"))}</summary><ul>
@@ -191,11 +192,10 @@ frappe.pages["hasr-dashboard"].on_page_load = function (wrapper) {
 		const exact = series.exact_pct;
 		const exactDays = exact.map((v, i) => (v === null || v === undefined ? null : i)).filter((i) => i !== null);
 		const grid = `<div class="hasr-panels">
-			${panel(__("Where the shipments are"), any(states.map((s) => s.count)) && {
-				type: "donut",
-				data: { labels: states.map((s) => (s.status === "Open" ? __("Being received") : __(s.status))), datasets: [{ values: states.map((s) => s.count) }] },
-				colors: ["#5e64ff", "#ffa00a", "#ff5858", "#29cd42"],
-			}, explain(
+			${barPanel(__("Where the shipments are"), bars(
+				states.map((s) => [s.status === "Open" ? __("Still being received") : __(s.status), s.count]),
+				{ color: (_v, i) => STATE_COLORS[states[i].status] },
+			), explain(
 				__("Every shipment of the period by where it is now: still being received, waiting for approval, sent back to the counter, or approved."),
 				__("Shipments handed in during the period, by their status now; being received is counted at this moment, whatever the period."),
 				__("Most should be approved. Many waiting means approvers are behind; many sent back means counting mistakes worth looking at."),
@@ -220,13 +220,12 @@ frappe.pages["hasr-dashboard"].on_page_load = function (wrapper) {
 				__("Counted on the period's shipments, the same figures as the supplier scorecard, added up for all suppliers."),
 				__("A long bar tells you where to act: unknown barcodes mean items to set up in ERPNext, mismatches mean the supplier sends the wrong goods, sent back means counting mistakes."),
 			))}
-			${panel(__("Rejected goods by reason"), reasons.length > 0 && {
-				type: "pie",
-				data: { labels: reasons.map((x) => __(x.reason)), datasets: [{ values: reasons.map((x) => x.qty) }] },
-			}, explain(
+			${barPanel(__("Rejected goods by reason"), reasons.length > 0 && bars(reasons.map((x) => [__(x.reason), x.qty]), {
+				color: (_v) => "#ff5858",
+			}), explain(
 				__("The quantity rejected at the door in the period, by the reason the counter chose."),
 				__("Rejected quantity on the shipments' lines, in stock units."),
-				__("One big slice is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life."),
+				__("One long bar is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life."),
 			))}
 			${panel(__("Lines exactly as ordered, day by day"), exactDays.length > 0 && {
 				type: exactDays.length > 1 ? "line" : "bar",
