@@ -61,6 +61,9 @@ describe('the list of shipments waiting', () => {
   it('says how long in minutes, hours or days', () => {
     expect(waitingMinutes(null, now)).toBe(null)
     expect(waitingMinutes('2026-12-15 12:05:00', now)).toBe(0) // phone clock behind the server
+    // the site's times are in its own time zone: the server's count wins over the phone's clock
+    expect(waitingMinutes('2026-12-15 02:00:00', now, 7)).toBe(7)
+    expect(waitingShipments([{ name: 'X', status: 'Pending Approval', finished_at: '2026-12-15 02:00:00', waiting_minutes: 7 }], now)[0].waiting).toBe(7)
     expect(waitingParts(59)).toEqual({ unit: 'min', value: 59 })
     expect(waitingParts(125)).toEqual({ unit: 'h', value: 2 })
     expect(waitingParts(3000)).toEqual({ unit: 'd', value: 2 })

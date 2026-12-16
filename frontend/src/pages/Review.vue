@@ -379,7 +379,7 @@ const openMismatches = computed(() => decisions.value.mismatches)
 const decisionCards = computed(() => overLines.value.length + openUnknown.value.length + openMismatches.value.length)
 const lines = computed(() => (r.value ? sortedLines(r.value.lines) : []))
 const completeLines = computed(() => (r.value ? r.value.lines.filter((l) => paid(l) >= l.pending_qty).length : 0))
-const waiting = computed(() => (r.value && r.value.status === 'Pending Approval' ? waitingLabel(waitingMinutes(r.value.finished_at)) : ''))
+const waiting = computed(() => (r.value && r.value.status === 'Pending Approval' ? waitingLabel(waitingMinutes(r.value.finished_at, new Date(), r.value.waiting_minutes)) : ''))
 
 const itemImage = (poItem) => (r.value.lines.find((l) => l.po_item === poItem) || {}).image
 

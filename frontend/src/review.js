@@ -13,8 +13,10 @@ export function parseServerTime(value) {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-/** Whole minutes since the shipment was sent for review; null when not known. */
-export function waitingMinutes(finishedAt, now = new Date()) {
+/** Whole minutes since the shipment was sent for review; null when not known. The server's own count
+ * (waiting_minutes) comes first: the site's times are in its time zone, which may not be the phone's. */
+export function waitingMinutes(finishedAt, now = new Date(), serverMinutes = null) {
+  if (typeof serverMinutes === 'number') return serverMinutes
   const d = parseServerTime(finishedAt)
   if (!d) return null
   return Math.max(0, Math.floor((now - d) / 60000))
@@ -24,7 +26,7 @@ export function waitingMinutes(finishedAt, now = new Date()) {
 export function waitingShipments(rows, now = new Date()) {
   return (rows || [])
     .filter((r) => r.status === 'Pending Approval')
-    .map((r) => ({ ...r, waiting: waitingMinutes(r.finished_at, now), problemCount: (r.problems || []).length }))
+    .map((r) => ({ ...r, waiting: waitingMinutes(r.finished_at, now, r.waiting_minutes), problemCount: (r.problems || []).length }))
     .sort((a, b) => (b.waiting ?? -1) - (a.waiting ?? -1))
 }
 

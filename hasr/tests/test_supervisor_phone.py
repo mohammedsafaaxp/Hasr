@@ -88,6 +88,18 @@ class TestSupervisorPhone(HasrTestCase, FrappeTestCase):
 		row = next(r for r in api.todays_shipments() if r["name"] == s["name"])
 		self.assertEqual((row["status"], row["problems"], row["approval_block_reason"]), ("Pending Approval", [], None))
 
+	def test_waiting_time_is_counted_on_the_server_clock(self):
+		"""The site's times are in its own time zone, which may not be the phone's: the server sends the minutes."""
+		from frappe.utils import add_to_date, now_datetime
+
+		_po, s = self.pending([("HASR-YOGURT", 4)], scans=[(fx.YOGURT_UNIT, None, 4)])
+		api.finish_session(s["name"])
+		frappe.db.set_value("Hasr Receiving Session", s["name"], "finished_at", add_to_date(now_datetime(), minutes=-42))
+		frappe.set_user(fx.SUPERVISOR)
+		row = next(r for r in api.todays_shipments() if r["name"] == s["name"])
+		self.assertIn(row["waiting_minutes"], (42, 43))
+		self.assertIn(api.get_review(s["name"])["waiting_minutes"], (42, 43))
+
 	def test_adding_to_the_order_from_the_phone(self):
 		report = {"report_not_on_order": 1}
 		_po, s = self.pending([("HASR-YOGURT", 4)], scans=[(fx.YOGURT_UNIT,)])
