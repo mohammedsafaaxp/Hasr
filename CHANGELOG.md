@@ -8,6 +8,14 @@
   day chart. Filters by period, warehouse, supplier and company; warehouse permissions apply. A **Scorecard**
   button on the Supplier opens it filtered.
 
+### Returns to suppliers
+- A **Return** tab on the phone: rejected goods, expired and near-expiry batches and damaged goods go back to one
+  supplier from one warehouse, limited to what is on the shelf and was bought from that supplier, traced to the
+  receipts they came on. Driver, vehicle plate and a photo of the signed paper at handover; works offline.
+- Approval in Desk creates Purchase Receipt returns (one per original receipt, drafts or submitted); goods
+  already invoiced get a draft debit note when the return is submitted, or a clear note that one is needed.
+- Hasr Settings → Near Expiry (days).
+
 ### Receiving
 - **Damaged and rejected goods:** with a Rejected Goods Warehouse set in Hasr Settings, the worker records how
   many units are refused, why and a photo; approval receives them into that warehouse.
