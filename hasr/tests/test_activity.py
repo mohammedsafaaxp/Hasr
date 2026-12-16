@@ -170,6 +170,15 @@ class TestActivityLog(HasrTestCase, FrappeTestCase):
 		forged = frappe.get_doc({"doctype": LOG, "area": "Receiving", "action": "approve", "status": "Done"})
 		self.assertRaises(frappe.PermissionError, forged.insert)
 
+	def test_the_supervisor_can_open_the_log_in_desk(self):
+		# a read-only DocType ("User Cannot Search") is left out of can_read, and Desk then refuses its list
+		from frappe.utils.user import UserPermissions
+
+		frappe.set_user(fx.SUPERVISOR)
+		perms = UserPermissions(fx.SUPERVISOR)
+		perms.build_permissions()
+		self.assertIn(LOG, perms.can_read)
+
 	def test_old_records_are_cleared_by_log_settings(self):
 		old = last(action="start_session").name
 		frappe.db.set_value(
