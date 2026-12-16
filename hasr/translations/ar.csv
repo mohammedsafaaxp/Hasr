@@ -788,3 +788,71 @@ Note (optional),ملاحظة (اختياري)
 Of {0} {1} received. They go to the rejected goods warehouse.,من {0} {1} مستلمة. تذهب إلى مستودع البضاعة المرفوضة.
 Take a photo of the damage,صوّر التلف
 Why?,السبب؟
+Hasr Dashboard,لوحة مؤشرات حصر
+Scorecard,بطاقة أداء المورد
+Accuracy,الدقة
+Calls,الطلبات
+Choose a period of at most {0} days.,اختر فترة لا تزيد على {0} يومًا.
+Counted lines that had to be counted a second time.,الأسطر المعدودة التي لزم عدّها مرة ثانية.
+Counted lines whose difference is within the item's tolerance.,الأسطر المعدودة التي يقع فرقها ضمن الهامش المسموح للصنف.
+Counted lines with no difference from the system balance.,الأسطر المعدودة التي لا فرق فيها عن رصيد النظام.
+Counts approved,عمليات الجرد المعتمدة
+Day by day,يومًا بيوم
+Days,الأيام
+Difference value,قيمة الفروقات
+Does not match,غير مطابق
+Fill rate,نسبة التوريد
+Fill rate: quantity paid for in these shipments (at most what was ordered) against the ordered quantity of the order lines they covered.,نسبة التوريد: الكمية المدفوع ثمنها في هذه الشحنات (بحد أقصى الكمية المطلوبة) مقابل الكمية المطلوبة في أسطر الأوامر التي شملتها.
+From Date,من تاريخ
+"From the activity log: calls a rule or a permission refused, and errors, by action.",من سجل النشاط: الطلبات التي رفضتها قاعدة أو صلاحية، والأخطاء، حسب الإجراء.
+Half of the approved shipments waited less than this after being handed in.,نصف الشحنات المعتمدة انتظرت أقل من هذا بعد تسليمها.
+Last,الأخير
+Lines exactly as ordered,أسطر مطابقة للأمر تمامًا
+"Lines received exactly as still expected: nothing over, free or rejected.",أسطر استُلمت كما كان متوقعًا تمامًا: لا زيادة ولا مجاني ولا مرفوض.
+Nine in ten approved shipments waited less than this.,تسع من كل عشر شحنات معتمدة انتظرت أقل من هذا.
+No counts were approved for these filters.,لم تُعتمد أي عملية جرد بهذه المرشحات.
+No invoice number,بلا رقم فاتورة
+No refused or failed calls for these filters.,لا توجد طلبات مرفوضة أو فاشلة بهذه المرشحات.
+No scans for these filters.,لا توجد عمليات مسح بهذه المرشحات.
+No shipments were handed in for these filters.,لم تُسلَّم أي شحنة بهذه المرشحات.
+Nothing happened in this period.,لم يحدث شيء في هذه الفترة.
+On time,في الموعد
+On time: orders whose first shipment started in the period on or before the order's required-by date.,في الموعد: الأوامر التي بدأت أول شحنة لها في الفترة في تاريخ الاستحقاق المطلوب أو قبله.
+Only a Hasr Supervisor or a Stock Manager can see the dashboard.,لا يرى لوحة المؤشرات إلا مشرف حصر أو مدير المخزون.
+Operations,العمليات
+Over-receipts,استلام فوق المطلوب
+"Per supplier, for the shipments handed in during the period. Click a column to sort, a supplier to see only them.",لكل مورد، للشحنات المسلَّمة خلال الفترة. اضغط على عمود للترتيب، وعلى مورد لعرضه وحده.
+Recount rate,نسبة إعادة العد
+Refused and failed calls,الطلبات المرفوضة والفاشلة
+"Rejected: rejected quantity against the quantity received, by reason.",المرفوض: الكمية المرفوضة مقابل الكمية المستلمة، حسب السبب.
+Scans,عمليات المسح
+Scans per day,المسح في اليوم
+Scans per worker per day,المسح لكل عامل في اليوم
+"Scans that were applied, divided by the days the worker scanned. Top ten.",عمليات المسح المطبقة مقسومة على الأيام التي مسح فيها العامل. أعلى عشرة.
+Score,الدرجة
+"Score: the mean of fill rate, on-time rate and the share not rejected, less 5 points for each problem report per shipment. Lowest first.",الدرجة: متوسط نسبة التوريد ونسبة الالتزام بالموعد ونسبة غير المرفوض، مطروحًا منه 5 نقاط عن كل بلاغ مشكلة لكل شحنة. الأدنى أولًا.
+Sent back rate,نسبة الإعادة
+Shipments,الشحنات
+Shipments an approver sent back to be corrected at least once.,الشحنات التي أعادها معتمد للتصحيح مرة واحدة على الأقل.
+Shipments handed in and scans applied each day.,الشحنات المسلَّمة وعمليات المسح المطبقة في كل يوم.
+Shipments handed in during the period.,الشحنات المسلَّمة خلال الفترة.
+Shipments handed in for approval in the period.,الشحنات المسلَّمة للاعتماد خلال الفترة.
+Shipments received,الشحنات المستلمة
+Shipments waiting for an approver at this moment.,الشحنات التي تنتظر معتمدًا في هذه اللحظة.
+Show all suppliers,عرض كل الموردين
+Showing supplier {0}.,عرض المورد {0}.
+Start to approval,من البدء حتى الاعتماد
+Start to approval: average time from starting to receive a shipment to its approval.,من البدء حتى الاعتماد: متوسط الوقت من بدء استلام الشحنة حتى اعتمادها.
+Stock counts,عمليات الجرد
+Stock counts approved during the period. A supplier filter does not apply here.,عمليات الجرد المعتمدة خلال الفترة. مرشح المورد لا ينطبق هنا.
+Stock counts approved in the period.,عمليات الجرد المعتمدة في الفترة.
+Supplier scorecard,بطاقة أداء الموردين
+The start date is after the end date.,تاريخ البداية بعد تاريخ النهاية.
+Time to approve (90%),وقت الاعتماد (90%)
+Time to approve (median),وقت الاعتماد (الوسيط)
+To Date,إلى تاريخ
+Unknown barcodes,باركودات غير معروفة
+"Value of the differences: gains {0}, losses {1}.",قيمة الفروقات: زيادة {0}، نقص {1}.
+Waiting for approval now,بانتظار الاعتماد الآن
+Work on the phones during the period.,العمل على الهواتف خلال الفترة.
+Worker,العامل

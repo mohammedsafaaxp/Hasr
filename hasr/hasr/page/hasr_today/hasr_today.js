@@ -11,6 +11,7 @@ frappe.pages["hasr-today"].on_page_load = function (wrapper) {
 	});
 	const $body = $('<div class="hasr-today"></div>').appendTo(page.main);
 	page.set_secondary_action(__("Refresh"), () => load());
+	page.add_menu_item(__("Hasr Dashboard"), () => frappe.set_route("hasr-dashboard"));
 
 	const esc = frappe.utils.escape_html;
 
