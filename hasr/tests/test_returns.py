@@ -235,8 +235,8 @@ class TestReturns(HasrTestCase, FrappeTestCase):
 		self.assertRaisesRegex(frappe.ValidationError, "At most 2", put, s["name"], "HASR-YOGURT", 4, "Damaged", reason="Other")
 
 		# goods of another supplier only: nothing can go back
-		self.assertEqual(api.identify(other["name"], fx.CREAM_UNIT)["status"], "not_returnable")
 		frappe.set_user(fx.COUNTER_2)
+		self.assertEqual(api.identify(other["name"], fx.CREAM_UNIT)["status"], "not_returnable")
 		self.assertRaisesRegex(frappe.ValidationError, "not bought", put, other["name"], "HASR-BUTTER", 1, "Damaged", reason="Other", photo=PNG)
 
 	def test_lines_are_traced_to_the_newest_receipts_one_return_per_receipt(self):
