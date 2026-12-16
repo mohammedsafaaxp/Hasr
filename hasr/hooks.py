@@ -26,6 +26,9 @@ fixtures = [
 	{"dt": "Custom Field", "filters": [["module", "=", "Hasr"]]},
 ]
 
+# a "Scorecard" button on the Supplier opens the dashboard filtered to that supplier
+doctype_js = {"Supplier": "public/js/supplier.js"}
+
 doc_events = {
 	# the supplier invoice and evidence photos follow the receipt into the Purchase Invoice
 	"Purchase Invoice": {
