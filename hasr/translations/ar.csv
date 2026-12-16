@@ -801,3 +801,22 @@ Not blind,غير أعمى
 "The worker does not see the ordered quantity: they count what arrived and type it. Over and short are shown only to the supervisor, who decides as usual. A supplier can override this (Supplier → Blind Receiving). Fixed when a shipment starts: changing it later does not change open shipments.",لا يرى العادّ الكمية المطلوبة: يعدّ ما وصل ويكتبه. الزيادة والنقص تظهر للمشرف فقط، ويقرر كالمعتاد. يمكن تغيير ذلك لكل مورّد (المورّد ← الاستلام الأعمى). يُثبَّت عند بدء الشحنة: تغييره لاحقًا لا يغيّر الشحنات المفتوحة.
 "Set when the shipment started, from Hasr Settings or the supplier: the worker did not see the ordered quantities.",حُدّد عند بدء الشحنة من إعدادات حصر أو من المورّد: لم يرَ العادّ الكميات المطلوبة.
 Blind: hasr workers receiving from this supplier do not see the ordered quantities. Use Hasr Settings follows Hasr Settings → Blind Receiving.,أعمى: لا يرى العادّون الذين يستلمون من هذا المورّد الكميات المطلوبة. «حسب إعدادات حصر» يتبع إعدادات حصر ← الاستلام الأعمى.
+"After adding to the order, another approver has to approve this shipment.",بعد الإضافة إلى الأمر يجب أن يعتمد هذه الشحنة معتمدٌ آخر.
+Approving and deciding need a connection.,الاعتماد واتخاذ القرارات يحتاجان إلى اتصال.
+Are you sure?,هل أنت متأكد؟
+Decide on the {0} items above first.,قرّر أولًا بشأن البنود الـ{0} أعلاه.
+Nothing is waiting for approval.,لا شيء بانتظار الاعتماد.
+Only an item on this order can be linked.,لا يمكن الربط إلا بصنف موجود في هذا الأمر.
+Photo of the ordered item,صورة الصنف المطلوب
+Purchase Receipt {0} created,أُنشئ إيصال الاستلام {0}
+Purchase Receipt {0} submitted,رُحِّل إيصال الاستلام {0}
+"Saved {0}. Approving and deciding need a connection.","محفوظ {0}. الاعتماد واتخاذ القرارات يحتاجان إلى اتصال."
+Shipments to review,شحنات للمراجعة
+The rest of the order,باقي الأمر
+This needs a connection. Connect and try again.,هذا يحتاج إلى اتصال. اتصل ثم حاول مرة أخرى.
+Waiting 1 day,بالانتظار منذ يوم واحد
+Waiting {0} days,بالانتظار منذ {0} أيام
+Waiting {0} h,بالانتظار منذ {0} ساعة
+Waiting {0} min,بالانتظار منذ {0} دقيقة
+Still coming,سيصل لاحقًا
+Supplier will not send,لن يرسله المورد
