@@ -1015,3 +1015,52 @@ Returns to Suppliers,الإرجاع إلى المورّدين
 Near Expiry (days),قرب انتهاء الصلاحية (أيام)
 Batches that expire within this many days are suggested for return as near expiry.,تُقترح للإرجاع الدفعات التي تنتهي صلاحيتها خلال هذا العدد من الأيام على أنها قريبة الانتهاء.
 Hasr Return Line,سطر إرجاع حَصر
+Returns,الإرجاع
+All Line Fields,كل حقول السطر
+Allowed Up To,المسموح حتى
+Already Received,المستلَم سابقاً
+Applied,مطبَّق
+Batches,الدفعات
+Client UUID,معرّف الجهاز للعملية
+Confirmed by Scan,مؤكَّد بالمسح
+Decided By,قرّره
+From Rejected Goods,من البضاعة المرفوضة
+From the Rejected Goods Warehouse,من مخزن البضاعة المرفوضة
+Hasr Approver Role,دور المعتمِد في حصر
+Hasr Item Mismatch,عدم تطابق صنف - حصر
+Hasr Receiving Line,سطر استلام - حصر
+Hasr Receiving Session,شحنة استلام - حصر
+Hasr Scan,مسحة - حصر
+Hasr Unknown Barcode,باركود غير معروف - حصر
+Linked Item,الصنف المربوط
+Linked UOM,الوحدة المربوطة
+Manual Adjustment,تعديل يدوي
+Note from the Supervisor,ملاحظة المشرف
+Open Lock,قفل مفتوح
+Ordered UOM,وحدة الطلب
+Ordered UOM Conversion,معامل تحويل وحدة الطلب
+Over Allowance,تجاوز المسموح
+Prepared By,أعدّه
+Purchase Receipt Row,سطر إيصال الشراء
+Qty (Stock UOM),الكمية (وحدة المخزون)
+Quantity (stock unit),الكمية (وحدة المخزون)
+Receipt Unit,وحدة الاستلام
+Received By,استلمه
+Remaining Quantity,الكمية المتبقية
+Reported By,أبلغ عنه
+Return Receipt,إيصال الإرجاع
+Return Type,نوع الإرجاع
+Review Note,ملاحظة المراجعة
+Scanned,ممسوح
+Scanned At,وقت المسح
+Scanned Barcode,الباركود الممسوح
+Scanned Item,الصنف الممسوح
+Session,الجلسة
+Session DocType,نوع مستند الجلسة
+Session Type,نوع الجلسة
+Shipment No,رقم الشحنة
+Signed Handover Paper,ورقة التسليم الموقّعة
+Stock Unit,وحدة المخزون
+Undo Of,تراجع عن
+Undone,متراجَع عنه
+Vehicle Plate,رقم لوحة السيارة
