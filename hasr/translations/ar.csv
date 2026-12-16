@@ -810,7 +810,7 @@ Only an item on this order can be linked.,لا يمكن الربط إلا بصن
 Photo of the ordered item,صورة الصنف المطلوب
 Purchase Receipt {0} created,أُنشئ إيصال الاستلام {0}
 Purchase Receipt {0} submitted,رُحِّل إيصال الاستلام {0}
-"Saved {0}. Approving and deciding need a connection.","محفوظ {0}. الاعتماد واتخاذ القرارات يحتاجان إلى اتصال."
+Saved {0}. Approving and deciding need a connection.,محفوظ {0}. الاعتماد واتخاذ القرارات يحتاجان إلى اتصال.
 Shipments to review,شحنات للمراجعة
 The rest of the order,باقي الأمر
 This needs a connection. Connect and try again.,هذا يحتاج إلى اتصال. اتصل ثم حاول مرة أخرى.
@@ -1217,3 +1217,104 @@ Scanned at Dispatch,الممسوح عند الإرسال
 Scanned at Receipt,الممسوح عند الاستلام
 Seal Photo,صورة الختم
 Shortage,النقص
+Under 1 hour,أقل من ساعة
+1 to 4 hours,من ساعة إلى 4 ساعات
+4 to 24 hours,من 4 إلى 24 ساعة
+1 to 3 days,من يوم إلى 3 أيام
+Over 3 days,أكثر من 3 أيام
+"A dash (—) means there is nothing to compute yet, for example no approved shipment in the period.",الشرطة (—) تعني أنه لا يوجد ما يُحسب بعد، مثلاً لا توجد شحنة معتمدة في الفترة.
+A line going up means suppliers deliver closer to the order. A sudden drop is a day worth opening.,الخط الصاعد يعني أن الموردين يسلّمون أقرب إلى أمر الشراء. والهبوط المفاجئ يومٌ يستحق أن تفتحه.
+"A line is short when less was paid for than was still expected, over when it went past what may be received. A line can be in more than one bar, so the bars do not add up to the total.",يكون السطر ناقصاً إذا كان المدفوع أقل مما كان متوقعاً، وزائداً إذا تجاوز المسموح استلامه. قد يدخل السطر الواحد في أكثر من عمود، لذا لا يساوي مجموع الأعمدة عدد الأسطر.
+"A long bar tells you where to act: unknown barcodes mean items to set up in ERPNext, mismatches mean the supplier sends the wrong goods, sent back means counting mistakes.",العمود الطويل يدلّك أين تتصرف: الباركودات غير المعروفة أصناف يجب تعريفها في ERPNext، وعدم التطابق يعني أن المورد يرسل بضاعة خاطئة، والإعادة تعني أخطاء في العدّ.
+Accuracy by ABC class,الدقة حسب فئة ABC
+Accuracy should stay high and steady. A low day with many lines matters more than a low day with a few.,يجب أن تبقى الدقة عالية وثابتة. اليوم المنخفض بأسطر كثيرة أهم من يوم منخفض بأسطر قليلة.
+"Actions on the phones or in Desk that a rule or a permission refused, and errors, by action.",العمليات على الجوالات أو في Desk التي رفضتها قاعدة أو صلاحية، والأخطاء، حسب العملية.
+Approved shipments grouped by how long they waited between the counter handing them in and the approval.,الشحنات المعتمدة مجمّعة حسب مدة انتظارها بين تسليم العادّ لها واعتمادها.
+Class A should be the most accurate: those items are worth the most. A low A bar is the first thing to fix.,يجب أن تكون الفئة A الأدق لأن أصنافها الأعلى قيمة. انخفاض عمود A أول ما يجب إصلاحه.
+Class {0},الفئة {0}
+"Compare workers doing the same work. A low number can mean slow work, or a lot of typing instead of scanning.",قارن بين العاملين الذين يؤدون العمل نفسه. الرقم المنخفض قد يعني بطئاً، أو كتابة الكميات يدوياً بدل المسح.
+"Count accuracy for the items of each ABC class: A are the items that move the most value, C the least.",دقة الجرد لأصناف كل فئة ABC: الفئة A هي الأصناف الأعلى قيمة حركةً، والفئة C الأقل.
+"Count accuracy, day by day",دقة الجرد يوماً بيوم
+"Count these items more often, and check how they are received and picked.",اجرد هذه الأصناف أكثر، وراجع طريقة استلامها وصرفها.
+Counted lines that had to be counted a second time because the first count was off. {0} lines in {1} counts.,الأسطر التي احتاجت عدّاً ثانياً لأن العدّ الأول لم يطابق. {0} سطر في {1} جرد.
+Counted lines where the count matched the system balance exactly. {0} of {1} lines.,الأسطر التي طابق عدّها رصيد النظام تماماً. {0} من {1} سطر.
+Counted lines whose difference stays within the tolerance set for the item's ABC class.,الأسطر التي بقي فرقها ضمن السماحية المحددة لفئة ABC للصنف.
+"Counted on the period's shipments, the same figures as the supplier scorecard, added up for all suppliers.",تُحسب على شحنات الفترة، وهي أرقام بطاقة أداء الموردين نفسها مجموعةً لكل الموردين.
+"Difference quantity times the valuation rate stored on the line, for lines with a difference; a loss is below zero.",كمية الفرق مضروبة في سعر التقييم المحفوظ على السطر، للأسطر التي فيها فرق؛ والخسارة تحت الصفر.
+Differences by reason,الفروقات حسب السبب
+"Every shipment of the period by where it is now: still being received, waiting for approval, sent back to the counter, or approved.",كل شحنات الفترة حسب حالتها الآن: قيد الاستلام، أو بانتظار الاعتماد، أو أُعيدت للعادّ، أو اعتُمدت.
+Exactly as ordered,مطابق للطلب تماماً
+For each day a count was approved: the accuracy of the lines counted in it.,لكل يوم اعتُمد فيه جرد: دقة الأسطر التي عُدّت فيه.
+For each day: the share of the lines in that day's shipments that came exactly as expected.,لكل يوم: نسبة أسطر شحنات ذلك اليوم التي وصلت مطابقة تماماً للمتوقع.
+"For each item: lines received, and how many of them were short, over, or had rejected goods; Rejected is the rejected quantity against the quantity received.",لكل صنف: الأسطر المستلمة، وكم منها كان ناقصاً أو زائداً أو فيه بضاعة مرفوضة؛ و«المرفوض» هو الكمية المرفوضة إلى الكمية المستلمة.
+"For each item: the approved counts it had a difference in, the difference in stock units, and its value at the valuation rate.",لكل صنف: عدد الجرد المعتمد الذي ظهر فيه فرق، والفرق بوحدة المخزون، وقيمته بسعر التقييم.
+For each warehouse: the value of the stock found over the system balance (gains) and under it (losses).,لكل مستودع: قيمة المخزون الذي وُجد زائداً عن رصيد النظام (أرباح) وناقصاً عنه (خسائر).
+"For the order lines in the period's shipments: how many came exactly as expected, short, over, with rejected goods or with free goods.",لأسطر الطلب في شحنات الفترة: كم منها وصل مطابقاً تماماً، أو ناقصاً، أو زائداً، أو فيه بضاعة مرفوضة، أو فيه بضاعة مجانية.
+"From the activity log, grouped by area, action and result; Last is the latest time it happened.",من سجل النشاط، مجمّعة حسب المجال والعملية والنتيجة؛ و«الأخير» آخر مرة حدثت فيها.
+From the hand-in time on the shipment to the approve call in the activity log.,من وقت تسليم الشحنة إلى عملية الاعتماد في سجل النشاط.
+Gains,الأرباح
+Gains and losses by warehouse,الأرباح والخسائر حسب المستودع
+"Half of the approved shipments waited less than this after being handed in, half waited longer.",نصف الشحنات المعتمدة انتظرت أقل من هذا بعد تسليمها، والنصف الآخر أكثر.
+Higher is better,الأعلى أفضل
+How busy each day was: shipments handed in (bars) and scans applied in receiving and counting (line).,مدى انشغال كل يوم: الشحنات المسلّمة (أعمدة) والمسحات المطبّقة في الاستلام والجرد (خط).
+How it is counted,كيف يُحسب
+How long shipments wait for approval,كم تنتظر الشحنات حتى الاعتماد
+How the lines arrived,كيف وصلت الأسطر
+How to read it,كيف تقرؤه
+How to read this dashboard,كيف تقرأ هذه اللوحة
+Items with the largest differences,الأصناف ذات الفروقات الأكبر
+Items with the most problems,الأصناف الأكثر مشاكل
+Lines exactly as ordered divided by the lines in the shipments handed in that day; days without shipments are left out.,الأسطر المطابقة تماماً مقسومة على أسطر الشحنات المسلّمة في ذلك اليوم؛ والأيام التي بلا شحنات لا تظهر.
+"Lines exactly as ordered, day by day",الأسطر المطابقة للطلب يوماً بيوم
+"Lines received exactly as still expected: nothing short, over, free or rejected. {0} of {1} lines.",الأسطر التي استُلمت مطابقة تماماً للمتوقع: لا نقص ولا زيادة ولا مجاني ولا مرفوض. {0} من {1} سطر.
+"Lines whose final count equals the system balance, divided by the counted lines, by approval day.",الأسطر التي ساوى عدّها النهائي رصيد النظام، مقسومة على الأسطر المعدودة، حسب يوم الاعتماد.
+"Lines with no difference divided by the counted lines, for each class the line had when it was counted.",الأسطر التي بلا فرق مقسومة على الأسطر المعدودة، لكل فئة كانت للسطر وقت الجرد.
+Losses,الخسائر
+"Losses and gains in the same warehouse often mean goods are put in the wrong place or booked under the wrong item, not lost.",الخسائر والأرباح في المستودع نفسه تعني غالباً أن البضاعة وُضعت في مكان خطأ أو سُجّلت على صنف خطأ، لا أنها ضاعت.
+Lower is better,الأقل أفضل
+Most should be approved. Many waiting means approvers are behind; many sent back means counting mistakes worth looking at.,يجب أن يكون معظمها معتمداً. كثرة المنتظر تعني تأخر المعتمدين، وكثرة المعاد تعني أخطاء عدّ تستحق المتابعة.
+Nine in ten approved shipments waited less than this. Far above the median means a few shipments wait very long.,تسع من كل عشر شحنات معتمدة انتظرت أقل من هذا. إذا كان أعلى بكثير من الوسيط فبعض الشحنات تنتظر طويلاً جداً.
+No class,بلا فئة
+No counted item had a difference.,لا يوجد صنف معدود فيه فرق.
+No invoice number: shipments handed in without the supplier's invoice number. Sent back: shipments an approver returned to the counter.,بلا رقم فاتورة: شحنات سُلّمت دون رقم فاتورة المورد. تمت الإعادة: شحنات أعادها المعتمد إلى العادّ.
+No item had a problem in these shipments.,لا يوجد صنف فيه مشكلة في هذه الشحنات.
+No reason,بلا سبب
+Nothing to show for these filters.,لا يوجد ما يُعرض لهذه الفلاتر.
+"One big slice is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life.",الشريحة الكبيرة مشكلة واحدة يجب مناقشتها مع الموردين، مثل التلف بسبب سوء التغليف أو قصر الصلاحية.
+Over-receipts: lines that went over what may be received. Does not match: items the counter reported as different from the order. Unknown barcodes and Not on order: items scanned that the order does not know.,استلام فوق المطلوب: أسطر تجاوزت المسموح استلامه. غير مطابق: أصناف أبلغ العادّ أنها تختلف عن الطلب. باركودات غير معروفة وليس ضمن الأمر: أصناف مُسحت ولا يعرفها أمر الشراء.
+"Positive and negative differences at the valuation rate, added up separately; the ten warehouses with the largest losses.",الفروقات الموجبة والسالبة بسعر التقييم، مجموعة كلٌّ على حدة؛ لأكبر عشرة مستودعات خسارةً.
+Problems reported on shipments,المشاكل المبلَّغ عنها في الشحنات
+"Refused is usually a rule doing its job, such as someone working on another person's shipment. Many errors of one action should be reported.",المرفوض غالباً قاعدة تؤدي عملها، مثل شخص يعمل على شحنة غيره. أما كثرة الأخطاء في عملية واحدة فيجب الإبلاغ عنها.
+Rejected goods by reason,البضاعة المرفوضة حسب السبب
+"Rejected quantity on the shipments' lines, in stock units.",الكمية المرفوضة على أسطر الشحنات، بوحدة المخزون.
+Reports,البلاغات
+"Scans that were applied and not undone, divided by the days the worker scanned at least once.",المسحات المطبّقة غير المتراجع عنها، مقسومة على الأيام التي مسح فيها العامل مرة على الأقل.
+Shipments an approver sent back to the counter to be corrected at least once. {0} shipments.,الشحنات التي أعادها المعتمد إلى العادّ لتصحيحها مرة على الأقل. {0} شحنة.
+"Shipments and scans, day by day",الشحنات والمسحات يوماً بيوم
+"Shipments by the day they were handed in; scans by the day they were made, without undone scans.",الشحنات حسب يوم تسليمها، والمسحات حسب يوم إجرائها، دون المسحات المتراجع عنها.
+"Shipments handed in during the period, by their status now; being received is counted at this moment, whatever the period.",الشحنات المسلّمة خلال الفترة حسب حالتها الآن؛ أما «قيد الاستلام» فيُحسب في هذه اللحظة بغضّ النظر عن الفترة.
+"Shipments the counters handed in for approval in the period: waiting, approved or sent back.",الشحنات التي سلّمها العادّون للاعتماد في الفترة: منتظرة أو معتمدة أو معادة.
+"Shipments waiting for an approver at this moment, whatever the period. Goods wait at the door until they are approved.",الشحنات التي تنتظر معتمداً في هذه اللحظة بغضّ النظر عن الفترة. البضاعة تبقى عند الباب حتى تُعتمد.
+Short,ناقص
+"Start with the items at the top: check their unit and barcode in ERPNext, and raise them with the supplier.",ابدأ بالأصناف في الأعلى: راجع وحدتها وباركودها في ERPNext، وناقشها مع المورد.
+"Stock counts approved in the period, with {0} counted lines.",عمليات الجرد المعتمدة في الفترة، وفيها {0} سطر معدود.
+"Most shipments should be in the first rows. The last rows are goods that stood at the door, often a day or more.",يجب أن تكون معظم الشحنات في الصفوف الأولى. الصفوف الأخيرة بضاعة وقفت عند الباب، غالباً يوماً أو أكثر.
+"The filters apply to the whole page, except that the supplier filter does not apply to stock counts. You only see the warehouses you are allowed to see.",الفلاتر تنطبق على الصفحة كلها، إلا أن فلتر المورد لا ينطبق على الجرد. ولا ترى إلا المستودعات المسموح لك بها.
+"The first bar should be the longest. Short and over lines cost money: short is goods paid for but not delivered, over is goods you did not order.",يجب أن يكون العمود الأول الأطول. الأسطر الناقصة والزائدة تكلّف مالاً: الناقص بضاعة مدفوعة لم تصل، والزائد بضاعة لم تطلبها.
+"The longest bar below zero is where stock goes missing: theft, damage, receiving or picking errors.",أطول عمود تحت الصفر هو حيث يضيع المخزون: سرقة أو تلف أو أخطاء استلام أو صرف.
+The period is the last 30 days unless you change it. A shipment belongs to the day the counter handed it in for approval; a stock count to the day it was approved.,الفترة آخر 30 يوماً ما لم تغيّرها. تُحسب الشحنة في يوم تسليم العادّ لها للاعتماد، والجرد في يوم اعتماده.
+"The problems found while receiving, by kind: over-receipts, items that did not match the order, unknown barcodes, items not on the order, shipments without the supplier's invoice number, and shipments sent back.",المشاكل التي ظهرت أثناء الاستلام حسب نوعها: استلام فوق المطلوب، وأصناف لا تطابق الطلب، وباركودات غير معروفة، وأصناف ليست ضمن الأمر، وشحنات بلا رقم فاتورة المورد، وشحنات معادة.
+"The quantity rejected at the door in the period, by the reason the counter chose.",الكمية المرفوضة عند الباب في الفترة، حسب السبب الذي اختاره العادّ.
+"The ten items whose counted differences were worth the most in the period, gains or losses.",العشرة أصناف التي كانت فروقات جردها الأعلى قيمة في الفترة، أرباحاً أو خسائر.
+"The ten items whose lines were most often short, over or with rejected goods in the period's shipments.",العشرة أصناف التي كانت أسطرها الأكثر نقصاً أو زيادة أو رفضاً في شحنات الفترة.
+"The ten workers who scanned the most per working day, in receiving and counting.",العشرة عاملين الأكثر مسحاً في يوم العمل، في الاستلام والجرد.
+"This page only reads. Nothing you do here changes a shipment, a count or the stock.",هذه الصفحة للعرض فقط. لا شيء تفعله هنا يغيّر شحنة أو جرداً أو مخزوناً.
+"Under every number: what it means and whether higher or lower is better. Under every chart: what it shows, how it is counted and how to read it.",تحت كل رقم: معناه وهل الأعلى أفضل أم الأقل. وتحت كل رسم: ماذا يبيّن، وكيف يُحسب، وكيف تقرؤه.
+"Use it to see the busy days of the week and plan people for them. A day with shipments but few scans means quantities were typed, not scanned.",استخدمه لمعرفة أيام الضغط في الأسبوع وتوزيع العاملين عليها. اليوم الذي فيه شحنات ومسحات قليلة يعني أن الكميات كُتبت يدوياً ولم تُمسح.
+Value,القيمة
+What it shows,ماذا يبيّن
+"What the counted differences are worth, by the reason the supervisor gave when approving.",قيمة فروقات الجرد حسب السبب الذي ذكره المشرف عند الاعتماد.
+"What the differences are worth at the valuation rate: gains {0}, losses {1}. Below zero means stock is missing.",قيمة الفروقات بسعر التقييم: أرباح {0}، خسائر {1}. تحت الصفر يعني أن هناك مخزوناً مفقوداً.
+Where the shipments are,أين وصلت الشحنات
+With free goods,فيه بضاعة مجانية
+With rejected goods,فيه بضاعة مرفوضة

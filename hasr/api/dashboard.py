@@ -406,11 +406,169 @@ def daily_series(f: Filters) -> dict:
 			f.values,
 		)
 	)
+	exact = {
+		r.day: _pct(r.exact_lines, r.line_count)
+		for r in _sql(
+			f"""select date(s.finished_at) as day, count(*) as line_count, sum({_exact()}) as exact_lines
+			from `tab{SESSION}` s join `tabHasr Receiving Line` l on l.parent = s.name and l.parenttype = '{SESSION}'
+			where {f.session()} and {f.line()} and (l.pending_qty > 0 or l.received_qty > 0)
+			group by date(s.finished_at)""",
+			f,
+		)
+	}
 	days = [add_days(f.from_date, i) for i in range((f.to_date - f.from_date).days + 1)]
 	return {
+		"exact_pct": [exact.get(getdate(d)) for d in days],
 		"labels": [str(d) for d in days],
 		"shipments": [cint(shipments.get(getdate(d))) for d in days],
 		"scans": [cint(scans.get(getdate(d))) for d in days],
+	}
+
+
+# ---------------------------------------------------------------- charts
+
+COUNTED = "(l.counted = 1 or l.recounted = 1 or l.system_qty != 0)"
+# waiting from hand-in to approval, in seconds: under 1 h, 1-4 h, 4-24 h, 1-3 days, over 3 days
+WAIT_BUCKETS = (("Under 1 hour", 0, 3600), ("1 to 4 hours", 3600, 14400), ("4 to 24 hours", 14400, 86400),
+	("1 to 3 days", 86400, 259200), ("Over 3 days", 259200, None))
+SHIPMENT_STATES = ("Open", "Pending Approval", "Sent Back", "Approved")
+
+
+def _short(l="l"):
+	"""Less was paid for than was still expected."""
+	return f"(({l}.received_qty - {l}.free_qty) < {l}.pending_qty - 0.000001)"
+
+
+def _over(l="l"):
+	return f"(coalesce({l}.over_allowance_state, 'OK') not in ('', 'OK'))"
+
+
+def receiving_charts(f: Filters, suppliers: list[dict]) -> dict:
+	states = dict(
+		frappe.db.sql(f"select s.status, count(*) from `tab{SESSION}` s where {f.session()} group by s.status", f.values)
+	)
+	states["Open"] = cint(
+		_sql(f"select count(*) as n from `tab{SESSION}` s where s.status = 'Open' and {f.session(dated=False)}", f)[0].n
+	)
+	buckets = ", ".join(
+		f"sum(x.d >= {lo}{f' and x.d < {hi}' if hi else ''}) as b{i}" for i, (_label, lo, hi) in enumerate(WAIT_BUCKETS)
+	)
+	wait = _sql(
+		f"""select {buckets} from (select timestampdiff(second, s.finished_at, {_approved_at()}) as d
+			from `tab{SESSION}` s where {f.session()} and s.status = 'Approved') x where x.d is not null""",
+		f,
+	)[0]
+	lines = _sql(
+		f"""select count(*) as line_count, sum({_exact()}) as exact_lines, sum({_short()}) as short_lines,
+			sum({_over()}) as over_lines, sum(l.rejected_qty > 0) as rejected_lines, sum(l.free_qty > 0) as free_lines
+		from `tab{SESSION}` s join `tabHasr Receiving Line` l on l.parent = s.name and l.parenttype = '{SESSION}'
+		where {f.session()} and {f.line()} and (l.pending_qty > 0 or l.received_qty > 0)""",
+		f,
+	)[0]
+	items = _sql(
+		f"""select l.item_code, max(l.item_name) as item_name, count(*) as line_count,
+			sum({_short()}) as short_lines, sum({_over()}) as over_lines, sum(l.rejected_qty > 0) as rejected_lines,
+			sum(l.rejected_qty) as rejected_qty, sum(l.received_qty) as received_qty
+		from `tab{SESSION}` s join `tabHasr Receiving Line` l on l.parent = s.name and l.parenttype = '{SESSION}'
+		where {f.session()} and {f.line()} and (l.pending_qty > 0 or l.received_qty > 0)
+		group by l.item_code
+		having sum({_short()}) + sum({_over()}) + sum(l.rejected_qty > 0) > 0
+		order by sum({_short()}) + sum({_over()}) + sum(l.rejected_qty > 0) desc, l.item_code limit {TOP}""",
+		f,
+	)
+	reasons = {}
+	for row in suppliers:
+		for reason, qty in row["rejected_by_reason"].items():
+			reasons[reason] = reasons.get(reason, 0) + qty
+	total = lambda key: sum(cint(r[key]) for r in suppliers)  # noqa: E731
+	return {
+		"states": [{"status": k, "count": cint(states.get(k))} for k in SHIPMENT_STATES],
+		"wait": [{"label": label, "count": cint(wait.get(f"b{i}"))} for i, (label, _lo, _hi) in enumerate(WAIT_BUCKETS)],
+		"line_outcomes": {
+			"lines": cint(lines.line_count),
+			"exact": cint(lines.exact_lines),
+			"short": cint(lines.short_lines),
+			"over": cint(lines.over_lines),
+			"rejected": cint(lines.rejected_lines),
+			"free": cint(lines.free_lines),
+		},
+		"problems": {
+			"over_receipts": total("over_receipts"),
+			"mismatches": total("mismatches"),
+			"unknown_barcodes": total("unknown_barcodes"),
+			"not_on_order": total("not_on_order"),
+			"missing_invoice_no": total("missing_invoice_no"),
+			"sent_back": total("sent_back"),
+		},
+		"rejected_by_reason": [{"reason": k, "qty": flt(v)} for k, v in sorted(reasons.items(), key=lambda x: -x[1])],
+		"problem_items": [
+			{
+				"item_code": r.item_code,
+				"item_name": r.item_name,
+				"lines": cint(r.line_count),
+				"short": cint(r.short_lines),
+				"over": cint(r.over_lines),
+				"rejected": cint(r.rejected_lines),
+				"rejected_pct": _pct(r.rejected_qty, r.received_qty),
+			}
+			for r in items
+		],
+	}
+
+
+def counting_charts(f: Filters) -> dict:
+	join = f"""from `tab{COUNT}` c join `tabHasr Count Line` l on l.parent = c.name and l.parenttype = '{COUNT}'
+		and {COUNTED} where {f.count()}"""
+	daily = _sql(
+		f"""select date(c.approved_at) as day, count(*) as line_count, sum(abs(l.variance_qty) < 0.000001) as exact_lines
+		{join} group by date(c.approved_at) order by day""",
+		f,
+	)
+	classes = _sql(
+		f"""select coalesce(nullif(l.abc_class, ''), '') as abc, count(*) as line_count,
+			sum(abs(l.variance_qty) < 0.000001) as exact_lines
+		{join} group by abc order by abc = '', abc""",
+		f,
+	)
+	reasons = _sql(
+		f"""select coalesce(nullif(l.reason, ''), '') as reason, count(*) as line_count, sum(l.variance_value) as value
+		{join} and abs(l.variance_qty) >= 0.000001 group by reason order by sum(l.variance_value)""",
+		f,
+	)
+	warehouses = _sql(
+		f"""select c.warehouse, sum(case when l.variance_value > 0 then l.variance_value else 0 end) as gain,
+			sum(case when l.variance_value < 0 then l.variance_value else 0 end) as loss
+		{join} group by c.warehouse order by loss, c.warehouse limit {TOP}""",
+		f,
+	)
+	items = _sql(
+		f"""select l.item_code, max(l.item_name) as item_name, count(distinct c.name) as counts,
+			sum(l.variance_qty) as qty, sum(l.variance_value) as value
+		{join} and abs(l.variance_qty) >= 0.000001
+		group by l.item_code order by sum(abs(l.variance_value)) desc, l.item_code limit {TOP}""",
+		f,
+	)
+	return {
+		"daily": [
+			{"day": str(r.day), "lines": cint(r.line_count), "accuracy_pct": _pct(r.exact_lines, r.line_count)}
+			for r in daily
+		],
+		"by_class": [
+			{"abc": r.abc, "lines": cint(r.line_count), "accuracy_pct": _pct(r.exact_lines, r.line_count)}
+			for r in classes
+		],
+		"by_reason": [{"reason": r.reason, "lines": cint(r.line_count), "value": flt(r.value)} for r in reasons],
+		"by_warehouse": [{"warehouse": r.warehouse, "gain": flt(r.gain), "loss": flt(r.loss)} for r in warehouses],
+		"items": [
+			{
+				"item_code": r.item_code,
+				"item_name": r.item_name,
+				"counts": cint(r.counts),
+				"qty": flt(r.qty),
+				"value": flt(r.value),
+			}
+			for r in items
+		],
 	}
 
 
@@ -421,9 +579,12 @@ def daily_series(f: Filters) -> dict:
 def get_dashboard(from_date=None, to_date=None, warehouse=None, supplier=None, company=None):
 	"""Everything the dashboard page shows, in one call."""
 	f = _filters(from_date, to_date, warehouse, supplier, company)
+	suppliers = supplier_rows(f)
 	return {
 		"filters": f.as_dict(),
-		"suppliers": supplier_rows(f),
+		"suppliers": suppliers,
+		"receiving_charts": receiving_charts(f, suppliers),
+		"counting_charts": counting_charts(f),
 		"receiving": receiving_kpis(f),
 		"counting": counting_kpis(f),
 		"operations": operations(f),

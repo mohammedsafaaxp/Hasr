@@ -7,6 +7,10 @@
   reports, missing invoice numbers, time to approval), receiving, counting and operations figures, and a day by
   day chart. Filters by period, warehouse, supplier and company; warehouse permissions apply. A **Scorecard**
   button on the Supplier opens it filtered.
+- The dashboard has charts for receiving (shipment status, waiting time, how lines arrived, problems, rejected
+  goods by reason, exact lines by day, problem items) and stock counts (accuracy by day and by ABC class,
+  differences by reason, gains and losses by warehouse, items with the largest differences). Every number and
+  chart explains what it shows, how it is counted and how to read it.
 
 ### Transfers between warehouses
 - A **Transfer** tab on the phone with *To send* and *On the way to us*. The sending branch scans what goes on the
