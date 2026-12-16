@@ -229,6 +229,42 @@ rate), as drafts or submitted. When the supplier already invoiced the goods, a *
 from the return once it is submitted, against that invoice, by someone who may make Purchase Invoices; otherwise
 the return and the review say that one is needed. Items frozen for a stock count are not returned.
 
+## Transfers between warehouses
+
+Goods go from one branch to another through the company's **in-transit warehouse** (Company → *Default In-Transit
+Warehouse*, a warehouse of type Transit). The phone's **Transfer** tab has two lists: *To send* and *On the way to
+us*.
+
+**Loading (sending branch).** The worker starts a transfer from their warehouse to any other warehouse of the
+company, or picks a **Material Request** of type Material Transfer: its items are the list to load, with what is
+still requested. They scan what goes on the truck: a GS1 code finds the batch, otherwise they choose it from the
+batches on the shelf; units and the keypad as when receiving. Never more than is on the shelf, less what other
+transfers and returns from that warehouse hold. Handing over records the driver, the vehicle plate and, when there
+is one, the seal number and a photo of it. A supervisor of the sending warehouse approves (not their own load):
+hasr submits a **Material Transfer with Add to Transit** into the in-transit warehouse, linked to the Material
+Request up to what it asked for. The goods have left the shelf.
+
+**Receiving (receiving branch).** The transfer appears *on the way* for the workers of the receiving warehouse.
+One of them taps *It arrived* and scans what is there, **blind**: no quantity that was sent, nor the seal number,
+reaches the phone (nor Desk, for them), until it is received. Damaged units are counted apart, with a reason and a
+photo. They type the seal number they see and send it for approval.
+
+**Approving the receipt.** A supervisor of the receiving warehouse, who neither received nor dispatched it, sees
+sent against arrived per item and batch, the damaged units and whether the seal matches, and decides each
+difference:
+
+- **Shortage:** *Lost in transit* (with a reason) leaves it in the in-transit warehouse; hasr creates nothing for
+  it, marks the transfer *Lost in Transit* and adds a comment to the entry into transit. Writing it off is an
+  accounting decision taken in ERPNext. *Back to source* returns it to the sending warehouse.
+- **Extra units:** *Not booked* (default; a stock count settles them), or *From source* when they were sent without
+  being scanned: a plain Material Transfer moves them from the sending warehouse.
+
+hasr submits one **Material Transfer out of transit** against the first entry: good units to the receiving
+warehouse, damaged units to the Rejected Goods Warehouse (Hasr Settings; the receiving warehouse when none is set),
+the shortage sent back to the sending warehouse. Items frozen for a stock count at either end are refused. Scans
+wait on the phone when it is offline and are sent once each. A transfer is cancelled only before it is approved;
+once on the way it is received.
+
 ## Review receipts in Desk
 
 Open **Hasr Receiving Session** for a shipment in *Pending Approval*.
@@ -324,6 +360,9 @@ The approval time comes from the approve call in the activity log, which keeps a
 - **Rejected goods** as the rejected quantity of their row, in the rejected goods warehouse, with the reason in
   the remarks.
 - The **supplier invoice** number and files.
+- For a **transfer**: a Material Transfer into the in-transit warehouse (Add to Transit), and one out of it
+  (`outgoing_stock_entry`) to the receiving, rejected goods or sending warehouse; extra units taken from the source
+  in a plain Material Transfer.
 
 ## Security
 

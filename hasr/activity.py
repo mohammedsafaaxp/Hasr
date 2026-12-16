@@ -12,7 +12,7 @@ import time
 
 import frappe
 
-AREAS = ("Receiving", "Count", "Returns", "Sync", "Scheduler")
+AREAS = ("Receiving", "Count", "Returns", "Transfers", "Sync", "Scheduler")
 SAVEPOINT = "hasr_activity"
 MAX_VALUE = 140
 # arguments that carry files or long lists: logged by size, never by content
@@ -169,6 +169,13 @@ def _context(doctype, name) -> dict:
 	"""Purchase order and warehouse of the record, so the log can be filtered by them."""
 	if not doctype or not name:
 		return {}
+	if doctype == "Hasr Transfer":
+		# the warehouse of the stage: the sending one while it is loaded, the receiving one from then on
+		values = frappe.db.get_value(doctype, name, ["status", "from_warehouse", "to_warehouse"], as_dict=True)
+		if not values:
+			return {}
+		sending = values.status in ("Draft", "In Progress", "Pending Approval", "Cancelled")
+		return {"warehouse": values.from_warehouse if sending else values.to_warehouse}
 	fields = {
 		"Hasr Receiving Session": ("purchase_order", None),
 		"Hasr Count Session": (None, "warehouse"),

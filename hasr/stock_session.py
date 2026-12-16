@@ -1,4 +1,4 @@
-"""What hasr's phone-to-Desk stock sessions share: returns to suppliers now, transfers between warehouses next.
+"""What hasr's phone-to-Desk stock sessions share: returns to suppliers and transfers between warehouses.
 
 A session is prepared on the phone by one person (`prepared_by`), sent for approval, and approved in Desk by
 someone else, who creates the ERPNext documents. The status flow is
@@ -7,7 +7,9 @@ someone else, who creates the ERPNext documents. The status flow is
 	                 ↖ sent back ↙            (or Cancelled from any open state)
 
 A session doctype subclasses `StockSession` and says which warehouses it touches (`session_warehouses`) and which
-fields make its one-open-session lock (`lock_fields`). The functions below load it with the ownership and
+fields make its one-open-session lock (`lock_fields`). A session with more than one stage (a transfer is
+dispatched by one person and received by another) also says who works on it now (`worker`) and who else may
+read it (`worker_may_read`, `missing_warehouses`). The functions below load it with the ownership and
 warehouse checks, apply the status changes, and make queued phone actions safe to send twice.
 """
 
@@ -49,6 +51,18 @@ class StockSession(Document):
 	def is_editable(self):
 		return self.status in EDITABLE
 
+	def worker(self) -> str | None:
+		"""The person who changes the session now."""
+		return self.prepared_by
+
+	def worker_may_read(self, user) -> bool:
+		"""Read without being a supervisor: the person who prepares it."""
+		return self.prepared_by == user
+
+	def missing_warehouses(self, allowed: set[str]) -> list[str]:
+		"""Warehouses a supervisor limited to `allowed` lacks to read the session (all of them are needed)."""
+		return sorted(w for w in self.session_warehouses() if w not in allowed)
+
 
 def load(doctype, name, for_update=False):
 	"""The session, for the person who prepares it or a supervisor of all its warehouses."""
@@ -57,11 +71,11 @@ def load(doctype, name, for_update=False):
 	if for_update:
 		frappe.db.sql(f"select name from `tab{doctype}` where name = %s for update", name)
 	doc = frappe.get_doc(doctype, name)
-	if doc.prepared_by != frappe.session.user:
+	if not doc.worker_may_read(frappe.session.user):
 		if not is_supervisor():
-			frappe.throw(_("{0} belongs to {1}.").format(doc.name, doc.prepared_by), frappe.PermissionError)
+			frappe.throw(_("{0} belongs to {1}.").format(doc.name, doc.worker() or doc.prepared_by), frappe.PermissionError)
 		allowed = get_allowed_warehouses()
-		missing = sorted(w for w in doc.session_warehouses() if allowed is not None and w not in allowed)
+		missing = doc.missing_warehouses(allowed) if allowed is not None else []
 		if missing:
 			frappe.throw(
 				_("You do not have access to these warehouses: {0}").format(", ".join(missing)), frappe.PermissionError
@@ -72,9 +86,9 @@ def load(doctype, name, for_update=False):
 def load_editable(doctype, name):
 	"""Only the person preparing a session changes it; a supervisor who could edit it could then approve it."""
 	doc = load(doctype, name, for_update=True)
-	if doc.prepared_by != frappe.session.user:
+	if doc.worker() != frappe.session.user:
 		frappe.throw(
-			_("Only {0}, who is preparing {1}, can change it.").format(doc.prepared_by, doc.name), frappe.PermissionError
+			_("Only {0}, who is preparing {1}, can change it.").format(doc.worker(), doc.name), frappe.PermissionError
 		)
 	if not doc.is_editable():
 		frappe.throw(_("{0} is {1} and can no longer be changed.").format(doc.name, _(doc.status)))
@@ -105,8 +119,8 @@ def finish(doc):
 	doc.finished_at = now_datetime()
 
 
-def require_pending(doc):
-	if doc.status != "Pending Approval":
+def require_pending(doc, status="Pending Approval"):
+	if doc.status != status:
 		frappe.throw(_("{0} is {1}, not waiting for approval.").format(doc.name, _(doc.status)))
 
 
@@ -121,13 +135,13 @@ def check_can_approve(doc, own_work_message):
 		frappe.throw(reason, frappe.PermissionError)
 
 
-def mark_approved(doc):
-	doc.status = "Approved"
+def mark_approved(doc, status="Approved"):
+	doc.status = status
 	doc.approved_by = frappe.session.user
 	doc.approved_at = now_datetime()
 
 
-def send_back(doc, note, own_work_message):
+def send_back(doc, note, own_work_message, busy_message=None):
 	require_pending(doc)
 	check_can_approve(doc, own_work_message)
 	doc.status = "In Progress"
@@ -135,7 +149,7 @@ def send_back(doc, note, own_work_message):
 	try:
 		doc.save(ignore_permissions=True)
 	except frappe.UniqueValidationError:
-		frappe.throw(_("Another one for the same supplier and warehouse is open. Finish or cancel it first."))
+		frappe.throw(busy_message or _("Another one for the same supplier and warehouse is open. Finish or cancel it first."))
 	return doc
 
 

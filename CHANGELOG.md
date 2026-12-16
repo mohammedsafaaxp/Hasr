@@ -8,6 +8,16 @@
   day chart. Filters by period, warehouse, supplier and company; warehouse permissions apply. A **Scorecard**
   button on the Supplier opens it filtered.
 
+### Transfers between warehouses
+- A **Transfer** tab on the phone with *To send* and *On the way to us*. The sending branch scans what goes on the
+  truck (batch from the GS1 code or chosen from the shelf, limited to what is there), records the driver, plate and
+  an optional seal number and photo; its supervisor approves and the goods move into the company's in-transit
+  warehouse. The receiving branch scans what arrived without seeing what was sent, damaged units with a reason and
+  a photo; its supervisor sees sent against received and decides each difference (lost in transit, back to the
+  source; extra units not booked or taken from the source). Optionally started from a Material Request.
+- Neither approval by the person who did the work; the receipt not by the dispatcher either. Warehouse
+  permissions, count freezes, the offline queue and the activity log (area Transfers) at both ends.
+
 ### Returns to suppliers
 - A **Return** tab on the phone: rejected goods, expired and near-expiry batches and damaged goods go back to one
   supplier from one warehouse, limited to what is on the shelf and was bought from that supplier, traced to the
