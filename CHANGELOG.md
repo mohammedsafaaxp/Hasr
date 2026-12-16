@@ -17,6 +17,8 @@
 - The screen stays on while a shipment or a count zone is open.
 - Arabic: the rejected-goods step's button reads "تم" (no longer "مكتمل", the filter's word); "Send back" and the
   send-back question use "العادّ" like the rest of the app.
+- **Supervisor review on the phone:** shipments waiting for approval, the full review with photos, every
+  decision, send back with a note and approve, through the same API as Desk. Nothing is queued offline.
 
 ### Fixes
 - Capping an over-received line takes the excess off its nearest expiry date first, so approval is no longer

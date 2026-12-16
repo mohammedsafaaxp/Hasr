@@ -1,6 +1,8 @@
 import frappe
 from frappe.translate import get_translations_from_apps
 
+from hasr.permissions import is_approver, is_supervisor
+
 
 @frappe.whitelist(allow_guest=True)
 def get_translations(lang=None):
@@ -19,6 +21,7 @@ def get_translations(lang=None):
 @frappe.whitelist(allow_guest=True)
 def get_boot():
 	user = frappe.session.user
+	signed_in = user != "Guest"
 	return {
 		"user": user,
 		"full_name": frappe.utils.get_fullname(user) if user != "Guest" else None,
@@ -26,4 +29,8 @@ def get_boot():
 		"site_name": frappe.local.site,
 		# not told to visitors who are not signed in: it helps nobody but an attacker
 		"version": frappe.get_attr("hasr.__version__") if user != "Guest" else None,
+		# only what the phone shows (the review tab, the submit option); the server checks every action again
+		"is_supervisor": signed_in and is_supervisor(user),
+		"can_approve": signed_in and is_approver(user),
+		"can_submit_receipt": signed_in and bool(frappe.has_permission("Purchase Receipt", "submit", user=user)),
 	}

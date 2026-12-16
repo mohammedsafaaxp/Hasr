@@ -12,6 +12,9 @@ const routes = [
     props: true,
   },
   { path: '/count/:session', name: 'Count', component: () => import('./pages/Count.vue'), props: true },
+  // supervisors: shipments waiting for approval (the server refuses everyone else)
+  { path: '/review', name: 'ReviewList', component: () => import('./pages/ReviewList.vue') },
+  { path: '/review/:session', name: 'Review', component: () => import('./pages/Review.vue'), props: true },
   { path: '/items/:itemCode', name: 'ItemDetails', component: () => import('./pages/ItemDetails.vue'), props: true },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

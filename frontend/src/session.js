@@ -9,6 +9,10 @@ export const session = reactive({
   lang: 'en',
   siteName: '',
   version: '',
+  // what the phone shows; the server checks every action again
+  isSupervisor: false,
+  canApprove: false,
+  canSubmitReceipt: false,
   get loggedIn() {
     return this.user && this.user !== 'Guest'
   },
@@ -38,6 +42,9 @@ export async function loadBoot() {
   session.lang = boot.lang
   session.siteName = boot.site_name
   session.version = boot.version
+  session.isSupervisor = !!boot.is_supervisor
+  session.canApprove = !!boot.can_approve
+  session.canSubmitReceipt = !!boot.can_submit_receipt
   if (storage('get') && session.user !== 'Guest') {
     session.user = 'Guest'
     session.fullName = null

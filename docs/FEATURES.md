@@ -233,6 +233,21 @@ rate, so another approver approves that shipment. A worker only sees the lines o
 
 <img src="screenshots/desk-review.png" width="760" alt="Review in Desk">
 
+### Review on the phone
+
+Supervisors (and approvers) see **Shipments to review** on the phone's home screen: the shipments waiting for
+approval, longest waiting first, with the supplier, order, worker, how long it has waited and how many things
+to check. A shipment opens the same review as Desk: the summary, decision cards (over-receipt, "does not match"
+reports with their photo, unknown barcodes and items not on the order), the supplier invoice photos, and every
+line with ordered and received quantities, free goods, rejected goods with their reason and photo, and expiry
+dates. Photos open full screen to zoom.
+
+**Approve** asks the same questions as Desk (submit the receipt now, close the rest of the order) and **Send
+back** needs a note for the worker. The phone calls the same server functions as Desk, so the same rules apply:
+when the supervisor may not approve (they received the shipment, added items to the order, or lack a warehouse),
+the reason is shown instead of the button. These actions need a connection: they are never queued offline, and
+without one the review shows the last saved copy with a note.
+
 ## What lands in ERPNext
 
 - A **Purchase Receipt** linked to the purchase order, in the order's unit (whole boxes stay whole boxes).
