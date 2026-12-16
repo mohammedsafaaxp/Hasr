@@ -3,14 +3,16 @@
 ## Unreleased
 
 ### Dashboard
-- **Hasr Dashboard** for managers: a supplier scorecard (fill rate, on time, rejected by reason, over-receipts,
-  reports, missing invoice numbers, time to approval), receiving, counting and operations figures, and a day by
-  day chart. Filters by period, warehouse, supplier and company; warehouse permissions apply. A **Scorecard**
-  button on the Supplier opens it filtered.
-- The dashboard has charts for receiving (shipment status, waiting time, how lines arrived, problems, rejected
-  goods by reason, exact lines by day, problem items) and stock counts (accuracy by day and by ABC class,
-  differences by reason, gains and losses by warehouse, items with the largest differences). Every number and
-  chart explains what it shows, how it is counted and how to read it.
+- **Hasr Dashboard** (`/app/hasr-dashboard`) is a Frappe workspace like ERPNext's own dashboards: 10 Number Cards
+  and 11 Dashboard Charts for receiving (shipments, waiting now, hours to approve, exact lines, sent back; shipment
+  status, waiting time, how lines arrived, problems, rejected goods by reason, day by day) and stock counts
+  (accuracy, recounts, value of differences; accuracy by day and ABC class, differences by reason, gains and losses
+  by warehouse). Each chart filters by period, warehouse, supplier and company; warehouse permissions apply.
+- It explains itself: a paragraph beside every chart (what it shows, how it is counted, how to read it) and under
+  every row of cards (what each number means, higher or lower is better), all in Arabic too.
+- New reports: **Hasr Supplier Scorecard** (fill rate, on time, rejected, over-receipts, reports, missing invoice
+  numbers, time to approval, score), **Hasr Receiving Problem Items**, **Hasr Count Differences by Item** and
+  **Hasr Scans per Worker**, each explaining its columns. The **Scorecard** button on a Supplier opens the report.
 
 ### Transfers between warehouses
 - A **Transfer** tab on the phone with *To send* and *On the way to us*. The sending branch scans what goes on the

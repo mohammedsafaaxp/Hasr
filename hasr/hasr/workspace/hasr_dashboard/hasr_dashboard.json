@@ -1,0 +1,212 @@
+{
+ "charts": [
+  {
+   "chart_name": "Where the Shipments Are",
+   "label": "Where the Shipments Are"
+  },
+  {
+   "chart_name": "How Long Shipments Wait for Approval",
+   "label": "How Long Shipments Wait for Approval"
+  },
+  {
+   "chart_name": "How the Lines Arrived",
+   "label": "How the Lines Arrived"
+  },
+  {
+   "chart_name": "Problems Reported on Shipments",
+   "label": "Problems Reported on Shipments"
+  },
+  {
+   "chart_name": "Rejected Goods by Reason",
+   "label": "Rejected Goods by Reason"
+  },
+  {
+   "chart_name": "Lines Exactly as Ordered by Day",
+   "label": "Lines Exactly as Ordered by Day"
+  },
+  {
+   "chart_name": "Shipments and Scans by Day",
+   "label": "Shipments and Scans by Day"
+  },
+  {
+   "chart_name": "Count Accuracy by Day",
+   "label": "Count Accuracy by Day"
+  },
+  {
+   "chart_name": "Count Accuracy by ABC Class",
+   "label": "Count Accuracy by ABC Class"
+  },
+  {
+   "chart_name": "Count Differences by Reason",
+   "label": "Count Differences by Reason"
+  },
+  {
+   "chart_name": "Gains and Losses by Warehouse",
+   "label": "Gains and Losses by Warehouse"
+  }
+ ],
+ "content": "[{\"id\": \"hasr000001\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>How to read this dashboard</b><br>This page only reads: nothing here changes a shipment, a count or the stock. The numbers cover the last 30 days. Every chart has a filter button (top corner) for its own period, warehouse, supplier and company. Beside every chart: what it shows, how it is counted and how to read it. A dash (—) means there is nothing to compute yet. You only see the warehouses you are allowed to see.\", \"col\": 12}}, {\"id\": \"hasr000002\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Receiving</b></span>\", \"col\": 12}}, {\"id\": \"hasr000003\", \"type\": \"paragraph\", \"data\": {\"text\": \"Shipments the counters handed in for approval. A shipment counts on the day it was handed in.\", \"col\": 12}}, {\"id\": \"hasr000004\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Shipments Received\", \"col\": 4}}, {\"id\": \"hasr000005\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Waiting for Approval Now\", \"col\": 4}}, {\"id\": \"hasr000006\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Hours to Approve (Median)\", \"col\": 4}}, {\"id\": \"hasr000007\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Hours to Approve (90%)\", \"col\": 4}}, {\"id\": \"hasr000008\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Lines Exactly as Ordered\", \"col\": 4}}, {\"id\": \"hasr000009\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sent Back Rate\", \"col\": 4}}, {\"id\": \"hasr000010\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Shipments Received</b>: Shipments the counters handed in for approval in the last 30 days: waiting, approved or sent back.<br><b>Waiting for Approval Now</b>: Shipments waiting for an approver at this moment. The goods wait at the door until they are approved. <i>Lower is better.</i><br><b>Hours to Approve (Median)</b>: Half of the approved shipments waited less than this many hours after being handed in, half waited longer. <i>Lower is better.</i><br><b>Hours to Approve (90%)</b>: Nine in ten approved shipments waited less than this. Far above the median means a few shipments wait very long. <i>Lower is better.</i><br><b>Lines Exactly as Ordered</b>: Share of the order lines received exactly as still expected: nothing short, over, free or rejected. <i>Higher is better.</i><br><b>Sent Back Rate</b>: Share of the shipments an approver sent back to the counter to be corrected at least once. <i>Lower is better.</i>\", \"col\": 12}}, {\"id\": \"hasr000011\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Where the Shipments Are\", \"col\": 8}}, {\"id\": \"hasr000012\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> Every shipment of the period by where it is now: still being received, waiting for approval, sent back to the counter, or approved.<br><b>How it is counted:</b> Shipments handed in during the period, by their status now; still being received is counted at this moment.<br><b>How to read it:</b> Most should be approved. Many waiting means approvers are behind; many sent back means counting mistakes worth looking at.\", \"col\": 4}}, {\"id\": \"hasr000013\", \"type\": \"chart\", \"data\": {\"chart_name\": \"How Long Shipments Wait for Approval\", \"col\": 8}}, {\"id\": \"hasr000014\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> Approved shipments grouped by how long they waited between the counter handing them in and the approval.<br><b>How it is counted:</b> From the hand-in time on the shipment to the approve call in the activity log.<br><b>How to read it:</b> Most shipments should be in the first bars. The last bars are goods that stood at the door, often a day or more.\", \"col\": 4}}, {\"id\": \"hasr000015\", \"type\": \"chart\", \"data\": {\"chart_name\": \"How the Lines Arrived\", \"col\": 8}}, {\"id\": \"hasr000016\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> For the order lines in the period's shipments: how many came exactly as expected, short, over, with rejected goods or with free goods.<br><b>How it is counted:</b> A line is short when less was paid for than was still expected, over when it went past what may be received. A line can be in more than one bar, so the bars do not add up to the total.<br><b>How to read it:</b> The first bar should be the tallest. Short and over lines cost money: short is goods paid for but not delivered, over is goods you did not order.\", \"col\": 4}}, {\"id\": \"hasr000017\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Problems Reported on Shipments\", \"col\": 8}}, {\"id\": \"hasr000018\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> The problems found while receiving, by kind: over-receipts, items that did not match the order, unknown barcodes, items not on the order, shipments without the supplier's invoice number, and shipments sent back.<br><b>How it is counted:</b> Counted on the period's shipments, the same figures as the supplier scorecard, added up for all suppliers.<br><b>How to read it:</b> A tall bar tells you where to act: unknown barcodes mean items to set up in ERPNext, mismatches mean the supplier sends the wrong goods, sent back means counting mistakes.\", \"col\": 4}}, {\"id\": \"hasr000019\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Rejected Goods by Reason\", \"col\": 8}}, {\"id\": \"hasr000020\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> The quantity rejected at the door in the period, by the reason the counter chose.<br><b>How it is counted:</b> Rejected quantity on the shipments' lines, in stock units.<br><b>How to read it:</b> One big slice is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life.\", \"col\": 4}}, {\"id\": \"hasr000021\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Lines Exactly as Ordered by Day\", \"col\": 8}}, {\"id\": \"hasr000022\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> For each day: the share of the lines in that day's shipments that came exactly as expected.<br><b>How it is counted:</b> Lines exactly as ordered divided by the lines in the shipments handed in that day; days without shipments are left out.<br><b>How to read it:</b> Bars getting taller mean suppliers deliver closer to the order. A sudden short bar is a day worth opening.\", \"col\": 4}}, {\"id\": \"hasr000023\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Shipments and Scans by Day\", \"col\": 8}}, {\"id\": \"hasr000024\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> How busy each day was: shipments handed in and scans applied in receiving and counting.<br><b>How it is counted:</b> Shipments by the day they were handed in; scans by the day they were made, without undone scans.<br><b>How to read it:</b> Use it to see the busy days of the week and plan people for them. A day with shipments but few scans means quantities were typed, not scanned.\", \"col\": 4}}, {\"id\": \"hasr000025\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hasr000026\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Stock Counts</b></span>\", \"col\": 12}}, {\"id\": \"hasr000027\", \"type\": \"paragraph\", \"data\": {\"text\": \"Stock counts approved. A count counts on the day it was approved; the supplier filter does not apply.\", \"col\": 12}}, {\"id\": \"hasr000028\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Counts Approved\", \"col\": 3}}, {\"id\": \"hasr000029\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Count Accuracy\", \"col\": 3}}, {\"id\": \"hasr000030\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Recount Rate\", \"col\": 3}}, {\"id\": \"hasr000031\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Difference Value\", \"col\": 3}}, {\"id\": \"hasr000032\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Counts Approved</b>: Stock counts approved in the last 30 days.<br><b>Count Accuracy</b>: Share of the counted lines whose count matched the system balance exactly. <i>Higher is better.</i><br><b>Recount Rate</b>: Share of the counted lines that had to be counted a second time because the first count was off. <i>Lower is better.</i><br><b>Difference Value</b>: What the differences are worth at the valuation rate, gains less losses. Below zero means stock is missing.\", \"col\": 12}}, {\"id\": \"hasr000033\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Count Accuracy by Day\", \"col\": 8}}, {\"id\": \"hasr000034\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> For each day a count was approved: the accuracy of the lines counted in it.<br><b>How it is counted:</b> Lines whose final count equals the system balance, divided by the counted lines, by approval day.<br><b>How to read it:</b> Accuracy should stay high and steady. A low day with many lines matters more than a low day with a few.\", \"col\": 4}}, {\"id\": \"hasr000035\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Count Accuracy by ABC Class\", \"col\": 8}}, {\"id\": \"hasr000036\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> Count accuracy for the items of each ABC class: A are the items that move the most value, C the least.<br><b>How it is counted:</b> Lines with no difference divided by the counted lines, for each class the line had when it was counted.<br><b>How to read it:</b> Class A should be the most accurate: those items are worth the most. A low A bar is the first thing to fix.\", \"col\": 4}}, {\"id\": \"hasr000037\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Count Differences by Reason\", \"col\": 8}}, {\"id\": \"hasr000038\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> What the counted differences are worth, by the reason the supervisor gave when approving.<br><b>How it is counted:</b> Difference quantity times the valuation rate stored on the line, for lines with a difference; a loss is below zero.<br><b>How to read it:</b> The longest bar below zero is where stock goes missing: theft, damage, receiving or picking errors.\", \"col\": 4}}, {\"id\": \"hasr000039\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Gains and Losses by Warehouse\", \"col\": 8}}, {\"id\": \"hasr000040\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>What it shows:</b> For each warehouse: the value of the stock found over the system balance (gains) and under it (losses).<br><b>How it is counted:</b> Positive and negative differences at the valuation rate, added up separately; the ten warehouses with the largest losses.<br><b>How to read it:</b> Losses and gains in the same warehouse often mean goods are put in the wrong place or booked under the wrong item, not lost.\", \"col\": 4}}, {\"id\": \"hasr000041\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hasr000042\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tables and Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"hasr000043\", \"type\": \"card\", \"data\": {\"card_name\": \"Tables\", \"col\": 4}}, {\"id\": \"hasr000044\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Tables</b><br><b>Hasr Supplier Scorecard</b>: one row per supplier with its score, fill rate, on-time rate, rejected goods and problem reports; a Supplier's Scorecard button opens it for that supplier. <b>Hasr Receiving Problem Items</b>: the items most often short, over or rejected. <b>Hasr Count Differences by Item</b>: the items whose count differences are worth the most. <b>Hasr Scans per Worker</b>: scans per worker per working day. <b>Hasr Inventory Accuracy</b>: count accuracy by warehouse, ABC class or month. Each report explains its columns at the top.\", \"col\": 8}}, {\"id\": \"hasr000045\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Today's Shipments\", \"col\": 3}}, {\"id\": \"hasr000046\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refused and Failed Calls\", \"col\": 3}}, {\"id\": \"hasr000047\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Today's Shipments</b> lists the shipments of today and lets you approve them. <b>Refused and Failed Calls</b> opens the activity log at the actions a rule or a permission refused, and the errors; the number is how many there are.\", \"col\": 6}}]",
+ "creation": "2026-12-16 13:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "dashboard",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Hasr Dashboard",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tables",
+   "link_count": 5,
+   "link_to": "",
+   "link_type": "",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Hasr Supplier Scorecard",
+   "link_count": 0,
+   "link_to": "Hasr Supplier Scorecard",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Hasr Receiving Problem Items",
+   "link_count": 0,
+   "link_to": "Hasr Receiving Problem Items",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Hasr Count Differences by Item",
+   "link_count": 0,
+   "link_to": "Hasr Count Differences by Item",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Hasr Scans per Worker",
+   "link_count": 0,
+   "link_to": "Hasr Scans per Worker",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Hasr Inventory Accuracy",
+   "link_count": 0,
+   "link_to": "Hasr Inventory Accuracy",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-16 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hasr",
+ "name": "Hasr Dashboard",
+ "number_cards": [
+  {
+   "label": "Shipments Received",
+   "number_card_name": "Shipments Received"
+  },
+  {
+   "label": "Waiting for Approval Now",
+   "number_card_name": "Waiting for Approval Now"
+  },
+  {
+   "label": "Hours to Approve (Median)",
+   "number_card_name": "Hours to Approve (Median)"
+  },
+  {
+   "label": "Hours to Approve (90%)",
+   "number_card_name": "Hours to Approve (90%)"
+  },
+  {
+   "label": "Lines Exactly as Ordered",
+   "number_card_name": "Lines Exactly as Ordered"
+  },
+  {
+   "label": "Sent Back Rate",
+   "number_card_name": "Sent Back Rate"
+  },
+  {
+   "label": "Counts Approved",
+   "number_card_name": "Counts Approved"
+  },
+  {
+   "label": "Count Accuracy",
+   "number_card_name": "Count Accuracy"
+  },
+  {
+   "label": "Recount Rate",
+   "number_card_name": "Recount Rate"
+  },
+  {
+   "label": "Difference Value",
+   "number_card_name": "Difference Value"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [
+  {
+   "role": "Hasr Supervisor"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "format": "",
+   "label": "Today's Shipments",
+   "link_to": "hasr-today",
+   "stats_filter": "",
+   "type": "Page"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "format": "",
+   "label": "Refused and Failed Calls",
+   "link_to": "Hasr Activity Log",
+   "stats_filter": "[[\"Hasr Activity Log\", \"status\", \"in\", [\"Refused\", \"Error\"], false]]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Hasr Dashboard"
+}

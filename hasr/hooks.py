@@ -26,7 +26,7 @@ fixtures = [
 	{"dt": "Custom Field", "filters": [["module", "=", "Hasr"]]},
 ]
 
-# a "Scorecard" button on the Supplier opens the dashboard filtered to that supplier
+# a "Scorecard" button on the Supplier opens the Hasr Supplier Scorecard report filtered to that supplier
 doctype_js = {"Supplier": "public/js/supplier.js"}
 
 doc_events = {
