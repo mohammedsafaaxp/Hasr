@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Dashboard
+- **Hasr Dashboard** for managers: a supplier scorecard (fill rate, on time, rejected by reason, over-receipts,
+  reports, missing invoice numbers, time to approval), receiving, counting and operations figures, and a day by
+  day chart. Filters by period, warehouse, supplier and company; warehouse permissions apply. A **Scorecard**
+  button on the Supplier opens it filtered.
+
 ### Receiving
 - **Damaged and rejected goods:** with a Rejected Goods Warehouse set in Hasr Settings, the worker records how
   many units are refused, why and a photo; approval receives them into that warehouse.

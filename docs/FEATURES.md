@@ -248,6 +248,50 @@ when the supervisor may not approve (they received the shipment, added items to 
 the reason is shown instead of the button. These actions need a connection: they are never queued offline, and
 without one the review shows the last saved copy with a note.
 
+## Dashboard
+
+**Hasr Dashboard** (`/app/hasr-dashboard`, for Hasr Supervisor, Stock Manager and System Manager) shows how
+suppliers and the work are doing. It only reads. Filters: a period (the last 30 days by default, at most 366),
+warehouse, supplier and company. A user limited to some warehouses (User Permissions) only sees shipments,
+lines, counts, scans and log records of those warehouses. Click a supplier to filter the whole page to them;
+a Supplier's form has a **Scorecard** button that opens it filtered. Today's Shipments links to it from its menu.
+
+A **shipment in the period** is a receiving session handed in for approval (waiting, approved, or sent back)
+whose hand-in time falls in the period. A shipment belongs to a warehouse when one of its lines goes there;
+with a warehouse filter, the line figures only count that warehouse's lines.
+
+**Supplier scorecard**, one row per supplier, worst score first:
+
+| Figure | What it counts |
+|---|---|
+| Shipments | Shipments in the period. |
+| Fill rate | For every order line the shipments covered: quantity paid for (received less free goods, at most the ordered quantity) ÷ ordered quantity, in stock units. |
+| On time | Orders whose first shipment (ever) started in the period: share that started on or before the order's required-by date. |
+| Rejected | Rejected quantity ÷ received quantity, with the quantity per reason. |
+| Over-receipts | Lines that went over what may be received (accepted, capped or not yet decided). |
+| Does not match | "Does not match" reports on those shipments. |
+| Unknown barcodes / Not on order | Reports of each kind on those shipments. |
+| No invoice number | Shipments without the supplier's invoice number. |
+| Sent back | Shipments an approver sent back at least once (from the activity log), or that are sent back now. |
+| Start to approval | Average time from starting to receive to the approval, for approved shipments. |
+| Score | Mean of fill rate, on-time rate and 100 − rejected %, less 5 points per problem report (over-receipt, mismatch, unknown or unexpected item) per shipment; 0–100. |
+
+**Receiving:** shipments received; waiting for approval now (at this moment, without the period); median and
+90th percentile time to approve (from hand-in to approval, approved shipments); lines exactly as ordered (paid
+quantity equals what was still expected, nothing over, free or rejected; lines with nothing expected and nothing
+received are left out); sent-back rate.
+
+**Stock counts** (approved in the period; the supplier filter does not apply): counts approved; accuracy (counted
+lines with zero difference); within tolerance; recount rate (lines that needed a second count); value of the
+differences (gains, losses, net) at the valuation rate stored on the line. Counted lines are those counted,
+recounted or with a system balance, as in the Inventory Accuracy report.
+
+**Operations:** scans per worker per day (applied scans that were not undone ÷ days the worker scanned; top
+ten) and refused or failed calls from the activity log by area and action. **Day by day:** shipments handed in
+and scans applied each day.
+
+The approval time comes from the approve call in the activity log, which keeps a year by default (Log Settings).
+
 ## What lands in ERPNext
 
 - A **Purchase Receipt** linked to the purchase order, in the order's unit (whole boxes stay whole boxes).
