@@ -3,7 +3,8 @@ from frappe import _
 
 from hasr import barcodes
 from hasr import erpnext_adapter as erp
-from hasr.permissions import require_counter
+from hasr.locations import item_locations
+from hasr.permissions import get_allowed_warehouses, require_counter
 
 
 @frappe.whitelist()
@@ -22,4 +23,7 @@ def get_item_details(item_code):
 	require_counter()
 	if not frappe.db.exists("Item", item_code):
 		frappe.throw(_("Item {0} not found.").format(item_code), frappe.DoesNotExistError)
-	return erp.get_item_details(item_code)
+	details = erp.get_item_details(item_code)
+	# where it sits, in the warehouses this user works in
+	details["locations"] = item_locations(item_code, get_allowed_warehouses())
+	return details

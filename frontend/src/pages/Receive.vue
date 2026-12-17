@@ -132,6 +132,9 @@
         </button>
         <button type="button" class="min-w-0 flex-1 space-y-0.5 text-start" @click="openLine(l)">
           <p class="text-[17px] leading-snug" dir="auto">{{ l.item_name }}</p>
+          <p v-if="l.location" class="flex items-center gap-1 text-[13px] font-medium text-hasr-secondary">
+            <LucideMapPin class="size-4 shrink-0" /><span class="ltr-text">{{ l.location }}</span>
+          </p>
           <p v-for="b in barcodeRows(l).slice(0, 2)" :key="b.barcode" class="flex items-center gap-1.5 text-[15px]">
             <span class="ltr-text tabular font-medium">{{ b.barcode }}</span>
             <span class="whitespace-nowrap rounded bg-hasr-surface2 px-1.5 text-[12px] text-hasr-secondary">{{ b.unit }}</span>

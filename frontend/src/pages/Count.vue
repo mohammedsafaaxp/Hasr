@@ -58,7 +58,10 @@
           <ItemThumb :src="i.image" :size="56" />
           <span class="min-w-0 flex-1">
             <span class="block text-[17px] leading-snug" dir="auto">{{ i.item_name }}</span>
-            <span class="ltr-text block text-[14px] text-hasr-muted">{{ i.item_code }}</span>
+            <span class="block text-[14px] text-hasr-muted">
+              <span v-if="i.location" class="inline-flex items-center gap-1 font-medium text-hasr-secondary"><LucideMapPin class="size-4 shrink-0" /><span class="ltr-text">{{ i.location }}</span> · </span>
+              <span class="ltr-text">{{ i.item_code }}</span>
+            </span>
           </span>
           <span v-if="totals.has(i.item_code)" class="tabular flex items-center gap-1 text-[17px] font-semibold text-hasr-success">
             <LucideCheck class="size-5" />{{ formatNumber(totals.get(i.item_code)) }}

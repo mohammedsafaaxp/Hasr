@@ -15,10 +15,10 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, add_to_date, cint, flt, getdate, now_datetime, nowdate
 
-from hasr import barcodes
+from hasr import barcodes, locations
 from hasr import erpnext_adapter as erp
-from hasr.erpnext_adapter import stock_count as erp_count
 from hasr.api import parse_qty
+from hasr.erpnext_adapter import stock_count as erp_count
 from hasr.permissions import COUNTER_ROLES, get_allowed_warehouses, has_any_role, is_approver, is_supervisor
 
 COUNT = "Hasr Count Session"
@@ -165,6 +165,10 @@ def scope_items(doc) -> list[str]:
 		items = abc_due_items(wh)
 	elif doc.scope_type == "Problem Items":
 		items = problem_items(wh)
+	elif doc.scope_type == "Location":
+		items = locations.items_at(wh, doc.location_prefix)
+		if not items:
+			frappe.throw(_("No item in {0} has a location that starts with {1}.").format(wh, doc.location_prefix))
 	else:
 		frappe.throw(_("Choose what to count."))
 	# serial-numbered items are counted in ERPNext, by serial number (hasr does not take serial numbers yet)
@@ -202,7 +206,9 @@ def problem_items(warehouse) -> list[str]:
 		(warehouse, add_days(nowdate(), -180)),
 		pluck=True,
 	)
-	return list(recent) + erp_count.items_with_negative_stock(warehouse)
+	from hasr.missing import open_report_items
+
+	return list(recent) + erp_count.items_with_negative_stock(warehouse) + open_report_items(warehouse)
 
 
 def abc_class_of(item_code, warehouse) -> str:
@@ -496,6 +502,9 @@ def approve(name, submit=False):
 	doc.approved_at = now_datetime()
 	save(doc)
 	mark_counted(doc)
+	from hasr.missing import count_approved
+
+	count_approved(doc)
 	if differences and cint(submit):
 		sr = erp_count.submit_stock_reconciliation(doc.stock_reconciliation)  # releases the freeze (hooks)
 		if sr.docstatus == 0:
@@ -586,6 +595,9 @@ def cancel(name):
 	doc.status = "Cancelled"
 	save(doc)
 	release_freeze(doc.name)
+	from hasr.missing import count_cancelled
+
+	count_cancelled(doc)
 	return doc
 
 
@@ -727,8 +739,9 @@ def get_counter_doc(name, for_update=False):
 	frappe.throw(_("Stock count {0} is {1}; counting has ended.").format(doc.name, _(doc.status)))
 
 
-def phone_items(codes, recount_batches=None) -> list[dict]:
-	"""Items as the phone needs them to recognise a scan and count: units, barcodes, batches. No quantities."""
+def phone_items(codes, recount_batches=None, warehouse=None) -> list[dict]:
+	"""Items as the phone needs them to recognise a scan and count: units, barcodes, batches and where they sit
+	(in shelf order). No quantities."""
 	from hasr.receiving import _line_uoms
 
 	codes = list(dict.fromkeys(codes))
@@ -749,12 +762,15 @@ def phone_items(codes, recount_batches=None) -> list[dict]:
 	):
 		item_barcodes.setdefault(b.parent, []).append({"barcode": b.barcode, "uom": b.uom})
 	batches = erp_count.item_batches([c for c in codes if items.get(c) and items[c].has_batch_no])
+	shelves = locations.locations_for(codes, warehouse)
+	codes = sorted(codes, key=lambda c: locations.sort_key(shelves.get(c)))
 	return [
 		{
 			"item_code": c,
 			"item_name": items[c].item_name,
 			"image": items[c].image,
 			"brand": items[c].brand,
+			"location": shelves.get(c),
 			"stock_uom": items[c].stock_uom,
 			"has_batch_no": items[c].has_batch_no,
 			"whole_units": erp.uom_must_be_whole(items[c].stock_uom),
@@ -801,7 +817,7 @@ def count_payload(doc):
 		"note": doc.note,
 		"handed_over": bool(zone and zone.handed_over),
 		"editable": not (zone and zone.handed_over),
-		"items": phone_items([l.item_code for l in lines] + counted_codes, recount_batches),
+		"items": phone_items([l.item_code for l in lines] + counted_codes, recount_batches, doc.warehouse),
 		"counts": counts,
 	}
 
@@ -830,7 +846,7 @@ def identify(name, code):
 	batch_no = erp_count.find_batch(resolved.item_code, resolved.gs1_batch) if resolved.get("gs1_batch") else None
 	return {
 		"status": "item",
-		"item": None if in_count else (phone_items([resolved.item_code]) or [None])[0],
+		"item": None if in_count else (phone_items([resolved.item_code], warehouse=doc.warehouse) or [None])[0],
 		"item_code": resolved.item_code,
 		"item_name": resolved.item_name,
 		"uom": resolved.uom if resolved.barcode else None,

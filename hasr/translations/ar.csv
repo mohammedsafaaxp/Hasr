@@ -1393,3 +1393,73 @@ The difference at the valuation rate stored on the count line.,الفرق بسع
 "The items whose lines were most often short, over or with rejected goods in the period's shipments, the most problems first. Check their unit and barcode in ERPNext, and raise them with the supplier.",الأصناف التي كانت أسطرها الأكثر نقصاً أو زيادة أو رفضاً في شحنات الفترة، الأكثر مشاكل أولاً. راجع وحدتها وباركودها في ERPNext، وناقشها مع المورد.
 Tables,الجداول
 <b>What it shows:</b> For each day: the share of the lines in that day's shipments that came exactly as expected.<br><b>How it is counted:</b> Lines exactly as ordered divided by the lines in the shipments handed in that day; days without shipments are left out.<br><b>How to read it:</b> Bars getting taller mean suppliers deliver closer to the order. A sudden short bar is a day worth opening.,<b>ماذا يبيّن:</b> لكل يوم: نسبة أسطر شحنات ذلك اليوم التي وصلت مطابقة تماماً للمتوقع.<br><b>كيف يُحسب:</b> الأسطر المطابقة تماماً مقسومة على أسطر الشحنات المسلّمة في ذلك اليوم؛ والأيام التي بلا شحنات لا تظهر.<br><b>كيف تقرؤه:</b> الأعمدة التي تطول تعني أن الموردين يسلّمون أقرب إلى أمر الشراء. والعمود القصير المفاجئ يومٌ يستحق أن تفتحه.
+Count {0} now,اجرد {0} الآن
+Count {0} started,بدأ الجرد {0}
+Dismiss the report,إغلاق البلاغ
+Quick count,جرد سريع
+Scorecard sent to {0},أُرسل تقييم الموردين إلى {0}
+Send the scorecard now,أرسل تقييم الموردين الآن
+Start the count,ابدأ الجرد
+"They get the count on their phone, for this item only.",يصله الجرد على هاتفه، لهذا الصنف فقط.
+Who counts it,من يجرده
+Why,السبب
+Added to the open report of {0},أُضيف إلى البلاغ المفتوح عن {0}
+Another item,صنف آخر
+Being counted,قيد الجرد
+Choose the warehouse,اختر المخزن
+"Choose the warehouse first, then scan the item.",اختر المخزن أولًا، ثم امسح الصنف.
+Item code,رمز الصنف
+Item missing from its shelf,صنف مفقود من رفّه
+Item missing from its shelf?,صنف مفقود من رفّه؟
+No item has this barcode or code: {0},لا يوجد صنف بهذا الباركود أو الرمز: {0}
+Report it missing,بلّغ أنه مفقود
+Reported,مُبلَّغ عنه
+Reported: {0},تم التبليغ: {0}
+The supervisor gets a quick count of this item only.,يصل المشرف جرد سريع لهذا الصنف فقط.
+The supervisor will have it counted.,سيطلب المشرف جرده.
+Where it is,مكانه
+"Where you looked, what is there instead",أين بحثت، وما الموجود مكانه
+You have not reported a missing item yet.,لم تبلّغ عن صنف مفقود بعد.
+Your reports,بلاغاتك
+reported {0} times,بُلّغ عنه {0} مرات
+A missing item report is changed with its buttons.,يُعدَّل بلاغ الصنف المفقود من أزراره.
+Add at least one email address to Send It To in Hasr Settings.,أضف بريدًا إلكترونيًا واحدًا على الأقل في «أرسله إلى» في إعدادات حصر.
+"Choose a warehouse, not a group of warehouses.",اختر مخزنًا، لا مجموعة مخازن.
+Choose the warehouse where the item is missing.,اختر المخزن الذي فُقد منه الصنف.
+Choose who counts it.,اختر من يجرده.
+Count {0} found none: the stock is corrected to zero.,لم يجد الجرد {0} شيئًا: صُحّح الرصيد إلى صفر.
+Count {0} found {1} {2}.,وجد الجرد {0} {1} {2}.
+"Count {0} is still open. Cancel it first, or approve it.",الجرد {0} ما زال مفتوحًا. ألغه أولًا أو وافق عليه.
+Dismissed by {0}: {1},أغلقه {0}: {1}
+"Missing item report {0}: look for {1} on its shelf and around it, and count what you find.",بلاغ صنف مفقود {0}: ابحث عن {1} في رفّه وحوله، واجرد ما تجده.
+No item in {0} has a location that starts with {1}.,لا يوجد صنف في {0} يبدأ مكانه بـ {1}.
+No shipment was handed in this week.,لم تُسلَّم أي شحنة هذا الأسبوع.
+Problem reports,بلاغات المشاكل
+Report {0} is already {1}.,البلاغ {0} أصلًا {1}.
+Report {0} is {1}; only an open report gets a quick count.,البلاغ {0} {1}؛ الجرد السريع للبلاغ المفتوح فقط.
+Say why the report is dismissed.,اذكر سبب إغلاق البلاغ.
+Shelf,الرف
+"Supplier scorecard, {0}",تقييم الموردين، {0}
+The Hasr Dashboard in Desk has the details. Change who gets this email in Hasr Settings.,التفاصيل في داشبورد حصر في Desk. غيّر من يستلم هذا البريد من إعدادات حصر.
+"Type the location, as it is written on the shelf label.",اكتب المكان كما هو مكتوب على ملصق الرف.
+"Worst score first. The score is the mean of fill rate, on-time rate and the share not rejected, less 5 points for each problem report per shipment.",الأسوأ أولًا. التقييم هو متوسط نسبة التجهيز ونسبة الالتزام بالموعد ونسبة غير المرفوض، ناقص 5 نقاط لكل بلاغ مشكلة في كل شحنة.
+{0} already has a location in {1}: {2}. Change that one instead.,لـ {0} مكان مسجّل في {1}: {2}. عدّل ذلك المكان بدلًا من إضافة جديد.
+"{0} shipments handed in, {1} approved.",سُلّمت {0} شحنة، ووُوفق على {1}.
+{0} to {1},من {0} إلى {1}
+Hasr Item Location,مكان الصنف (حصر)
+Hasr Missing Report,بلاغ صنف مفقود (حصر)
+Location,المكان
+Location Starts With,المكان يبدأ بـ
+Missing Item Report,بلاغ صنف مفقود
+Times Reported,عدد البلاغات
+Reported At,وقت البلاغ
+Last Reported At,آخر بلاغ
+Notes from the Phone,ملاحظات من الهاتف
+Resolution,النتيجة
+Weekly Supplier Scorecard,تقييم الموردين الأسبوعي
+Send the Weekly Scorecard,أرسل التقييم الأسبوعي
+Send It To,أرسله إلى
+Resolved,مُعالَج
+"ERPNext submits a receipt above the over-receipt allowance only for the role in Stock Settings (Role Allowed to Over Deliver/Receive). Approve it without submitting, and someone with that role submits the Purchase Receipt in Desk.",لا يرحّل ERPNext استلامًا فوق نسبة الزيادة المسموحة إلا للدور المحدد في إعدادات المخزون (Role Allowed to Over Deliver/Receive). وافق عليه دون ترحيل، ودع شخصًا لديه هذا الدور يرحّل إيصال الشراء من Desk.
+Only a System Manager can send the scorecard.,يرسل تقييم الموردين مدير النظام فقط.
+Over the allowance,فوق النسبة المسموحة
