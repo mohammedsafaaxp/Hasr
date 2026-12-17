@@ -79,10 +79,13 @@ def is_blind_to(doc, user=None) -> bool:
 
 
 def has_permission(doc, ptype=None, user=None, debug=False):
-	"""Desk (the form, /api/resource): the receiver reads the transfer only through hasr, which masks it."""
+	"""Desk (the form, /api/resource): the receiver reads the transfer only through hasr, which masks it.
+
+	A has_permission hook can only take a permission away. Frappe v15 reads None as "no opinion", but v16 reads it
+	as a denial, so the hook answers True when it has nothing against the user and their roles decide."""
 	if doc.get("received_by") and is_blind_to(doc, user):
 		return False
-	return None
+	return True
 
 
 def transfer_query_conditions(user=None):
