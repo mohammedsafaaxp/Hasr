@@ -41,8 +41,12 @@ def main(site):
 	frappe.set_user("Administrator")
 	frappe.db.commit()
 
+	tolerance = frappe.db.get_single_value("Hasr Settings", "tolerance_a_pct")
 	demo.setup()
 	assert frappe.db.count("Hasr Missing Report") == 1
+	assert frappe.db.get_single_value("Hasr Settings", "tolerance_a_pct") == tolerance, (
+		"demo changed settings"
+	)
 	print("Upgrade from 1.0.0 checked.")
 
 

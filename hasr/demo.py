@@ -264,7 +264,19 @@ def approved_count():
 	from hasr.tests import fixtures as fx
 
 	main = fx.warehouse("Hasr Main")
-	_setting(test_count_sample_pct=0, tolerance_a_pct=0, tolerance_b_pct=0, tolerance_c_pct=0)
+	keep = ("test_count_sample_pct", "tolerance_a_pct", "tolerance_b_pct", "tolerance_c_pct")
+	before = {f: frappe.db.get_single_value("Hasr Settings", f) for f in keep}
+	_setting(**dict.fromkeys(keep, 0))
+	try:
+		return _approved_count(api, fx, main)
+	finally:
+		# the site keeps its own tolerances and test count share
+		frappe.set_user("Administrator")
+		_setting(**before)
+		frappe.db.commit()
+
+
+def _approved_count(api, fx, main):
 	frappe.set_user(fx.SUPERVISOR)
 	doc = frappe.get_doc(
 		{

@@ -162,7 +162,7 @@ class TestMissingReports(HasrTestCase, FrappeTestCase):
 		self.assertEqual(doc.reporters.split("\n"), [fx.COUNTER, fx.COUNTER_2])
 		self.assertIn("still not there", doc.note)
 		frappe.set_user(fx.COUNTER_2)
-		self.assertEqual([r["name"] for r in api.my_reports()], [first["name"]])
+		self.assertEqual([r["name"] for r in api.my_reports() if r["warehouse"] == self.wh], [first["name"]])
 
 	def test_only_stock_items_in_a_warehouse_you_can_reach(self):
 		frappe.set_user(fx.COUNTER)
