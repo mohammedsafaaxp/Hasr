@@ -1555,6 +1555,15 @@ def approve(session, decisions=None, submit=False, close_rest=False):
 		frappe.throw(
 			_("Decide on the over-receipt first: {0}").format(", ".join(undecided)), title=_("Needs your decision")
 		)
+	if cint(submit) and any(l.over_allowance_state == "Accepted" for l in doc.lines) and not erp.can_receive_over_allowance():
+		frappe.throw(
+			_(
+				"ERPNext submits a receipt above the over-receipt allowance only for the role in Stock Settings "
+				"(Role Allowed to Over Deliver/Receive). Approve it without submitting, and someone with that role "
+				"submits the Purchase Receipt in Desk."
+			),
+			title=_("Over the allowance"),
+		)
 	if frappe.db.exists("Hasr Unknown Barcode", {"session_doctype": SESSION, "session": doc.name, "status": "Open"}):
 		frappe.throw(
 			_("Decide on the unknown barcodes and the items that are not on the order first."),
