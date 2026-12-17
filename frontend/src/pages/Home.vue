@@ -24,6 +24,8 @@
         </select>
       </label>
 
+      <ReviewEntry v-if="session.isSupervisor" />
+
       <TabButtons v-model="tab" :options="tabs" fluid class="w-full" />
 
       <label v-if="tab === 'receive'" class="flex h-11 items-center gap-2 rounded-hasr bg-hasr-surface2 px-3">
@@ -74,14 +76,16 @@
       </ul>
     </main>
 
-    <CountList v-else ref="countList" />
+    <CountList v-else-if="tab === 'count'" ref="countList" />
+    <ReturnList v-else-if="tab === 'return'" ref="returnList" :warehouses="warehouses" :warehouse="warehouse" />
+    <TransferList v-else ref="transferList" :warehouses="warehouses" :warehouse="warehouse" />
 
     <footer class="sticky bottom-0 flex items-center justify-between border-t border-hasr-line bg-white px-4 py-3">
       <span class="flex items-center gap-2 text-[15px] text-hasr-secondary">
         <span class="size-2.5 rounded-full" :class="online ? 'bg-green-600' : 'bg-hasr-warning'" />
         {{ online ? __('Online · {0}', [syncedAt]) : syncedAt ? __('Offline · saved {0}', [syncedAt]) : __('Offline') }}
       </span>
-      <IconButton :label="__('Refresh')" @click="tab === 'count' ? countList?.load() : load()"><LucideRefreshCw class="size-5" :class="loading ? 'animate-spin' : ''" /></IconButton>
+      <IconButton :label="__('Refresh')" @click="tab === 'count' ? countList?.load() : tab === 'return' ? returnList?.load() : tab === 'transfer' ? transferList?.load() : load()"><LucideRefreshCw class="size-5" :class="loading ? 'animate-spin' : ''" /></IconButton>
     </footer>
 
     <Sheet v-model:open="menuOpen" :label="__('Account')">
@@ -90,7 +94,16 @@
         <p class="text-sm text-hasr-muted">{{ session.user }}</p>
         <LanguageSelect class="w-full" />
         <a href="/app/hasr-receiving-session" class="flex h-11 items-center rounded-hasr bg-hasr-surface2 px-3 text-[15px]">{{ __('Open Desk') }}</a>
-        <button type="button" class="h-11 w-full rounded-hasr bg-hasr-surface2 text-[15px] text-hasr-danger" @click="logout">{{ __('Sign out') }}</button>
+        <button type="button" class="h-11 w-full rounded-hasr bg-hasr-surface2 text-[15px] text-hasr-danger" @click="askLogout">{{ __('Sign out') }}</button>
+      </div>
+    </Sheet>
+    <Sheet v-model:open="logoutConfirmOpen" :label="__('Sign out')">
+      <div class="space-y-4 pb-2">
+        <h2 class="text-lg font-semibold">{{ __('Sign out?') }}</h2>
+        <p class="text-[15px] text-hasr-secondary">{{ __('{0} scans have not been sent yet. Sign out anyway?', [waitingScans]) }}</p>
+        <p class="text-[15px] text-hasr-secondary">{{ __('They stay on this phone and are sent when you sign in again.') }}</p>
+        <button type="button" class="h-12 w-full rounded-hasr bg-hasr-danger text-[16px] font-medium text-white" @click="logout">{{ __('Sign out anyway') }}</button>
+        <button type="button" class="h-12 w-full rounded-hasr bg-hasr-surface2 text-[15px]" @click="logoutConfirmOpen = false">{{ __('Stay signed in') }}</button>
       </div>
     </Sheet>
   </div>
@@ -106,19 +119,27 @@ import IconButton from '../components/IconButton.vue'
 import Sheet from '../components/Sheet.vue'
 import LanguageSelect from '../components/LanguageSelect.vue'
 import CountList from './CountList.vue'
+import ReviewEntry from '../components/ReviewEntry.vue'
+import ReturnList from './ReturnList.vue'
+import TransferList from './TransferList.vue'
 import { api, errorMessage } from '../api'
 import { cachedApi } from '../offline'
 import { __, formatTime, lang } from '../i18n'
 import { initials, logout, session } from '../session'
 import { feedbackError } from '../sound'
+import { pendingCount } from '../scanQueue'
 
 const router = useRouter()
 const route = useRoute()
-const tab = ref(route.query.tab === 'count' ? 'count' : 'receive')
+const tab = ref(['count', 'return', 'transfer'].includes(route.query.tab) ? route.query.tab : 'receive')
 const countList = ref(null)
+const returnList = ref(null)
+const transferList = ref(null)
 const tabs = computed(() => [
   { value: 'receive', label: __('Receive') },
   { value: 'count', label: __('Count') },
+  { value: 'return', label: __('Return') },
+  { value: 'transfer', label: __('Transfer') },
 ])
 const orders = ref([])
 const warehouses = ref([])
@@ -129,6 +150,16 @@ const loaded = ref(false)
 const error = ref('')
 const opening = ref(null)
 const menuOpen = ref(false)
+const logoutConfirmOpen = ref(false)
+const waitingScans = ref(0)
+
+// scans still on the phone: ask first, so nobody signs out thinking everything was sent
+function askLogout() {
+  waitingScans.value = pendingCount()
+  if (!waitingScans.value) return logout()
+  menuOpen.value = false
+  logoutConfirmOpen.value = true
+}
 const online = ref(navigator.onLine)
 const syncedAt = ref('')
 
@@ -174,7 +205,11 @@ function canOpen(o) {
 
 function badge(o) {
   if (o.open_session) {
-    if (o.open_session_by === session.user) return { theme: 'blue', label: __('In progress') }
+    if (o.open_session_by === session.user) {
+      // the supervisor sent it back: the worker has something to fix
+      if (o.open_session_status === 'Sent Back') return { theme: 'red', label: __('Sent back – fix it') }
+      return { theme: 'blue', label: __('In progress') }
+    }
     return { theme: 'gray', label: __('Being received') }
   }
   if (!o.items_left) {

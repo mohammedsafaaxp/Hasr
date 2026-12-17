@@ -214,7 +214,7 @@ Scan with camera,المسح بالكاميرا
 Scanned {0},تم مسح {0}
 Search by PO number or supplier,ابحث برقم أمر الشراء أو اسم المورد
 Send at most {0} scans at a time.,أرسل {0} عملية مسح كحد أقصى في المرة الواحدة.
-Send back,إعادة إلى العدّاد
+Send back,إعادة إلى العادّ
 Send to supervisor,إرسال إلى المشرف
 Sending…,جارٍ الإرسال…
 Sent Back,معادة
@@ -281,7 +281,7 @@ Warehouse,المستودع
 Weight,الوزن
 What about the rest?,ماذا عن الكمية المتبقية؟
 What is different?,ما الاختلاف؟
-What should the counter fix?,ما الذي يجب أن يصححه العدّاد؟
+What should the counter fix?,ما الذي يجب أن يصححه العادّ؟
 What was received,ما تم استلامه
 What you received,ما استلمته
 Wrong email or password.,البريد الإلكتروني أو كلمة المرور غير صحيحة.
@@ -292,7 +292,7 @@ You do not have access to these warehouses: {0},ليست لديك صلاحية �
 You do not have access to this warehouse.,ليست لديك صلاحية على هذا المستودع.
 You need permission to create Purchase Receipts.,تحتاج إلى صلاحية إنشاء إيصالات الاستلام.
 You need permission to submit Purchase Receipts.,تحتاج إلى صلاحية اعتماد إيصالات الاستلام.
-You need the Hasr Counter role to use hasr.,تحتاج إلى دور «عدّاد حَصر» لاستخدام حَصر.
+You need the Hasr Counter role to use hasr.,تحتاج إلى دور «عادّ حَصر» (Hasr Counter) لاستخدام حَصر.
 You received this shipment. Another approver has to approve it.,أنت من استلم هذه الشحنة، ويجب أن يعتمدها شخص آخر.
 Your role cannot approve receipts. See Hasr Settings.,دورك لا يسمح باعتماد الاستلام. راجع إعدادات حَصر.
 Zoom,تكبير
@@ -436,16 +436,16 @@ Expiry date at receipt,تاريخ الانتهاء عند الاستلام
 Required,مطلوب
 Not needed,غير مطلوب
 Never,لم يُستلم بعد
-"Shipments are changed in the hasr app and the review screen, not edited directly.","تُعدَّل الشحنات من تطبيق حصر وشاشة المراجعة، لا مباشرةً."
-"Only {0}, who is receiving this shipment, can change it. Send it back to them instead.","لا يعدّل هذه الشحنة إلا {0} الذي يستلمها. أعِدها إليه بدلًا من ذلك."
+"Shipments are changed in the hasr app and the review screen, not edited directly.",تُعدَّل الشحنات من تطبيق حصر وشاشة المراجعة، لا مباشرةً.
+"Only {0}, who is receiving this shipment, can change it. Send it back to them instead.",لا يعدّل هذه الشحنة إلا {0} الذي يستلمها. أعِدها إليه بدلًا من ذلك.
 The file is not a valid {0}.,الملف ليس {0} صالحًا.
 Read GS1 Barcodes,قراءة باركود GS1
-"Read the GTIN, batch and expiry date from GS1-128 and GS1 DataMatrix codes (the long codes on cartons and medicines). The expiry date is filled in for the worker.","يقرأ رقم GTIN والتشغيلة وتاريخ الانتهاء من رموز GS1-128 و GS1 DataMatrix (الرموز الطويلة على الكراتين والأدوية)، ويملأ تاريخ الانتهاء للعامل تلقائيًا."
+"Read the GTIN, batch and expiry date from GS1-128 and GS1 DataMatrix codes (the long codes on cartons and medicines). The expiry date is filled in for the worker.",يقرأ رقم GTIN والتشغيلة وتاريخ الانتهاء من رموز GS1-128 و GS1 DataMatrix (الرموز الطويلة على الكراتين والأدوية)، ويملأ تاريخ الانتهاء للعامل تلقائيًا.
 Offline · saved {0},غير متصل · محفوظ {0}
 Saved on this phone,حُفظ على هذا الهاتف
 It is sent when the connection is back.,يُرسل عند عودة الاتصال.
 Not everything is sent yet,لم يُرسل كل شيء بعد
-"Connect to the network; the shipment can be finished once all scans are sent.","اتصل بالشبكة؛ يمكن إنهاء الشحنة بعد إرسال كل المسوحات."
+Connect to the network; the shipment can be finished once all scans are sent.,اتصل بالشبكة؛ يمكن إنهاء الشحنة بعد إرسال كل المسوحات.
 Your stock counts,عمليات الجرد الخاصة بك
 No stock count for you right now,لا يوجد جرد مسند إليك الآن
 "When a supervisor starts a count and gives you a zone, it shows here.",عندما يبدأ المشرف جردًا ويسند إليك منطقة، يظهر هنا.
@@ -694,3 +694,702 @@ Type a quantity.,اكتب الكمية.
 Your test count changed a quantity in this stock count. Another approver has to approve it.,عدّ الاختبار الذي أدخلته غيّر كمية في هذا الجرد. يجب أن يعتمده شخص آخر.
 {0} is counted in whole {1}. Type a whole number.,يُعدّ {0} بوحدة {1} كاملة. اكتب عددًا صحيحًا.
 Stock count {0} has not started yet.,الجرد {0} لم يبدأ بعد.
+Hasr Activity Log,سجل نشاط حصر
+"Who did what in hasr, when, from which device, and whether it was done or refused. Written by hasr only.",من فعل ماذا في حصر، ومتى، ومن أي جهاز، وهل تمّ أم رُفض. يكتبه حصر وحده.
+Area,المجال
+Action,الإجراء
+Refused,مرفوض
+Error,خطأ
+Sync,المزامنة
+Scheduler,المجدول
+User,المستخدم
+Reference DocType,نوع المستند المرجعي
+Reference,المرجع
+Purchase Order,أمر الشراء
+Device,الجهاز
+IP Address,عنوان IP
+Duration (ms),المدة (مللي ثانية)
+Details,التفاصيل
+Message,الرسالة
+Error Type,نوع الخطأ
+Activity,النشاط
+The activity log is written by hasr and cannot be edited.,سجل النشاط يكتبه حصر ولا يمكن تعديله.
+The stock freeze reached its maximum time and was lifted.,بلغ تجميد المخزون أقصى مدته فرُفع.
+Stock Reconciliation {0} is being posted in the background. The freeze ends when it is posted.,تُرحَّل تسوية المخزون {0} في الخلفية. ينتهي التجميد عند ترحيلها.
+Barcode {0} added with hasr by {1}.,أُضيف الباركود {0} عبر حصر بواسطة {1}.
+You added items to the purchase order on this shipment. Another approver has to approve it.,أضفت أصنافًا إلى أمر الشراء في هذه الشحنة. يجب أن يعتمدها معتمد آخر.
+This report was already sent from another shipment.,أُرسل هذا البلاغ من شحنة أخرى.
+Added to the Order By,أضافه إلى الأمر
+Approvers who added items to the purchase order from the review. They cannot approve this shipment.,المعتمدون الذين أضافوا أصنافًا إلى أمر الشراء من المراجعة. لا يمكنهم اعتماد هذه الشحنة.
+You count in this stock count,أنت تعدّ في هذا الجرد
+"So it is blind for you: system quantities, other counts and differences are hidden until it is approved.",لذلك هو أعمى بالنسبة لك: كميات النظام وعدّ الآخرين والفروقات مخفية حتى يُعتمد.
+"{0} has serial numbers. Count it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. اجرده في ERPNext وليس في حصر.
+"{0} has serial numbers. Receive it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. استلمه في ERPNext وليس في حصر.
+Sign in again. {0} scans are kept on this phone.,سجّل الدخول مرة أخرى. {0} من عمليات المسح محفوظة على هذا الهاتف.
+Your sign-in has expired. Sign in again.,انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.
+"The phone storage is full. Waiting scans are kept only while the app stays open: do not close it, connect to send them.",ذاكرة الهاتف ممتلئة. عمليات المسح المنتظرة محفوظة فقط ما دام التطبيق مفتوحًا: لا تغلقه، واتصل بالشبكة لإرسالها.
+Loading…,جارٍ التحميل…
+PDF,PDF
+Sign out anyway,تسجيل الخروج على أي حال
+Sign out?,تسجيل الخروج؟
+Stay signed in,البقاء متصلًا
+They stay on this phone and are sent when you sign in again.,تبقى على هذا الهاتف وتُرسل عندما تسجّل الدخول مرة أخرى.
+{0} scans have not been sent yet. Sign out anyway?,{0} من عمليات المسح لم تُرسل بعد. هل تريد تسجيل الخروج على أي حال؟
+The camera stopped after a minute without a scan. Tap to start it again.,توقفت الكاميرا بعد دقيقة بلا مسح. اضغط لتشغيلها مرة أخرى.
+Turn the light on,تشغيل الضوء
+Turn the light off,إطفاء الضوء
+Waiting to be sent,بانتظار الإرسال
+These stay on this phone and are sent in this order.,تبقى على هذا الهاتف وتُرسل بهذا الترتيب.
+Last try: {0},آخر محاولة: {0}
+Everything is sent.,تم إرسال كل شيء.
+Send now,أرسل الآن
+just now,الآن
+{0} min,{0} د
+{0} h,{0} س
+Quantity typed: {0},الكمية المكتوبة: {0}
+Undo a scan,تراجع عن مسح
+Not counted: {0},لم يُحتسب: {0}
+Tap to close,اضغط للإغلاق
+Rejected (Damaged),المرفوض (التالف)
+"Part of the received quantity that is damaged or refused, in the stock unit. It goes to the rejected goods warehouse.",جزء الكمية المستلمة التالف أو المرفوض، بوحدة المخزون. يذهب إلى مستودع البضاعة المرفوضة.
+Rejection Reason,سبب الرفض
+Damaged,تالف
+Expired or short shelf life,منتهي أو صلاحيته قصيرة
+Wrong temperature,درجة حرارة غير مناسبة
+Rejection Note,ملاحظة الرفض
+Rejection Photo,صورة الرفض
+Close the Rest of the Order,إغلاق باقي الأمر
+Set by the approver when the supplier will not send the rest: the purchase order is closed when the Purchase Receipt is submitted.,يحدده المعتمد عندما لن يرسل المورد الباقي: يُغلق أمر الشراء عند ترحيل إيصال الاستلام.
+Rejected Goods Warehouse,مستودع البضاعة المرفوضة
+"Damaged or refused goods are received into this warehouse (quarantine), apart from good stock. Leave empty to turn off recording rejected goods on the phone.",تُستلم البضاعة التالفة أو المرفوضة في هذا المستودع (الحجر)، بعيدًا عن المخزون السليم. اتركه فارغًا لإيقاف تسجيل المرفوض من الجوال.
+Set the Rejected Goods Warehouse in Hasr Settings to record rejected goods.,حدّد مستودع البضاعة المرفوضة في إعدادات حصر لتسجيل المرفوض.
+The rejected quantity cannot be more than what was received.,لا يمكن أن تكون الكمية المرفوضة أكثر من المستلمة.
+Choose why the goods are rejected.,اختر سبب رفض البضاعة.
+Rejected: {0} {1} of {2} ({3}).,مرفوض: {0} {1} من {2} ({3}).
+Close the rest of the order only when the supplier will not send it.,أغلق باقي الأمر فقط عندما لن يرسله المورد.
+The supplier will not send the rest of purchase order {0}: it was closed when {1} was submitted.,لن يرسل المورد باقي أمر الشراء {0}: أُغلق عند ترحيل {1}.
+Row {0}: {1} has a rejected quantity but no rejected warehouse. Set the Rejected Goods Warehouse in Hasr Settings.,السطر {0}: للصنف {1} كمية مرفوضة بلا مستودع للمرفوض. حدّد مستودع البضاعة المرفوضة في إعدادات حصر.
+{0} rejected: {1},{0} مرفوض: {1}
+Close the rest of the purchase order,إغلاق باقي أمر الشراء
+The worker said the supplier will not send the rest. The order is closed when the Purchase Receipt is submitted.,قال العامل إن المورد لن يرسل الباقي. يُغلق الأمر عند ترحيل إيصال الاستلام.
+Does not look like {0} · {1} units,لا يشبه {0} · {1} وحدة
+Compare the photo with the item.,قارن الصورة بالمادة.
+Wrong item: remove it,مادة خاطئة: احذفها
+It is the right item,المادة صحيحة
+"{0} is not clear: use a point for decimals, as in 2.5.",{0} غير واضح: استخدم النقطة للكسور، مثل 2.5.
+Damaged or rejected,تالف أو مرفوض
+Damaged or rejected: none,تالف أو مرفوض: لا شيء
+Damaged or rejected: {0},تالف أو مرفوض: {0}
+Has serial numbers — receive it in ERPNext,له أرقام تسلسلية — استلمه في ERPNext
+How many are damaged or rejected?,كم منها تالف أو مرفوض؟
+It is sent when the connection is back. The photo needs a connection: add it again then.,يُرسل عند عودة الاتصال. الصورة تحتاج إلى اتصال: أضفها مرة أخرى حينها.
+None rejected,لا يوجد مرفوض
+Note (optional),ملاحظة (اختياري)
+Of {0} {1} received. They go to the rejected goods warehouse.,من {0} {1} مستلمة. تذهب إلى مستودع البضاعة المرفوضة.
+Take a photo of the damage,صوّر التلف
+Why?,السبب؟
+Confirm,تم
+Sent back – fix it,أُعيدت – صحّحها
+counted,تم العدّ
+not counted yet,لم يُعدّ بعد
+Not counted yet,لم يُعدّ بعد
+If part of the order did not arrive:,إن لم يصل جزء من الطلب:
+Blind Receiving,الاستلام الأعمى
+Use Hasr Settings,حسب إعدادات حصر
+Blind,أعمى
+Not blind,غير أعمى
+"The worker does not see the ordered quantity: they count what arrived and type it. Over and short are shown only to the supervisor, who decides as usual. A supplier can override this (Supplier → Blind Receiving). Fixed when a shipment starts: changing it later does not change open shipments.",لا يرى العادّ الكمية المطلوبة: يعدّ ما وصل ويكتبه. الزيادة والنقص تظهر للمشرف فقط، ويقرر كالمعتاد. يمكن تغيير ذلك لكل مورّد (المورّد ← الاستلام الأعمى). يُثبَّت عند بدء الشحنة: تغييره لاحقًا لا يغيّر الشحنات المفتوحة.
+"Set when the shipment started, from Hasr Settings or the supplier: the worker did not see the ordered quantities.",حُدّد عند بدء الشحنة من إعدادات حصر أو من المورّد: لم يرَ العادّ الكميات المطلوبة.
+Blind: hasr workers receiving from this supplier do not see the ordered quantities. Use Hasr Settings follows Hasr Settings → Blind Receiving.,أعمى: لا يرى العادّون الذين يستلمون من هذا المورّد الكميات المطلوبة. «حسب إعدادات حصر» يتبع إعدادات حصر ← الاستلام الأعمى.
+"After adding to the order, another approver has to approve this shipment.",بعد الإضافة إلى الأمر يجب أن يعتمد هذه الشحنة معتمدٌ آخر.
+Approving and deciding need a connection.,الاعتماد واتخاذ القرارات يحتاجان إلى اتصال.
+Are you sure?,هل أنت متأكد؟
+Decide on the {0} items above first.,قرّر أولًا بشأن البنود الـ{0} أعلاه.
+Nothing is waiting for approval.,لا شيء بانتظار الاعتماد.
+Only an item on this order can be linked.,لا يمكن الربط إلا بصنف موجود في هذا الأمر.
+Photo of the ordered item,صورة الصنف المطلوب
+Purchase Receipt {0} created,أُنشئ إيصال الاستلام {0}
+Purchase Receipt {0} submitted,رُحِّل إيصال الاستلام {0}
+Saved {0}. Approving and deciding need a connection.,محفوظ {0}. الاعتماد واتخاذ القرارات يحتاجان إلى اتصال.
+Shipments to review,شحنات للمراجعة
+The rest of the order,باقي الأمر
+This needs a connection. Connect and try again.,هذا يحتاج إلى اتصال. اتصل ثم حاول مرة أخرى.
+Waiting 1 day,بالانتظار منذ يوم واحد
+Waiting {0} days,بالانتظار منذ {0} أيام
+Waiting {0} h,بالانتظار منذ {0} ساعة
+Waiting {0} min,بالانتظار منذ {0} دقيقة
+Still coming,سيصل لاحقًا
+Supplier will not send,لن يرسله المورد
+Hasr Dashboard,لوحة مؤشرات حصر
+Scorecard,بطاقة أداء المورد
+Accuracy,الدقة
+Calls,الطلبات
+Choose a period of at most {0} days.,اختر فترة لا تزيد على {0} يومًا.
+Counted lines that had to be counted a second time.,الأسطر المعدودة التي لزم عدّها مرة ثانية.
+Counted lines whose difference is within the item's tolerance.,الأسطر المعدودة التي يقع فرقها ضمن الهامش المسموح للصنف.
+Counted lines with no difference from the system balance.,الأسطر المعدودة التي لا فرق فيها عن رصيد النظام.
+Counts approved,عمليات الجرد المعتمدة
+Day by day,يومًا بيوم
+Days,الأيام
+Difference value,قيمة الفروقات
+Does not match,غير مطابق
+Fill rate,نسبة التوريد
+Fill rate: quantity paid for in these shipments (at most what was ordered) against the ordered quantity of the order lines they covered.,نسبة التوريد: الكمية المدفوع ثمنها في هذه الشحنات (بحد أقصى الكمية المطلوبة) مقابل الكمية المطلوبة في أسطر الأوامر التي شملتها.
+From Date,من تاريخ
+"From the activity log: calls a rule or a permission refused, and errors, by action.",من سجل النشاط: الطلبات التي رفضتها قاعدة أو صلاحية، والأخطاء، حسب الإجراء.
+Half of the approved shipments waited less than this after being handed in.,نصف الشحنات المعتمدة انتظرت أقل من هذا بعد تسليمها.
+Last,الأخير
+Lines exactly as ordered,أسطر مطابقة للأمر تمامًا
+"Lines received exactly as still expected: nothing over, free or rejected.",أسطر استُلمت كما كان متوقعًا تمامًا: لا زيادة ولا مجاني ولا مرفوض.
+Nine in ten approved shipments waited less than this.,تسع من كل عشر شحنات معتمدة انتظرت أقل من هذا.
+No counts were approved for these filters.,لم تُعتمد أي عملية جرد بهذه المرشحات.
+No invoice number,بلا رقم فاتورة
+No refused or failed calls for these filters.,لا توجد طلبات مرفوضة أو فاشلة بهذه المرشحات.
+No scans for these filters.,لا توجد عمليات مسح بهذه المرشحات.
+No shipments were handed in for these filters.,لم تُسلَّم أي شحنة بهذه المرشحات.
+Nothing happened in this period.,لم يحدث شيء في هذه الفترة.
+On time,في الموعد
+On time: orders whose first shipment started in the period on or before the order's required-by date.,في الموعد: الأوامر التي بدأت أول شحنة لها في الفترة في تاريخ الاستحقاق المطلوب أو قبله.
+Only a Hasr Supervisor or a Stock Manager can see the dashboard.,لا يرى لوحة المؤشرات إلا مشرف حصر أو مدير المخزون.
+Operations,العمليات
+Over-receipts,استلام فوق المطلوب
+"Per supplier, for the shipments handed in during the period. Click a column to sort, a supplier to see only them.",لكل مورد، للشحنات المسلَّمة خلال الفترة. اضغط على عمود للترتيب، وعلى مورد لعرضه وحده.
+Recount rate,نسبة إعادة العد
+Refused and failed calls,الطلبات المرفوضة والفاشلة
+"Rejected: rejected quantity against the quantity received, by reason.",المرفوض: الكمية المرفوضة مقابل الكمية المستلمة، حسب السبب.
+Scans,عمليات المسح
+Scans per day,المسح في اليوم
+Scans per worker per day,المسح لكل عامل في اليوم
+"Scans that were applied, divided by the days the worker scanned. Top ten.",عمليات المسح المطبقة مقسومة على الأيام التي مسح فيها العامل. أعلى عشرة.
+Score,الدرجة
+"Score: the mean of fill rate, on-time rate and the share not rejected, less 5 points for each problem report per shipment. Lowest first.",الدرجة: متوسط نسبة التوريد ونسبة الالتزام بالموعد ونسبة غير المرفوض، مطروحًا منه 5 نقاط عن كل بلاغ مشكلة لكل شحنة. الأدنى أولًا.
+Sent back rate,نسبة الإعادة
+Shipments,الشحنات
+Shipments an approver sent back to be corrected at least once.,الشحنات التي أعادها معتمد للتصحيح مرة واحدة على الأقل.
+Shipments handed in and scans applied each day.,الشحنات المسلَّمة وعمليات المسح المطبقة في كل يوم.
+Shipments handed in during the period.,الشحنات المسلَّمة خلال الفترة.
+Shipments handed in for approval in the period.,الشحنات المسلَّمة للاعتماد خلال الفترة.
+Shipments received,الشحنات المستلمة
+Shipments waiting for an approver at this moment.,الشحنات التي تنتظر معتمدًا في هذه اللحظة.
+Show all suppliers,عرض كل الموردين
+Showing supplier {0}.,عرض المورد {0}.
+Start to approval,من البدء حتى الاعتماد
+Start to approval: average time from starting to receive a shipment to its approval.,من البدء حتى الاعتماد: متوسط الوقت من بدء استلام الشحنة حتى اعتمادها.
+Stock counts,عمليات الجرد
+Stock counts approved during the period. A supplier filter does not apply here.,عمليات الجرد المعتمدة خلال الفترة. مرشح المورد لا ينطبق هنا.
+Stock counts approved in the period.,عمليات الجرد المعتمدة في الفترة.
+Supplier scorecard,بطاقة أداء الموردين
+The start date is after the end date.,تاريخ البداية بعد تاريخ النهاية.
+Time to approve (90%),وقت الاعتماد (90%)
+Time to approve (median),وقت الاعتماد (الوسيط)
+To Date,إلى تاريخ
+Unknown barcodes,باركودات غير معروفة
+"Value of the differences: gains {0}, losses {1}.",قيمة الفروقات: زيادة {0}، نقص {1}.
+Waiting for approval now,بانتظار الاعتماد الآن
+Work on the phones during the period.,العمل على الهواتف خلال الفترة.
+Worker,العامل
+Rejected at receipt,مرفوض عند الاستلام
+Expired,منتهي الصلاحية
+Near expiry,قريب الانتهاء
+Type a whole number of {0}.,اكتب عددًا صحيحًا من {0}.
+At most {0} can go back.,يمكن إرجاع {0} على الأكثر.
+Last bought from {0}.,آخر شراء كان من {0}.
+Which batch goes back?,أي دفعة تُرجَع؟
+up to {0},حتى {0}
+No batch of this item can go back to this supplier.,لا توجد دفعة من هذه المادة يمكن إرجاعها إلى هذا المورّد.
+Kind of return,نوع الإرجاع
+How many go back?,كم الكمية المُرجَعة؟
+{0} {1} are on the return. Type the total again to change it.,{0} {1} على الإرجاع. اكتب المجموع من جديد لتغييره.
+up to {0} {1},حتى {0} {1}
+Photo taken,التُقطت الصورة
+Photo (optional),صورة (اختيارية)
+Put on the return,أضِف إلى الإرجاع
+Take off the return,احذف من الإرجاع
+Rejected goods,البضاعة المرفوضة
+Sent for approval. The supervisor reviews it.,أُرسل للموافقة. يراجعه المشرف.
+Suggested: {0},مقترح: {0}
+On the return,على الإرجاع
+"Tap a suggestion, or scan what goes back.",اختر من المقترحات، أو امسح ما يُرجَع.
+"Tap a suggestion, or scan what is damaged or expired.",اختر من المقترحات، أو امسح التالف أو منتهي الصلاحية.
+Hand over and send for approval,سلّم وأرسل للموافقة
+Cancel the return,ألغِ الإرجاع
+Item code or barcode,رمز المادة أو الباركود
+Find,ابحث
+Hand over to the supplier,التسليم إلى المورّد
+Who takes the goods? Photograph the paper the driver signed.,من يستلم البضاعة؟ صوّر الورقة التي وقّعها السائق.
+Driver,السائق
+Vehicle plate,رقم السيارة
+Signed paper photographed,صُوّرت الورقة الموقّعة
+Photograph the signed paper,صوّر الورقة الموقّعة
+Send for approval,أرسل للموافقة
+Cancel this return?,إلغاء هذا الإرجاع؟
+Nothing leaves the stock. The goods stay where they are.,لا يخرج شيء من المخزون. تبقى البضاعة في مكانها.
+Keep it,أبقِه
+Not on the return: {0},لم يُضَف إلى الإرجاع: {0}
+On the return: {0},على الإرجاع: {0}
+Taken off: {0},حُذف: {0}
+Connect to the network; the return can be sent once everything on this phone is sent.,اتصل بالشبكة؛ يمكن إرسال الإرجاع بعد إرسال كل ما على هذا الهاتف.
+Sent for approval,أُرسل للموافقة
+Return,إرجاع
+New return to a supplier,إرجاع جديد إلى مورّد
+Your returns,إرجاعاتك
+"Expired, damaged or rejected goods that go back to a supplier are prepared here.",هنا تُجهَّز البضاعة المنتهية أو التالفة أو المرفوضة التي تعود إلى المورّد.
+Rejected goods (from {0}),البضاعة المرفوضة (من {0})
+From warehouse,من المستودع
+Choose a warehouse,اختر مستودعًا
+Search suppliers,ابحث عن مورّد
+No suppliers match.,لا يوجد مورّد مطابق.
+Start the return,ابدأ الإرجاع
+You prepared this return. Another approver has to approve it.,أنت من جهّز هذا الإرجاع. يجب أن يوافق عليه شخص آخر.
+Supplier {0} not found.,المورّد {0} غير موجود.
+Supplier {0} is disabled.,المورّد {0} معطّل.
+Choose a warehouse to return from.,اختر المستودع الذي يُرجَع منه.
+{0} is already preparing a return to {1} from {2} ({3}).,{0} يجهّز إرجاعًا إلى {1} من {2} ({3}).
+Already open,مفتوح مسبقًا
+Someone is already preparing a return to {0} from {1}.,هناك من يجهّز إرجاعًا إلى {0} من {1}.
+"{0} has serial numbers. Return it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. أرجِعه في ERPNext وليس في حَصر.
+"Nothing of {0} in {1} can go back to {2}: it was not bought from them, or none of it is left.",لا يمكن إرجاع شيء من {0} في {1} إلى {2}: لم يُشترَ منه، أو لم يبقَ منه شيء.
+{0} is returned per batch. Choose the batch.,{0} يُرجَع حسب الدفعة. اختر الدفعة.
+Choose the kind of return.,اختر نوع الإرجاع.
+{0} is returned in whole {1}. Type a whole number.,{0} يُرجَع بوحدات {1} كاملة. اكتب عددًا صحيحًا.
+Choose why the goods are damaged.,اختر سبب تلف البضاعة.
+Take a photo of the damaged goods.,صوّر البضاعة التالفة.
+Everything in the rejected goods warehouse goes back as rejected at receipt.,كل ما في مستودع البضاعة المرفوضة يُرجَع على أنه مرفوض عند الاستلام.
+Rejected goods are returned from the rejected goods warehouse ({0}).,تُرجَع البضاعة المرفوضة من مستودع البضاعة المرفوضة ({0}).
+Batch {0} of {1} has not expired.,الدفعة {0} من {1} لم تنتهِ صلاحيتها.
+Batch {0} of {1} does not expire within {2} days.,الدفعة {0} من {1} لا تنتهي صلاحيتها خلال {2} يومًا.
+"{0} in {1} was not bought from {2}, or it is already being returned.",{0} في {1} لم يُشترَ من {2}، أو هو قيد الإرجاع مسبقًا.
+"At most {0} {1} of {2} can go back to {3}: {4} on the shelf, {5} bought from them.",يمكن إرجاع {0} {1} على الأكثر من {2} إلى {3}: {4} على الرف، و{5} اشتُريت منه.
+Enter the name of the driver who takes the goods.,اكتب اسم السائق الذي يستلم البضاعة.
+Take a photo of the handover paper the driver signed.,صوّر ورقة التسليم التي وقّعها السائق.
+"{0}: {1} to return, {2} on the shelf.",{0}: {1} للإرجاع، و{2} على الرف.
+{0}: {1} cannot take back {2} more; it was returned already.,{0}: لا يمكن أن يُرجَع إلى {1} {2} أخرى؛ أُرجعت مسبقًا.
+"Returned to the supplier with hasr, return {0}.",أُرجع إلى المورّد عبر حَصر، الإرجاع {0}.
+Handed to {0}.,سُلّم إلى {0}.
+{0}: {1} {2} of {3}{4}.,{0}: {1} {2} من {3}{4}.
+Send it back to be corrected,أعِده للتصحيح
+"{0} gives back goods the supplier has already invoiced. A debit note is needed: someone who makes Purchase Invoices opens {0} and uses Create, Purchase Invoice.",{0} يُرجع بضاعة سبق أن فوترها المورّد. يلزم إشعار مدين: يفتح {0} من يُنشئ فواتير الشراء ويستخدم إنشاء ثم فاتورة شراء.
+Debit note for return {0} (hasr {1}).,إشعار مدين للإرجاع {0} (حَصر {1}).
+The debit note for {0} could not be prepared: {1},تعذّر تجهيز الإشعار المدين لـ {0}: {1}
+Draft debit note {0} prepared for {1}.,جُهّز إشعار مدين مسودة {0} لـ {1}.
+"{0} is {1}, not approved.",{0} حالته {1}، وليس موافقًا عليه.
+You need permission to create Purchase Invoices.,تحتاج إلى صلاحية إنشاء فواتير الشراء.
+"This record is changed in the hasr app and the review screen, not edited directly.",يتغيّر هذا السجل من تطبيق حَصر وشاشة المراجعة، ولا يُعدَّل مباشرة.
+{0} {1} not found.,{0} {1} غير موجود.
+{0} belongs to {1}.,{0} يخص {1}.
+"Only {0}, who is preparing {1}, can change it.",وحده {0}، الذي يجهّز {1}، يمكنه تغييره.
+{0} is {1} and can no longer be changed.,{0} حالته {1} ولم يعد قابلًا للتغيير.
+Add at least one item first.,أضِف مادة واحدة على الأقل أولًا.
+"{0} is {1}, not waiting for approval.",{0} حالته {1}، وليس بانتظار الموافقة.
+Another one for the same supplier and warehouse is open. Finish or cancel it first.,هناك واحد آخر مفتوح للمورّد والمستودع نفسيهما. أنهِه أو ألغِه أولًا.
+{0} is {1} and cannot be cancelled.,{0} حالته {1} ولا يمكن إلغاؤه.
+Only a Hasr Supervisor can cancel what is waiting for approval.,وحده مشرف حَصر يمكنه إلغاء ما ينتظر الموافقة.
+Row {0} of {1} has nothing left to return.,لم يبقَ شيء للإرجاع في السطر {0} من {1}.
+Already returned,أُرجع مسبقًا
+"{0}: {1} {2} is not a whole number of {3} (1 {3} = {4} {2}), the unit it was received in.",{0}: {1} {2} ليست عددًا صحيحًا من {3} (1 {3} = {4} {2})، وهي الوحدة التي استُلم بها.
+Cancel this return? Nothing leaves the stock.,إلغاء هذا الإرجاع؟ لا يخرج شيء من المخزون.
+What should the worker fix?,ماذا يجب أن يصحّح العامل؟
+Approve and create the return,وافق وأنشئ الإرجاع
+Prepare debit notes,جهّز الإشعارات المدينة
+Debit notes prepared,جُهّزت الإشعارات المدينة
+One draft Purchase Receipt return is created for each receipt the goods came on. Stock leaves the warehouse only when it is submitted. What the supplier already invoiced gets a draft debit note once the return is submitted.,يُنشأ مرتجع إيصال شراء مسودة لكل إيصال وصلت به البضاعة. لا يخرج المخزون من المستودع إلا عند اعتماده. وما فوترَه المورّد مسبقًا يُجهَّز له إشعار مدين مسودة عند اعتماد الإرجاع.
+Submit the returns now,اعتمد المرتجعات الآن
+Return created,أُنشئ الإرجاع
+Handed to {0},سُلّم إلى {0}
+Signed handover paper,ورقة التسليم الموقّعة
+From {0},من {0}
+invoiced by {0},مفوتر في {0}
+submitted,معتمد
+cancelled,ملغى
+draft,مسودة
+Return {0} ({1}),الإرجاع {0} ({1})
+Debit note {0},الإشعار المدين {0}
+"The supplier already invoiced these goods: a debit note is needed. Someone who makes Purchase Invoices prepares it here, or from the return with Create, Purchase Invoice.",فوتر المورّد هذه البضاعة مسبقًا: يلزم إشعار مدين. يجهّزه من يُنشئ فواتير الشراء هنا، أو من الإرجاع عبر إنشاء ثم فاتورة شراء.
+A draft debit note is prepared when the return is submitted.,يُجهَّز إشعار مدين مسودة عند اعتماد الإرجاع.
+Kind,النوع
+Quantity,الكمية
+Broken packaging,تغليف مكسور
+In Progress,قيد التنفيذ
+Hasr Return Session,إرجاع حَصر
+Returns to Suppliers,الإرجاع إلى المورّدين
+Near Expiry (days),قرب انتهاء الصلاحية (أيام)
+Batches that expire within this many days are suggested for return as near expiry.,تُقترح للإرجاع الدفعات التي تنتهي صلاحيتها خلال هذا العدد من الأيام على أنها قريبة الانتهاء.
+Hasr Return Line,سطر إرجاع حَصر
+Returns,الإرجاع
+All Line Fields,كل حقول السطر
+Allowed Up To,المسموح حتى
+Already Received,المستلَم سابقاً
+Applied,مطبَّق
+Batches,الدفعات
+Client UUID,معرّف الجهاز للعملية
+Confirmed by Scan,مؤكَّد بالمسح
+Decided By,قرّره
+From Rejected Goods,من البضاعة المرفوضة
+From the Rejected Goods Warehouse,من مخزن البضاعة المرفوضة
+Hasr Approver Role,دور المعتمِد في حصر
+Hasr Item Mismatch,عدم تطابق صنف - حصر
+Hasr Receiving Line,سطر استلام - حصر
+Hasr Receiving Session,شحنة استلام - حصر
+Hasr Scan,مسحة - حصر
+Hasr Unknown Barcode,باركود غير معروف - حصر
+Linked Item,الصنف المربوط
+Linked UOM,الوحدة المربوطة
+Manual Adjustment,تعديل يدوي
+Note from the Supervisor,ملاحظة المشرف
+Open Lock,قفل مفتوح
+Ordered UOM,وحدة الطلب
+Ordered UOM Conversion,معامل تحويل وحدة الطلب
+Over Allowance,تجاوز المسموح
+Prepared By,أعدّه
+Purchase Receipt Row,سطر إيصال الشراء
+Qty (Stock UOM),الكمية (وحدة المخزون)
+Quantity (stock unit),الكمية (وحدة المخزون)
+Receipt Unit,وحدة الاستلام
+Received By,استلمه
+Remaining Quantity,الكمية المتبقية
+Reported By,أبلغ عنه
+Return Receipt,إيصال الإرجاع
+Return Type,نوع الإرجاع
+Review Note,ملاحظة المراجعة
+Scanned,ممسوح
+Scanned At,وقت المسح
+Scanned Barcode,الباركود الممسوح
+Scanned Item,الصنف الممسوح
+Session,الجلسة
+Session DocType,نوع مستند الجلسة
+Session Type,نوع الجلسة
+Shipment No,رقم الشحنة
+Signed Handover Paper,ورقة التسليم الموقّعة
+Stock Unit,وحدة المخزون
+Undo Of,تراجع عن
+Undone,متراجَع عنه
+Vehicle Plate,رقم لوحة السيارة
+Another transfer on the same route is being loaded. Finish or cancel it first.,يجري تحميل نقل آخر على المسار نفسه. أنهِه أو ألغِه أولًا.
+Approve and send,اعتمد وأرسل
+Approve the receipt,اعتمد الاستلام
+Arrived,وصل
+At most {0} can be sent.,يمكن إرسال {0} على الأكثر.
+At most {0} {1} of {2} can be sent: that is what is left on the shelf in {3}.,يمكن إرسال {0} {1} على الأكثر من {2}: هذا ما بقي على الرف في {3}.
+Cancel the transfer,ألغِ النقل
+Cancel this transfer?,إلغاء هذا النقل؟
+Cancel this transfer? Nothing leaves the stock.,إلغاء هذا النقل؟ لن يخرج شيء من المخزون.
+Choose the warehouse the goods go to.,اختر المستودع الذي تذهب إليه البضاعة.
+Choose the warehouse the goods leave from.,اختر المستودع الذي تخرج منه البضاعة.
+Clear this quantity,امسح هذه الكمية
+Cleared: {0},مُسحت: {0}
+Condition,الحالة
+Connect to the network; it can be sent once everything on this phone is sent.,اتصل بالشبكة؛ يمكن إرساله بعد إرسال كل ما على هذا الهاتف.
+Counted: {0},عُدّ: {0}
+Damaged goods are recorded when the transfer arrives.,تُسجَّل البضاعة التالفة عند وصول النقل.
+Decide what happens to the extra units of {0}.,قرّر مصير الوحدات الزائدة من {0}.
+Decide what happens to the {0} {1} of {2} that did not arrive.,قرّر مصير {0} {1} من {2} لم تصل.
+Decision,القرار
+Driver {0}.,السائق {0}.
+Enter the plate of the vehicle.,أدخل رقم السيارة.
+Everything that arrived is counted? The supervisor compares it with what was sent.,هل عُدّ كل ما وصل؟ يقارنه المشرف بما أُرسل.
+Extra units,وحدات زائدة
+"Extra units that arrived with transfer {0}, sent from {1} without being scanned.",وحدات زائدة وصلت مع النقل {0}، أُرسلت من {1} دون مسحها.
+Finish receiving,أنهِ الاستلام
+Finish receiving and send for approval,أنهِ الاستلام وأرسل للموافقة
+"Goods for another branch are loaded here, scanned onto the truck.",تُحمَّل هنا بضاعة فرع آخر، وتُمسح عند وضعها في الشاحنة.
+Hand over to the driver,التسليم إلى السائق
+How many arrived damaged?,كم وصل تالفًا؟
+How many arrived in good condition?,كم وصل سليمًا؟
+How many go on the truck?,كم يوضع في الشاحنة؟
+In good condition,سليم
+Into transit,إلى الطريق
+It arrived: start receiving,وصل: ابدأ الاستلام
+Loading,قيد التحميل
+Lost in Transit,فُقد في الطريق
+Lost in transit,فُقد في الطريق
+Back to source,يعود إلى المصدر
+Not booked,لا يُسجَّل
+From source,من المصدر
+Lost in transit: it stays in {0} and is reported. Back to source: it goes back to {1}.,فُقد في الطريق: يبقى في {0} ويُبلَّغ عنه. يعود إلى المصدر: يرجع إلى {1}.
+Material request {0} is {1}.,طلب المواد {0} حالته {1}.
+New transfer to another warehouse,نقل جديد إلى مستودع آخر
+No batch of this item is on the shelf.,لا توجد تشغيلة من هذا الصنف على الرف.
+No in-transit warehouse,لا يوجد مستودع للبضاعة في الطريق
+No {0} is left on the shelf in {1}.,لم يبقَ شيء من {0} على الرف في {1}.
+Not booked: a stock count settles them. From source: they were sent from {0} without being scanned.,لا يُسجَّل: يسوّيها الجرد. من المصدر: أُرسلت من {0} دون مسحها.
+Not recorded: {0},لم يُسجَّل: {0}
+Nothing counted yet.,لم يُعدّ شيء بعد.
+Nothing is counted: everything is reported as missing.,لم يُعدّ شيء: سيُبلَّغ عن كل شيء أنه ناقص.
+Nothing is on the way.,لا شيء في الطريق.
+On arrival,عند الوصول
+On the truck,في الشاحنة
+On the truck: {0},في الشاحنة: {0}
+On the way,في الطريق
+On the way to us,في الطريق إلينا
+On the way to {0}. It is received there.,في الطريق إلى {0}. يُستلم هناك.
+Out of transit,من الطريق
+Part of this transfer was lost in transit and stays in {0}.,فُقد جزء من هذا النقل في الطريق ويبقى في {0}.
+Photograph the seal (optional),صوّر الختم (اختياري)
+Put on the truck,ضعه في الشاحنة
+"Received with hasr, transfer {0}, from {1}.",استُلم بحَصر، النقل {0}، من {1}.
+Record,سجّل
+Requested,المطلوب
+Requested by a branch,طلبه فرع
+"Requested, still to load",مطلوب، لم يُحمَّل بعد
+Say whether the goods arrived in good condition or damaged.,حدّد هل وصلت البضاعة سليمة أم تالفة.
+Say why {0} of {1} is lost in transit.,اذكر سبب فقدان {0} من {1} في الطريق.
+Scan and count everything that arrived. Damaged units are counted apart.,امسح وعُدّ كل ما وصل. تُعدّ الوحدات التالفة على حدة.
+Scan what arrived.,امسح ما وصل.
+Scan what goes on the truck.,امسح ما يوضع في الشاحنة.
+Seal,الختم
+Seal number (optional),رقم الختم (اختياري)
+Seal number on the truck (if there is one),رقم الختم على الشاحنة (إن وُجد)
+Seal photo,صورة الختم
+Seal photographed,صُوّر الختم
+Seal {0}.,الختم {0}.
+Sent,المُرسل
+"Sent with hasr, transfer {0}, to {1}.",أُرسل بحَصر، النقل {0}، إلى {1}.
+Set a Default In-Transit Warehouse on company {0} (a warehouse of type Transit).,حدّد مستودع البضاعة في الطريق الافتراضي للشركة {0} (مستودع من نوع Transit).
+Someone is already loading a transfer from {0} to {1}.,يقوم شخص آخر بتحميل نقل من {0} إلى {1}.
+Start loading,ابدأ التحميل
+Take off the truck,أنزله من الشاحنة
+The goods leave {0} into {1}: the Stock Entry into transit is submitted.,تخرج البضاعة من {0} إلى {1}: يُعتمد قيد المخزون إلى الطريق.
+To send,للإرسال
+To warehouse,إلى المستودع
+To {0},إلى {0}
+Transfer,نقل
+Transfer {0}: {1} They stay in {2}.,النقل {0}: {1} تبقى في {2}.
+"What arrived goes to {0}, damaged units to {1}. Decide what happens to each difference.",ما وصل يذهب إلى {0}، والوحدات التالفة إلى {1}. قرّر مصير كل فرق.
+Which batch arrived?,أي تشغيلة وصلت؟
+Which batch goes on the truck?,أي تشغيلة توضع في الشاحنة؟
+You dispatched this transfer. Another approver has to approve it.,أنت أرسلت هذا النقل. يجب أن يعتمده معتمد آخر.
+You dispatched this transfer. Another approver has to approve the receipt.,أنت أرسلت هذا النقل. يجب أن يعتمد استلامه معتمد آخر.
+You dispatched this transfer. Someone at {0} receives it.,أنت أرسلت هذا النقل. يستلمه شخص في {0}.
+You need permission to create and submit Stock Entries.,تحتاج إلى صلاحية إنشاء قيود المخزون واعتمادها.
+You received this transfer. Another approver has to approve it.,أنت استلمت هذا النقل. يجب أن يعتمده معتمد آخر.
+does not match,غير مطابق
+{0} and {1} belong to different companies.,{0} و{1} يتبعان شركتين مختلفتين.
+{0} damaged,{0} تالف
+"{0} has left the warehouse. It is received at {1}, not cancelled.",{0} خرج من المستودع. يُستلم في {1} ولا يُلغى.
+"{0} has serial numbers. Transfer it in ERPNext, not in hasr.",{0} له أرقام تسلسلية. انقله في ERPNext لا في حَصر.
+{0} is already loading a transfer from {1} to {2} ({3}).,يقوم {0} بتحميل نقل من {1} إلى {2} ({3}).
+{0} is already receiving {1}.,يقوم {0} باستلام {1}.
+{0} is not a stock item.,{0} ليس صنفًا مخزنيًا.
+{0} is not a submitted material request to transfer goods.,{0} ليس طلب مواد معتمدًا لنقل البضاعة.
+{0} is transferred per batch. Choose the batch.,يُنقل {0} حسب التشغيلة. اختر التشغيلة.
+"{0} is {1}, not on the way.",{0} حالته {1}، وليس في الطريق.
+{0} {1} are recorded. Type the total again to change it.,سُجّل {0} {1}. اكتب المجموع من جديد لتغييره.
+{0} {1} did not arrive,{0} {1} لم تصل
+{0} {1} more than were sent,{0} {1} أكثر مما أُرسل
+{0} {1} of {2} lost in transit: {3}.,{0} {1} من {2} فُقدت في الطريق: {3}.
+{0}: more than what is in transit for it.,{0}: أكثر مما في الطريق منه.
+"{0}: {1} extra units cannot come from {2}, which has {3}.",{0}: لا يمكن أخذ {1} وحدة زائدة من {2}، وفيه {3}.
+"{0}: {1} to send, {2} left on the shelf in {3}.",{0}: {1} للإرسال، وبقي {2} على الرف في {3}.
+In Transit,في الطريق
+Pending Receipt Approval,بانتظار اعتماد الاستلام
+Hasr Transfer,نقل حَصر
+Hasr Transfer Line,سطر نقل حَصر
+From Warehouse,من المستودع
+To Warehouse,إلى المستودع
+In-Transit Warehouse,مستودع البضاعة في الطريق
+Dispatched By,أرسله
+Seal Number,رقم الختم
+Seal Number on Arrival,رقم الختم عند الوصول
+Stock Entry into Transit,قيد المخزون إلى الطريق
+Stock Entry out of Transit,قيد المخزون من الطريق
+Stock Entry for the Extra,قيد المخزون للزيادة
+Transfers,النقل بين المستودعات
+Damage Note,ملاحظة التلف
+Damage Photo,صورة التلف
+Damage Reason,سبب التلف
+Dispatch Approved At,وقت اعتماد الإرسال
+Dispatch Approved By,اعتمد الإرسال
+Dispatch Note,ملاحظة الإرسال
+Dispatched (stock unit),المُرسَل (وحدة المخزون)
+Extra Units,وحدات زائدة
+Loaded At,وقت التحميل
+Material Request Row,سطر طلب المواد
+Receipt Approved At,وقت اعتماد الاستلام
+Receipt Approved By,اعتمد الاستلام
+Receipt Finished At,وقت انتهاء الاستلام
+Receipt Note,ملاحظة الاستلام
+Receipt Started At,وقت بدء الاستلام
+Received Damaged (stock unit),المستلَم تالفاً (وحدة المخزون)
+Received in Good Condition (stock unit),المستلَم سليماً (وحدة المخزون)
+Requested (stock unit),المطلوب (وحدة المخزون)
+Rows of the Stock Entry into Transit,سطور قيد المخزون إلى الطريق
+Scanned at Dispatch,الممسوح عند الإرسال
+Scanned at Receipt,الممسوح عند الاستلام
+Seal Photo,صورة الختم
+Shortage,النقص
+Under 1 hour,أقل من ساعة
+1 to 4 hours,من ساعة إلى 4 ساعات
+4 to 24 hours,من 4 إلى 24 ساعة
+1 to 3 days,من يوم إلى 3 أيام
+Over 3 days,أكثر من 3 أيام
+"A dash (—) means there is nothing to compute yet, for example no approved shipment in the period.",الشرطة (—) تعني أنه لا يوجد ما يُحسب بعد، مثلاً لا توجد شحنة معتمدة في الفترة.
+A line going up means suppliers deliver closer to the order. A sudden drop is a day worth opening.,الخط الصاعد يعني أن الموردين يسلّمون أقرب إلى أمر الشراء. والهبوط المفاجئ يومٌ يستحق أن تفتحه.
+"A line is short when less was paid for than was still expected, over when it went past what may be received. A line can be in more than one bar, so the bars do not add up to the total.",يكون السطر ناقصاً إذا كان المدفوع أقل مما كان متوقعاً، وزائداً إذا تجاوز المسموح استلامه. قد يدخل السطر الواحد في أكثر من عمود، لذا لا يساوي مجموع الأعمدة عدد الأسطر.
+"A long bar tells you where to act: unknown barcodes mean items to set up in ERPNext, mismatches mean the supplier sends the wrong goods, sent back means counting mistakes.",العمود الطويل يدلّك أين تتصرف: الباركودات غير المعروفة أصناف يجب تعريفها في ERPNext، وعدم التطابق يعني أن المورد يرسل بضاعة خاطئة، والإعادة تعني أخطاء في العدّ.
+Accuracy by ABC class,الدقة حسب فئة ABC
+Accuracy should stay high and steady. A low day with many lines matters more than a low day with a few.,يجب أن تبقى الدقة عالية وثابتة. اليوم المنخفض بأسطر كثيرة أهم من يوم منخفض بأسطر قليلة.
+"Actions on the phones or in Desk that a rule or a permission refused, and errors, by action.",العمليات على الجوالات أو في Desk التي رفضتها قاعدة أو صلاحية، والأخطاء، حسب العملية.
+Approved shipments grouped by how long they waited between the counter handing them in and the approval.,الشحنات المعتمدة مجمّعة حسب مدة انتظارها بين تسليم العادّ لها واعتمادها.
+Class A should be the most accurate: those items are worth the most. A low A bar is the first thing to fix.,يجب أن تكون الفئة A الأدق لأن أصنافها الأعلى قيمة. انخفاض عمود A أول ما يجب إصلاحه.
+Class {0},الفئة {0}
+"Compare workers doing the same work. A low number can mean slow work, or a lot of typing instead of scanning.",قارن بين العاملين الذين يؤدون العمل نفسه. الرقم المنخفض قد يعني بطئاً، أو كتابة الكميات يدوياً بدل المسح.
+"Count accuracy for the items of each ABC class: A are the items that move the most value, C the least.",دقة الجرد لأصناف كل فئة ABC: الفئة A هي الأصناف الأعلى قيمة حركةً، والفئة C الأقل.
+"Count accuracy, day by day",دقة الجرد يوماً بيوم
+"Count these items more often, and check how they are received and picked.",اجرد هذه الأصناف أكثر، وراجع طريقة استلامها وصرفها.
+Counted lines that had to be counted a second time because the first count was off. {0} lines in {1} counts.,الأسطر التي احتاجت عدّاً ثانياً لأن العدّ الأول لم يطابق. {0} سطر في {1} جرد.
+Counted lines where the count matched the system balance exactly. {0} of {1} lines.,الأسطر التي طابق عدّها رصيد النظام تماماً. {0} من {1} سطر.
+Counted lines whose difference stays within the tolerance set for the item's ABC class.,الأسطر التي بقي فرقها ضمن السماحية المحددة لفئة ABC للصنف.
+"Counted on the period's shipments, the same figures as the supplier scorecard, added up for all suppliers.",تُحسب على شحنات الفترة، وهي أرقام بطاقة أداء الموردين نفسها مجموعةً لكل الموردين.
+"Difference quantity times the valuation rate stored on the line, for lines with a difference; a loss is below zero.",كمية الفرق مضروبة في سعر التقييم المحفوظ على السطر، للأسطر التي فيها فرق؛ والخسارة تحت الصفر.
+Differences by reason,الفروقات حسب السبب
+"Every shipment of the period by where it is now: still being received, waiting for approval, sent back to the counter, or approved.",كل شحنات الفترة حسب حالتها الآن: قيد الاستلام، أو بانتظار الاعتماد، أو أُعيدت للعادّ، أو اعتُمدت.
+Exactly as ordered,مطابق للطلب تماماً
+For each day a count was approved: the accuracy of the lines counted in it.,لكل يوم اعتُمد فيه جرد: دقة الأسطر التي عُدّت فيه.
+For each day: the share of the lines in that day's shipments that came exactly as expected.,لكل يوم: نسبة أسطر شحنات ذلك اليوم التي وصلت مطابقة تماماً للمتوقع.
+"For each item: lines received, and how many of them were short, over, or had rejected goods; Rejected is the rejected quantity against the quantity received.",لكل صنف: الأسطر المستلمة، وكم منها كان ناقصاً أو زائداً أو فيه بضاعة مرفوضة؛ و«المرفوض» هو الكمية المرفوضة إلى الكمية المستلمة.
+"For each item: the approved counts it had a difference in, the difference in stock units, and its value at the valuation rate.",لكل صنف: عدد الجرد المعتمد الذي ظهر فيه فرق، والفرق بوحدة المخزون، وقيمته بسعر التقييم.
+For each warehouse: the value of the stock found over the system balance (gains) and under it (losses).,لكل مستودع: قيمة المخزون الذي وُجد زائداً عن رصيد النظام (أرباح) وناقصاً عنه (خسائر).
+"For the order lines in the period's shipments: how many came exactly as expected, short, over, with rejected goods or with free goods.",لأسطر الطلب في شحنات الفترة: كم منها وصل مطابقاً تماماً، أو ناقصاً، أو زائداً، أو فيه بضاعة مرفوضة، أو فيه بضاعة مجانية.
+"From the activity log, grouped by area, action and result; Last is the latest time it happened.",من سجل النشاط، مجمّعة حسب المجال والعملية والنتيجة؛ و«الأخير» آخر مرة حدثت فيها.
+From the hand-in time on the shipment to the approve call in the activity log.,من وقت تسليم الشحنة إلى عملية الاعتماد في سجل النشاط.
+Gains,الأرباح
+Gains and losses by warehouse,الأرباح والخسائر حسب المستودع
+"Half of the approved shipments waited less than this after being handed in, half waited longer.",نصف الشحنات المعتمدة انتظرت أقل من هذا بعد تسليمها، والنصف الآخر أكثر.
+Higher is better,الأعلى أفضل
+How busy each day was: shipments handed in (bars) and scans applied in receiving and counting (line).,مدى انشغال كل يوم: الشحنات المسلّمة (أعمدة) والمسحات المطبّقة في الاستلام والجرد (خط).
+How it is counted,كيف يُحسب
+How long shipments wait for approval,كم تنتظر الشحنات حتى الاعتماد
+How the lines arrived,كيف وصلت الأسطر
+How to read it,كيف تقرؤه
+How to read this dashboard,كيف تقرأ هذه اللوحة
+Items with the largest differences,الأصناف ذات الفروقات الأكبر
+Items with the most problems,الأصناف الأكثر مشاكل
+Lines exactly as ordered divided by the lines in the shipments handed in that day; days without shipments are left out.,الأسطر المطابقة تماماً مقسومة على أسطر الشحنات المسلّمة في ذلك اليوم؛ والأيام التي بلا شحنات لا تظهر.
+"Lines exactly as ordered, day by day",الأسطر المطابقة للطلب يوماً بيوم
+"Lines received exactly as still expected: nothing short, over, free or rejected. {0} of {1} lines.",الأسطر التي استُلمت مطابقة تماماً للمتوقع: لا نقص ولا زيادة ولا مجاني ولا مرفوض. {0} من {1} سطر.
+"Lines whose final count equals the system balance, divided by the counted lines, by approval day.",الأسطر التي ساوى عدّها النهائي رصيد النظام، مقسومة على الأسطر المعدودة، حسب يوم الاعتماد.
+"Lines with no difference divided by the counted lines, for each class the line had when it was counted.",الأسطر التي بلا فرق مقسومة على الأسطر المعدودة، لكل فئة كانت للسطر وقت الجرد.
+Losses,الخسائر
+"Losses and gains in the same warehouse often mean goods are put in the wrong place or booked under the wrong item, not lost.",الخسائر والأرباح في المستودع نفسه تعني غالباً أن البضاعة وُضعت في مكان خطأ أو سُجّلت على صنف خطأ، لا أنها ضاعت.
+Lower is better,الأقل أفضل
+Most should be approved. Many waiting means approvers are behind; many sent back means counting mistakes worth looking at.,يجب أن يكون معظمها معتمداً. كثرة المنتظر تعني تأخر المعتمدين، وكثرة المعاد تعني أخطاء عدّ تستحق المتابعة.
+Nine in ten approved shipments waited less than this. Far above the median means a few shipments wait very long.,تسع من كل عشر شحنات معتمدة انتظرت أقل من هذا. إذا كان أعلى بكثير من الوسيط فبعض الشحنات تنتظر طويلاً جداً.
+No class,بلا فئة
+No counted item had a difference.,لا يوجد صنف معدود فيه فرق.
+No invoice number: shipments handed in without the supplier's invoice number. Sent back: shipments an approver returned to the counter.,بلا رقم فاتورة: شحنات سُلّمت دون رقم فاتورة المورد. تمت الإعادة: شحنات أعادها المعتمد إلى العادّ.
+No item had a problem in these shipments.,لا يوجد صنف فيه مشكلة في هذه الشحنات.
+No reason,بلا سبب
+Nothing to show for these filters.,لا يوجد ما يُعرض لهذه الفلاتر.
+"One long bar is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life.",العمود الطويل مشكلة واحدة يجب مناقشتها مع الموردين، مثل التلف بسبب سوء التغليف أو قصر الصلاحية.
+Over-receipts: lines that went over what may be received. Does not match: items the counter reported as different from the order. Unknown barcodes and Not on order: items scanned that the order does not know.,استلام فوق المطلوب: أسطر تجاوزت المسموح استلامه. غير مطابق: أصناف أبلغ العادّ أنها تختلف عن الطلب. باركودات غير معروفة وليس ضمن الأمر: أصناف مُسحت ولا يعرفها أمر الشراء.
+"Positive and negative differences at the valuation rate, added up separately; the ten warehouses with the largest losses.",الفروقات الموجبة والسالبة بسعر التقييم، مجموعة كلٌّ على حدة؛ لأكبر عشرة مستودعات خسارةً.
+Problems reported on shipments,المشاكل المبلَّغ عنها في الشحنات
+"Refused is usually a rule doing its job, such as someone working on another person's shipment. Many errors of one action should be reported.",المرفوض غالباً قاعدة تؤدي عملها، مثل شخص يعمل على شحنة غيره. أما كثرة الأخطاء في عملية واحدة فيجب الإبلاغ عنها.
+Rejected goods by reason,البضاعة المرفوضة حسب السبب
+"Rejected quantity on the shipments' lines, in stock units.",الكمية المرفوضة على أسطر الشحنات، بوحدة المخزون.
+Reports,البلاغات
+"Scans that were applied and not undone, divided by the days the worker scanned at least once.",المسحات المطبّقة غير المتراجع عنها، مقسومة على الأيام التي مسح فيها العامل مرة على الأقل.
+Shipments an approver sent back to the counter to be corrected at least once. {0} shipments.,الشحنات التي أعادها المعتمد إلى العادّ لتصحيحها مرة على الأقل. {0} شحنة.
+"Shipments and scans, day by day",الشحنات والمسحات يوماً بيوم
+"Shipments by the day they were handed in; scans by the day they were made, without undone scans.",الشحنات حسب يوم تسليمها، والمسحات حسب يوم إجرائها، دون المسحات المتراجع عنها.
+"Shipments handed in during the period, by their status now; being received is counted at this moment, whatever the period.",الشحنات المسلّمة خلال الفترة حسب حالتها الآن؛ أما «قيد الاستلام» فيُحسب في هذه اللحظة بغضّ النظر عن الفترة.
+"Shipments the counters handed in for approval in the period: waiting, approved or sent back.",الشحنات التي سلّمها العادّون للاعتماد في الفترة: منتظرة أو معتمدة أو معادة.
+"Shipments waiting for an approver at this moment, whatever the period. Goods wait at the door until they are approved.",الشحنات التي تنتظر معتمداً في هذه اللحظة بغضّ النظر عن الفترة. البضاعة تبقى عند الباب حتى تُعتمد.
+Short,ناقص
+"Start with the items at the top: check their unit and barcode in ERPNext, and raise them with the supplier.",ابدأ بالأصناف في الأعلى: راجع وحدتها وباركودها في ERPNext، وناقشها مع المورد.
+"Stock counts approved in the period, with {0} counted lines.",عمليات الجرد المعتمدة في الفترة، وفيها {0} سطر معدود.
+"Most shipments should be in the first rows. The last rows are goods that stood at the door, often a day or more.",يجب أن تكون معظم الشحنات في الصفوف الأولى. الصفوف الأخيرة بضاعة وقفت عند الباب، غالباً يوماً أو أكثر.
+"The filters apply to the whole page, except that the supplier filter does not apply to stock counts. You only see the warehouses you are allowed to see.",الفلاتر تنطبق على الصفحة كلها، إلا أن فلتر المورد لا ينطبق على الجرد. ولا ترى إلا المستودعات المسموح لك بها.
+"The first bar should be the longest. Short and over lines cost money: short is goods paid for but not delivered, over is goods you did not order.",يجب أن يكون العمود الأول الأطول. الأسطر الناقصة والزائدة تكلّف مالاً: الناقص بضاعة مدفوعة لم تصل، والزائد بضاعة لم تطلبها.
+"The longest bar below zero is where stock goes missing: theft, damage, receiving or picking errors.",أطول عمود تحت الصفر هو حيث يضيع المخزون: سرقة أو تلف أو أخطاء استلام أو صرف.
+The period is the last 30 days unless you change it. A shipment belongs to the day the counter handed it in for approval; a stock count to the day it was approved.,الفترة آخر 30 يوماً ما لم تغيّرها. تُحسب الشحنة في يوم تسليم العادّ لها للاعتماد، والجرد في يوم اعتماده.
+"The problems found while receiving, by kind: over-receipts, items that did not match the order, unknown barcodes, items not on the order, shipments without the supplier's invoice number, and shipments sent back.",المشاكل التي ظهرت أثناء الاستلام حسب نوعها: استلام فوق المطلوب، وأصناف لا تطابق الطلب، وباركودات غير معروفة، وأصناف ليست ضمن الأمر، وشحنات بلا رقم فاتورة المورد، وشحنات معادة.
+"The quantity rejected at the door in the period, by the reason the counter chose.",الكمية المرفوضة عند الباب في الفترة، حسب السبب الذي اختاره العادّ.
+"The ten items whose counted differences were worth the most in the period, gains or losses.",العشرة أصناف التي كانت فروقات جردها الأعلى قيمة في الفترة، أرباحاً أو خسائر.
+"The ten items whose lines were most often short, over or with rejected goods in the period's shipments.",العشرة أصناف التي كانت أسطرها الأكثر نقصاً أو زيادة أو رفضاً في شحنات الفترة.
+"The ten workers who scanned the most per working day, in receiving and counting.",العشرة عاملين الأكثر مسحاً في يوم العمل، في الاستلام والجرد.
+"This page only reads. Nothing you do here changes a shipment, a count or the stock.",هذه الصفحة للعرض فقط. لا شيء تفعله هنا يغيّر شحنة أو جرداً أو مخزوناً.
+"Under every number: what it means and whether higher or lower is better. Under every chart: what it shows, how it is counted and how to read it.",تحت كل رقم: معناه وهل الأعلى أفضل أم الأقل. وتحت كل رسم: ماذا يبيّن، وكيف يُحسب، وكيف تقرؤه.
+"Use it to see the busy days of the week and plan people for them. A day with shipments but few scans means quantities were typed, not scanned.",استخدمه لمعرفة أيام الضغط في الأسبوع وتوزيع العاملين عليها. اليوم الذي فيه شحنات ومسحات قليلة يعني أن الكميات كُتبت يدوياً ولم تُمسح.
+Value,القيمة
+What it shows,ماذا يبيّن
+"What the counted differences are worth, by the reason the supervisor gave when approving.",قيمة فروقات الجرد حسب السبب الذي ذكره المشرف عند الاعتماد.
+"What the differences are worth at the valuation rate: gains {0}, losses {1}. Below zero means stock is missing.",قيمة الفروقات بسعر التقييم: أرباح {0}، خسائر {1}. تحت الصفر يعني أن هناك مخزوناً مفقوداً.
+Where the shipments are,أين وصلت الشحنات
+With free goods,فيه بضاعة مجانية
+With rejected goods,فيه بضاعة مرفوضة
+Still being received,قيد الاستلام
+"<b>What it shows:</b> Every shipment of the period by where it is now: still being received, waiting for approval, sent back to the counter, or approved.<br><b>How it is counted:</b> Shipments handed in during the period, by their status now; still being received is counted at this moment.<br><b>How to read it:</b> Most should be approved. Many waiting means approvers are behind; many sent back means counting mistakes worth looking at.",<b>ماذا يبيّن:</b> كل شحنات الفترة حسب حالتها الآن: قيد الاستلام، أو بانتظار الاعتماد، أو أُعيدت للعادّ، أو اعتُمدت.<br><b>كيف يُحسب:</b> الشحنات المسلّمة خلال الفترة حسب حالتها الآن؛ أما «قيد الاستلام» فيُحسب في هذه اللحظة.<br><b>كيف تقرؤه:</b> يجب أن يكون معظمها معتمداً. كثرة المنتظر تعني تأخر المعتمدين، وكثرة المعاد تعني أخطاء عدّ تستحق المتابعة.
+"<b>What it shows:</b> Approved shipments grouped by how long they waited between the counter handing them in and the approval.<br><b>How it is counted:</b> From the hand-in time on the shipment to the approve call in the activity log.<br><b>How to read it:</b> Most shipments should be in the first bars. The last bars are goods that stood at the door, often a day or more.",<b>ماذا يبيّن:</b> الشحنات المعتمدة مجمّعة حسب مدة انتظارها بين تسليم العادّ لها واعتمادها.<br><b>كيف يُحسب:</b> من وقت تسليم الشحنة إلى عملية الاعتماد في سجل النشاط.<br><b>كيف تقرؤه:</b> يجب أن تكون معظم الشحنات في الأعمدة الأولى. الأعمدة الأخيرة بضاعة وقفت عند الباب، غالباً يوماً أو أكثر.
+"<b>What it shows:</b> For the order lines in the period's shipments: how many came exactly as expected, short, over, with rejected goods or with free goods.<br><b>How it is counted:</b> A line is short when less was paid for than was still expected, over when it went past what may be received. A line can be in more than one bar, so the bars do not add up to the total.<br><b>How to read it:</b> The first bar should be the tallest. Short and over lines cost money: short is goods paid for but not delivered, over is goods you did not order.",<b>ماذا يبيّن:</b> لأسطر الطلب في شحنات الفترة: كم منها وصل مطابقاً تماماً، أو ناقصاً، أو زائداً، أو فيه بضاعة مرفوضة، أو فيه بضاعة مجانية.<br><b>كيف يُحسب:</b> يكون السطر ناقصاً إذا كان المدفوع أقل مما كان متوقعاً، وزائداً إذا تجاوز المسموح استلامه. قد يدخل السطر الواحد في أكثر من عمود، لذا لا يساوي مجموع الأعمدة عدد الأسطر.<br><b>كيف تقرؤه:</b> يجب أن يكون العمود الأول الأطول. الأسطر الناقصة والزائدة تكلّف مالاً: الناقص بضاعة مدفوعة لم تصل، والزائد بضاعة لم تطلبها.
+"<b>What it shows:</b> The problems found while receiving, by kind: over-receipts, items that did not match the order, unknown barcodes, items not on the order, shipments without the supplier's invoice number, and shipments sent back.<br><b>How it is counted:</b> Counted on the period's shipments, the same figures as the supplier scorecard, added up for all suppliers.<br><b>How to read it:</b> A tall bar tells you where to act: unknown barcodes mean items to set up in ERPNext, mismatches mean the supplier sends the wrong goods, sent back means counting mistakes.",<b>ماذا يبيّن:</b> المشاكل التي ظهرت أثناء الاستلام حسب نوعها: استلام فوق المطلوب، وأصناف لا تطابق الطلب، وباركودات غير معروفة، وأصناف ليست ضمن الأمر، وشحنات بلا رقم فاتورة المورد، وشحنات معادة.<br><b>كيف يُحسب:</b> تُحسب على شحنات الفترة، وهي أرقام بطاقة أداء الموردين نفسها مجموعةً لكل الموردين.<br><b>كيف تقرؤه:</b> العمود الطويل يدلّك أين تتصرف: الباركودات غير المعروفة أصناف يجب تعريفها في ERPNext، وعدم التطابق يعني أن المورد يرسل بضاعة خاطئة، والإعادة تعني أخطاء في العدّ.
+"<b>What it shows:</b> The quantity rejected at the door in the period, by the reason the counter chose.<br><b>How it is counted:</b> Rejected quantity on the shipments' lines, in stock units.<br><b>How to read it:</b> One big slice is one problem to raise with the suppliers, for example damaged goods from poor packing or short shelf life.",<b>ماذا يبيّن:</b> الكمية المرفوضة عند الباب في الفترة، حسب السبب الذي اختاره العادّ.<br><b>كيف يُحسب:</b> الكمية المرفوضة على أسطر الشحنات، بوحدة المخزون.<br><b>كيف تقرؤه:</b> الشريحة الكبيرة مشكلة واحدة يجب مناقشتها مع الموردين، مثل التلف بسبب سوء التغليف أو قصر الصلاحية.
+"<b>What it shows:</b> How busy each day was: shipments handed in and scans applied in receiving and counting.<br><b>How it is counted:</b> Shipments by the day they were handed in; scans by the day they were made, without undone scans.<br><b>How to read it:</b> Use it to see the busy days of the week and plan people for them. A day with shipments but few scans means quantities were typed, not scanned.",<b>ماذا يبيّن:</b> مدى انشغال كل يوم: الشحنات المسلّمة والمسحات المطبّقة في الاستلام والجرد.<br><b>كيف يُحسب:</b> الشحنات حسب يوم تسليمها، والمسحات حسب يوم إجرائها، دون المسحات المتراجع عنها.<br><b>كيف تقرؤه:</b> استخدمه لمعرفة أيام الضغط في الأسبوع وتوزيع العاملين عليها. اليوم الذي فيه شحنات ومسحات قليلة يعني أن الكميات كُتبت يدوياً ولم تُمسح.
+"<b>What it shows:</b> For each day a count was approved: the accuracy of the lines counted in it.<br><b>How it is counted:</b> Lines whose final count equals the system balance, divided by the counted lines, by approval day.<br><b>How to read it:</b> Accuracy should stay high and steady. A low day with many lines matters more than a low day with a few.",<b>ماذا يبيّن:</b> لكل يوم اعتُمد فيه جرد: دقة الأسطر التي عُدّت فيه.<br><b>كيف يُحسب:</b> الأسطر التي ساوى عدّها النهائي رصيد النظام، مقسومة على الأسطر المعدودة، حسب يوم الاعتماد.<br><b>كيف تقرؤه:</b> يجب أن تبقى الدقة عالية وثابتة. اليوم المنخفض بأسطر كثيرة أهم من يوم منخفض بأسطر قليلة.
+"<b>What it shows:</b> Count accuracy for the items of each ABC class: A are the items that move the most value, C the least.<br><b>How it is counted:</b> Lines with no difference divided by the counted lines, for each class the line had when it was counted.<br><b>How to read it:</b> Class A should be the most accurate: those items are worth the most. A low A bar is the first thing to fix.",<b>ماذا يبيّن:</b> دقة الجرد لأصناف كل فئة ABC: الفئة A هي الأصناف الأعلى قيمة حركةً، والفئة C الأقل.<br><b>كيف يُحسب:</b> الأسطر التي بلا فرق مقسومة على الأسطر المعدودة، لكل فئة كانت للسطر وقت الجرد.<br><b>كيف تقرؤه:</b> يجب أن تكون الفئة A الأدق لأن أصنافها الأعلى قيمة. انخفاض عمود A أول ما يجب إصلاحه.
+"<b>What it shows:</b> What the counted differences are worth, by the reason the supervisor gave when approving.<br><b>How it is counted:</b> Difference quantity times the valuation rate stored on the line, for lines with a difference; a loss is below zero.<br><b>How to read it:</b> The longest bar below zero is where stock goes missing: theft, damage, receiving or picking errors.",<b>ماذا يبيّن:</b> قيمة فروقات الجرد حسب السبب الذي ذكره المشرف عند الاعتماد.<br><b>كيف يُحسب:</b> كمية الفرق مضروبة في سعر التقييم المحفوظ على السطر، للأسطر التي فيها فرق؛ والخسارة تحت الصفر.<br><b>كيف تقرؤه:</b> أطول عمود تحت الصفر هو حيث يضيع المخزون: سرقة أو تلف أو أخطاء استلام أو صرف.
+"<b>What it shows:</b> For each warehouse: the value of the stock found over the system balance (gains) and under it (losses).<br><b>How it is counted:</b> Positive and negative differences at the valuation rate, added up separately; the ten warehouses with the largest losses.<br><b>How to read it:</b> Losses and gains in the same warehouse often mean goods are put in the wrong place or booked under the wrong item, not lost.",<b>ماذا يبيّن:</b> لكل مستودع: قيمة المخزون الذي وُجد زائداً عن رصيد النظام (أرباح) وناقصاً عنه (خسائر).<br><b>كيف يُحسب:</b> الفروقات الموجبة والسالبة بسعر التقييم، مجموعة كلٌّ على حدة؛ لأكبر عشرة مستودعات خسارةً.<br><b>كيف تقرؤه:</b> الخسائر والأرباح في المستودع نفسه تعني غالباً أن البضاعة وُضعت في مكان خطأ أو سُجّلت على صنف خطأ، لا أنها ضاعت.
+"<b>How to read this dashboard</b><br>This page only reads: nothing here changes a shipment, a count or the stock. The numbers cover the last 30 days. Every chart has a filter button (top corner) for its own period, warehouse, supplier and company. Beside every chart: what it shows, how it is counted and how to read it. A dash (—) means there is nothing to compute yet. You only see the warehouses you are allowed to see.",<b>كيف تقرأ هذه اللوحة</b><br>هذه الصفحة للعرض فقط: لا شيء هنا يغيّر شحنة أو جرداً أو مخزوناً. الأرقام تغطي آخر 30 يوماً. ولكل رسم زر فلتر (في زاويته) لفترته ومستودعه ومورده وشركته. بجانب كل رسم: ماذا يبيّن، وكيف يُحسب، وكيف تقرؤه. الشرطة (—) تعني أنه لا يوجد ما يُحسب بعد. ولا ترى إلا المستودعات المسموح لك بها.
+Shipments the counters handed in for approval. A shipment counts on the day it was handed in.,الشحنات التي سلّمها العادّون للاعتماد. تُحسب الشحنة في يوم تسليمها.
+"<b>Shipments Received</b>: Shipments the counters handed in for approval in the last 30 days: waiting, approved or sent back.<br><b>Waiting for Approval Now</b>: Shipments waiting for an approver at this moment. The goods wait at the door until they are approved. <i>Lower is better.</i><br><b>Hours to Approve (Median)</b>: Half of the approved shipments waited less than this many hours after being handed in, half waited longer. <i>Lower is better.</i><br><b>Hours to Approve (90%)</b>: Nine in ten approved shipments waited less than this. Far above the median means a few shipments wait very long. <i>Lower is better.</i><br><b>Lines Exactly as Ordered</b>: Share of the order lines received exactly as still expected: nothing short, over, free or rejected. <i>Higher is better.</i><br><b>Sent Back Rate</b>: Share of the shipments an approver sent back to the counter to be corrected at least once. <i>Lower is better.</i>",<b>الشحنات المستلمة</b>: الشحنات التي سلّمها العادّون للاعتماد في آخر 30 يوماً: منتظرة أو معتمدة أو معادة.<br><b>بانتظار الاعتماد الآن</b>: الشحنات التي تنتظر معتمداً في هذه اللحظة. البضاعة تبقى عند الباب حتى تُعتمد. <i>الأقل أفضل.</i><br><b>ساعات حتى الاعتماد (الوسيط)</b>: نصف الشحنات المعتمدة انتظرت أقل من هذا العدد من الساعات بعد تسليمها، والنصف الآخر أكثر. <i>الأقل أفضل.</i><br><b>ساعات حتى الاعتماد (90%)</b>: تسع من كل عشر شحنات معتمدة انتظرت أقل من هذا. إذا كان أعلى بكثير من الوسيط فبعض الشحنات تنتظر طويلاً جداً. <i>الأقل أفضل.</i><br><b>أسطر مطابقة للطلب تماماً</b>: نسبة أسطر الطلب التي استُلمت مطابقة تماماً للمتوقع: لا نقص ولا زيادة ولا مجاني ولا مرفوض. <i>الأعلى أفضل.</i><br><b>نسبة الإعادة</b>: نسبة الشحنات التي أعادها المعتمد إلى العادّ لتصحيحها مرة على الأقل. <i>الأقل أفضل.</i>
+Stock counts approved. A count counts on the day it was approved; the supplier filter does not apply.,عمليات الجرد المعتمدة. يُحسب الجرد في يوم اعتماده، وفلتر المورد لا ينطبق عليه.
+"<b>Counts Approved</b>: Stock counts approved in the last 30 days.<br><b>Count Accuracy</b>: Share of the counted lines whose count matched the system balance exactly. <i>Higher is better.</i><br><b>Recount Rate</b>: Share of the counted lines that had to be counted a second time because the first count was off. <i>Lower is better.</i><br><b>Difference Value</b>: What the differences are worth at the valuation rate, gains less losses. Below zero means stock is missing.",<b>عمليات الجرد المعتمدة</b>: عمليات الجرد المعتمدة في آخر 30 يوماً.<br><b>دقة الجرد</b>: نسبة الأسطر المعدودة التي طابق عدّها رصيد النظام تماماً. <i>الأعلى أفضل.</i><br><b>نسبة إعادة العدّ</b>: نسبة الأسطر التي احتاجت عدّاً ثانياً لأن العدّ الأول لم يطابق. <i>الأقل أفضل.</i><br><b>قيمة الفروقات</b>: قيمة الفروقات بسعر التقييم، الأرباح ناقص الخسائر. تحت الصفر يعني أن هناك مخزوناً مفقوداً.
+"<b>Tables</b><br><b>Hasr Supplier Scorecard</b>: one row per supplier with its score, fill rate, on-time rate, rejected goods and problem reports; a Supplier's Scorecard button opens it for that supplier. <b>Hasr Receiving Problem Items</b>: the items most often short, over or rejected. <b>Hasr Count Differences by Item</b>: the items whose count differences are worth the most. <b>Hasr Scans per Worker</b>: scans per worker per working day. <b>Hasr Inventory Accuracy</b>: count accuracy by warehouse, ABC class or month. Each report explains its columns at the top.",<b>الجداول</b><br><b>بطاقة أداء موردي حصر</b>: صف لكل مورد بدرجته ونسبة التوريد والالتزام بالموعد والمرفوض والبلاغات؛ وزر «بطاقة الأداء» في صفحة المورد يفتحه لذلك المورد. <b>أصناف مشاكل الاستلام</b>: الأصناف الأكثر نقصاً أو زيادة أو رفضاً. <b>فروقات الجرد حسب الصنف</b>: الأصناف ذات فروقات الجرد الأعلى قيمة. <b>المسح لكل عامل</b>: المسحات لكل عامل في يوم العمل. <b>دقة سجلات المخزون في حصر</b>: دقة الجرد حسب المستودع أو فئة ABC أو الشهر. كل تقرير يشرح أعمدته في أعلاه.
+"<b>Today's Shipments</b> lists the shipments of today and lets you approve them. <b>Refused and Failed Calls</b> opens the activity log at the actions a rule or a permission refused, and the errors; the number is how many there are.",<b>شحنات اليوم</b> تعرض شحنات اليوم وتتيح اعتمادها. <b>الطلبات المرفوضة والفاشلة</b> تفتح سجل النشاط على العمليات التي رفضتها قاعدة أو صلاحية، وعلى الأخطاء؛ والرقم عددها.
+Stock Counts,عمليات الجرد
+Tables and Shortcuts,الجداول والاختصارات
+Refused and Failed Calls,الطلبات المرفوضة والفاشلة
+Hasr Supplier Scorecard,بطاقة أداء موردي حصر
+Hasr Receiving Problem Items,أصناف مشاكل الاستلام
+Hasr Count Differences by Item,فروقات الجرد حسب الصنف
+Hasr Scans per Worker,المسح لكل عامل
+Shipments Received,الشحنات المستلمة
+Waiting for Approval Now,بانتظار الاعتماد الآن
+Hours to Approve (Median),ساعات حتى الاعتماد (الوسيط)
+Hours to Approve (90%),ساعات حتى الاعتماد (90%)
+Lines Exactly as Ordered,أسطر مطابقة للطلب تماماً
+Sent Back Rate,نسبة الإعادة
+Counts Approved,عمليات الجرد المعتمدة
+Count Accuracy,دقة الجرد
+Recount Rate,نسبة إعادة العدّ
+Difference Value,قيمة الفروقات
+Where the Shipments Are,أين وصلت الشحنات
+How Long Shipments Wait for Approval,كم تنتظر الشحنات حتى الاعتماد
+How the Lines Arrived,كيف وصلت الأسطر
+Problems Reported on Shipments,المشاكل المبلَّغ عنها في الشحنات
+Rejected Goods by Reason,البضاعة المرفوضة حسب السبب
+Lines Exactly as Ordered by Day,الأسطر المطابقة للطلب يوماً بيوم
+Shipments and Scans by Day,الشحنات والمسحات يوماً بيوم
+Count Accuracy by Day,دقة الجرد يوماً بيوم
+Count Accuracy by ABC Class,دقة الجرد حسب فئة ABC
+Count Differences by Reason,فروقات الجرد حسب السبب
+Gains and Losses by Warehouse,الأرباح والخسائر حسب المستودع
+"0 to 100, higher is better: the mean of fill rate, on-time rate and the share not rejected, less 5 points for each problem report per shipment.",من 0 إلى 100، والأعلى أفضل: متوسط نسبة التوريد ونسبة الالتزام بالموعد ونسبة غير المرفوض، ناقص 5 نقاط لكل بلاغ مشكلة في الشحنة.
+Approved counts in which the item had a difference.,عمليات الجرد المعتمدة التي ظهر فيها فرق للصنف.
+Average time from starting to receive a shipment to its approval.,متوسط الوقت من بدء استلام الشحنة إلى اعتمادها.
+Barcodes scanned that ERPNext does not know.,باركودات مُسحت ولا يعرفها ERPNext.
+"Counted less the system balance, in stock units: below zero is missing stock.",المعدود ناقص رصيد النظام، بوحدة المخزون: تحت الصفر مخزون مفقود.
+Days the worker scanned at least once.,الأيام التي مسح فيها العامل مرة على الأقل.
+Hours from start to approval,الساعات من البدء حتى الاعتماد
+Items scanned that the order does not have.,أصناف مُسحت وليست في أمر الشراء.
+Items the counter reported as different from the order.,أصناف أبلغ العادّ أنها تختلف عن الطلب.
+Lines that went over what may be received.,أسطر تجاوزت المسموح استلامه.
+Lines where less was paid for than was still expected.,أسطر كان المدفوع فيها أقل مما كان متوقعاً.
+Lines with goods rejected at the door.,أسطر فيها بضاعة رُفضت عند الباب.
+"One row per supplier, for the shipments handed in during the period. The worst score comes first.",صف لكل مورد، للشحنات المسلّمة خلال الفترة. الأسوأ درجةً أولاً.
+Order lines of this item in the period's shipments.,أسطر الطلب لهذا الصنف في شحنات الفترة.
+Orders whose first shipment started in the period on or before the order's required-by date.,أوامر الشراء التي بدأت أول شحنة لها في الفترة في تاريخ التسليم المطلوب أو قبله.
+Quantity paid for in these shipments (at most what was ordered) against the ordered quantity of the order lines they covered.,الكمية المدفوعة في هذه الشحنات (بحد أقصى المطلوب) إلى الكمية المطلوبة في أسطر الطلب التي شملتها.
+Rejected by reason,المرفوض حسب السبب
+"Rejected quantity against the quantity received, and by reason.",الكمية المرفوضة إلى الكمية المستلمة، وحسب السبب.
+Rejected quantity against the quantity received.,الكمية المرفوضة إلى الكمية المستلمة.
+Scans divided by days.,المسحات مقسومة على الأيام.
+"Scans per worker per working day, in receiving and counting, the most first. Compare workers doing the same work: a low number can mean slow work, or a lot of typing instead of scanning.",المسحات لكل عامل في يوم العمل، في الاستلام والجرد، الأكثر أولاً. قارن بين العاملين الذين يؤدون العمل نفسه: الرقم المنخفض قد يعني بطئاً، أو كتابة الكميات يدوياً بدل المسح.
+Scans that were applied and not undone.,المسحات المطبّقة غير المتراجع عنها.
+Shipments an approver returned to the counter to be corrected.,شحنات أعادها المعتمد إلى العادّ لتصحيحها.
+Shipments handed in without the supplier's invoice number.,شحنات سُلّمت دون رقم فاتورة المورد.
+The difference at the valuation rate stored on the count line.,الفرق بسعر التقييم المحفوظ على سطر الجرد.
+"The items whose approved count differences were worth the most in the period, gains or losses. Count these items more often, and check how they are received and picked.",الأصناف التي كانت فروقات جردها المعتمد الأعلى قيمة في الفترة، أرباحاً أو خسائر. اجرد هذه الأصناف أكثر، وراجع طريقة استلامها وصرفها.
+"The items whose lines were most often short, over or with rejected goods in the period's shipments, the most problems first. Check their unit and barcode in ERPNext, and raise them with the supplier.",الأصناف التي كانت أسطرها الأكثر نقصاً أو زيادة أو رفضاً في شحنات الفترة، الأكثر مشاكل أولاً. راجع وحدتها وباركودها في ERPNext، وناقشها مع المورد.
+Tables,الجداول
+<b>What it shows:</b> For each day: the share of the lines in that day's shipments that came exactly as expected.<br><b>How it is counted:</b> Lines exactly as ordered divided by the lines in the shipments handed in that day; days without shipments are left out.<br><b>How to read it:</b> Bars getting taller mean suppliers deliver closer to the order. A sudden short bar is a day worth opening.,<b>ماذا يبيّن:</b> لكل يوم: نسبة أسطر شحنات ذلك اليوم التي وصلت مطابقة تماماً للمتوقع.<br><b>كيف يُحسب:</b> الأسطر المطابقة تماماً مقسومة على أسطر الشحنات المسلّمة في ذلك اليوم؛ والأيام التي بلا شحنات لا تظهر.<br><b>كيف تقرؤه:</b> الأعمدة التي تطول تعني أن الموردين يسلّمون أقرب إلى أمر الشراء. والعمود القصير المفاجئ يومٌ يستحق أن تفتحه.

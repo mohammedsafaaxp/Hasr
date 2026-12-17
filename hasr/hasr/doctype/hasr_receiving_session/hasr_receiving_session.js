@@ -16,6 +16,11 @@ frappe.ui.form.on("Hasr Receiving Session", {
 		const is_supervisor = frappe.user.has_role(["Hasr Supervisor", "System Manager"]);
 		frm.page.set_indicator(__(frm.doc.status), STATUS_COLORS[frm.doc.status] || "gray");
 
+		if (frappe.model.can_read("Hasr Activity Log")) {
+			frm.add_custom_button(__("Activity"), () =>
+				frappe.set_route("List", "Hasr Activity Log", { reference_doctype: frm.doctype, reference_name: frm.doc.name })
+			);
+		}
 		if (frm.doc.purchase_receipt) {
 			frm.add_custom_button(__("Open Purchase Receipt"), () =>
 				frappe.set_route("Form", "Purchase Receipt", frm.doc.purchase_receipt)
@@ -34,7 +39,13 @@ frappe.ui.form.on("Hasr Receiving Session", {
 			if (frm.doc.status === "Pending Approval") {
 				if (can_act) {
 					frm.add_custom_button(__("Send back"), () => hasr_send_back(frm));
-					frm.page.set_primary_action(__("Approve and create Purchase Receipt"), () => hasr_approve(frm));
+					if (data.approve_block_reason) {
+						frm.dashboard.set_headline(
+							`<span class="text-muted">${frappe.utils.escape_html(data.approve_block_reason)}</span>`
+						);
+					} else {
+						frm.page.set_primary_action(__("Approve and create Purchase Receipt"), () => hasr_approve(frm));
+					}
 				} else {
 					frm.dashboard.set_headline(
 						`<span class="text-muted">${frappe.utils.escape_html(data.approval_block_reason)}</span>`
@@ -58,6 +69,7 @@ function hasr_call(frm, method, args, message) {
 
 function hasr_approve(frm) {
 	const can_submit = frappe.model.can_submit("Purchase Receipt");
+	const will_not_send = frm.doc.remaining_expected === "Supplier will not send";
 	const d = new frappe.ui.Dialog({
 		title: __("Approve and create Purchase Receipt"),
 		fields: [
@@ -73,6 +85,14 @@ function hasr_approve(frm) {
 				label: __("Submit the Purchase Receipt now"),
 				hidden: can_submit ? 0 : 1,
 			},
+			{
+				fieldname: "close_rest",
+				fieldtype: "Check",
+				label: __("Close the rest of the purchase order"),
+				description: __("The worker said the supplier will not send the rest. The order is closed when the Purchase Receipt is submitted."),
+				default: will_not_send ? 1 : 0,
+				hidden: will_not_send ? 0 : 1,
+			},
 		],
 		primary_action_label: __("Approve"),
 		primary_action(values) {
@@ -80,7 +100,7 @@ function hasr_approve(frm) {
 			hasr_call(
 				frm,
 				"approve",
-				{ session: frm.doc.name, submit: values.submit ? 1 : 0 },
+				{ session: frm.doc.name, submit: values.submit ? 1 : 0, close_rest: values.close_rest ? 1 : 0 },
 				__("Purchase Receipt created")
 			);
 		},
@@ -257,6 +277,29 @@ function hasr_render_review(frm, on_data) {
 				</div>`);
 		}
 
+		for (const m of data.mismatches || []) {
+			if (m.status !== "Open") continue;
+			const photo = m.photo
+				? `<a href="${encodeURI(m.photo)}" target="_blank" rel="noopener"><img src="${encodeURI(m.photo)}" class="hasr-photo"></a>`
+				: `<div class="hasr-photo hasr-photo-empty">${frappe.utils.icon("image", "md")}</div>`;
+			cards.push(`
+				<div class="hasr-card hasr-warn">
+					${photo}
+					<div class="hasr-card-body">
+						<div class="hasr-card-title">${__("Does not look like {0} · {1} units", [esc(m.item_name || m.item_code), fmt(m.qty)])}</div>
+						<div class="text-muted">${m.note ? __("Note: {0}", [esc(m.note)]) : __("Compare the photo with the item.")}</div>
+					</div>
+					${
+						is_supervisor
+							? `<div class="hasr-decide">
+								<button class="btn btn-default btn-sm" data-mismatch="${esc(m.name)}" data-decision="Wrong">${__("Wrong item: remove it")}</button>
+								<button class="btn btn-primary btn-sm" data-mismatch="${esc(m.name)}" data-decision="Correct">${__("It is the right item")}</button>
+							</div>`
+							: ""
+					}
+				</div>`);
+		}
+
 		const facts = [];
 		if (data.invoices.length) {
 			const links = data.invoices
@@ -294,7 +337,7 @@ function hasr_render_review(frm, on_data) {
 				? __("To check: {0}", [data.match_problems.length])
 				: __("Matches the order")
 		}</span>
-				<span>${__("{0} of {1} lines complete", [done, data.lines.length])}</span>
+				${data.blind ? "" : `<span>${__("{0} of {1} lines complete", [done, data.lines.length])}</span>`}
 				<span>${__("Supplier invoice")}: <b>${esc(data.supplier_invoice_no || "—")}</b></span>
 			</div>`;
 		const status_chip = (l) => {
@@ -305,7 +348,7 @@ function hasr_render_review(frm, on_data) {
 			if (l.whole_unit_issue) return `<span class="indicator-pill orange">${__("Not a whole unit")}</span>`;
 			if (l.mismatch_open) return `<span class="indicator-pill orange">${__("Does not match?")}</span>`;
 			if (!l.received_qty) return `<span class="indicator-pill gray">${__("Not received")}</span>`;
-			if (short > 0.000001) return `<span class="indicator-pill gray">${__("{0} short", [fmt(short)])}</span>`;
+			if (!data.blind && short > 0.000001) return `<span class="indicator-pill gray">${__("{0} short", [fmt(short)])}</span>`;
 			return `<span class="indicator-pill green">${__("Complete")}</span>`;
 		};
 		const lines_table = `
@@ -324,9 +367,19 @@ function hasr_render_review(frm, on_data) {
 								? ` · ${__("1 {0} = {1} {2}", [esc(__(l.uom)), fmt(l.conversion_factor), esc(__(l.stock_uom))])}`
 								: ""
 						}</div></td>
-							<td class="hasr-num">${fmt(l.pending_qty)}</td>
-							<td class="hasr-num ${l.received_qty - (l.free_qty || 0) > l.pending_qty ? "text-warning" : ""}"><b>${fmt(l.received_qty)}</b>${
+							<td class="hasr-num">${data.blind ? "—" : fmt(l.pending_qty)}</td>
+							<td class="hasr-num ${!data.blind && l.received_qty - (l.free_qty || 0) > l.pending_qty ? "text-warning" : ""}"><b>${fmt(l.received_qty)}</b>${
 								l.free_qty ? `<div class="small text-success">${__("{0} free (offer)", [fmt(l.free_qty)])}</div>` : ""
+							}${
+								l.rejected_qty
+									? `<div class="small text-danger">${__("{0} rejected: {1}", [fmt(l.rejected_qty), esc(__(l.rejected_reason || ""))])}${
+											l.rejected_note ? " · " + esc(l.rejected_note) : ""
+									  }${
+											l.rejected_photo
+												? ` · <a href="${encodeURI(l.rejected_photo)}" target="_blank" rel="noopener">${__("Photo")}</a>`
+												: ""
+									  }</div>`
+									: ""
 							}</td>
 							<td class="small">${(l.batches || [])
 								.map((b) => `${frappe.datetime.str_to_user(b.expiry_date)} × ${fmt(b.qty)}`)

@@ -65,11 +65,23 @@ class HasrReceivingSession(Document):
 		)
 		line.received_qty = max(flt(line.scanned_qty) + flt(line.manual_adjust_qty), 0.0)
 		line.free_qty = min(flt(line.free_qty), flt(line.received_qty))  # an undone scan can leave less than the free part
+		line.rejected_qty = min(flt(line.rejected_qty), flt(line.received_qty) - flt(line.free_qty))
 		sync_single_batch(line)
 		update_line_state(line)
 
 	def is_editable(self):
 		return self.status in EDITABLE_STATUSES
+
+	def apply_fieldlevel_read_permissions(self):
+		"""Every read of the whole shipment (Desk form, /api/resource, frappe.client.get) passes here: the worker
+		receiving a blind shipment gets it without the ordered quantities."""
+		super().apply_fieldlevel_read_permissions()
+		from hasr.receiving import BLIND_LINE_FIELDS, is_blind_to
+
+		if is_blind_to(self):
+			for line in self.lines:
+				for field in BLIND_LINE_FIELDS:
+					line.set(field, None)
 
 
 def sync_single_batch(line):

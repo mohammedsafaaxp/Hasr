@@ -12,6 +12,7 @@ from hasr.erpnext_adapter.items import (
 	uom_must_be_whole,
 )
 from hasr.erpnext_adapter.purchase_order import (
+	close_purchase_order,
 	add_item_to_purchase_order,
 	get_open_purchase_orders,
 	get_po_lines_with_remaining,
@@ -25,10 +26,50 @@ from hasr.erpnext_adapter.purchase_receipt import (
 	get_purchase_receipt_docstatus,
 	submit_purchase_receipt,
 )
+from hasr.erpnext_adapter.purchase_return import (
+	batch_balances,
+	billed_qty,
+	create_debit_note,
+	create_purchase_return,
+	last_supplier,
+	needs_debit_note,
+	receipt_row_unit,
+	return_unit_issue,
+	stock_balance,
+	supplier_receipt_balances,
+)
+from hasr.erpnext_adapter.stock_transfer import (
+	create_transfer_entry,
+	is_transit,
+	open_transfer_requests,
+	outgoing_rows,
+	requested_left,
+	require_stock_entry_permission,
+	transfer_material_request,
+	transit_warehouse,
+)
 from hasr.erpnext_adapter.stock import get_over_receipt_allowance, get_over_receipt_limit, get_warehouses
 from hasr.erpnext_adapter.version import erpnext_major, erpnext_version, uses_serial_batch_bundle
 
 __all__ = [
+	"create_transfer_entry",
+	"is_transit",
+	"open_transfer_requests",
+	"outgoing_rows",
+	"requested_left",
+	"require_stock_entry_permission",
+	"transfer_material_request",
+	"transit_warehouse",
+	"batch_balances",
+	"billed_qty",
+	"create_debit_note",
+	"create_purchase_return",
+	"last_supplier",
+	"needs_debit_note",
+	"receipt_row_unit",
+	"return_unit_issue",
+	"stock_balance",
+	"supplier_receipt_balances",
 	"add_item_to_purchase_order",
 	"suggested_purchase_rate",
 	"add_item_barcode",

@@ -11,5 +11,19 @@
   "name": "Item-hasr_storage",
   "options": "\nAmbient\nChilled\nFrozen",
   "description": "Shown on hasr item details."
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Custom Field",
+  "dt": "Supplier",
+  "fieldname": "hasr_blind_receiving",
+  "fieldtype": "Select",
+  "insert_after": "prevent_pos",
+  "label": "Blind Receiving",
+  "module": "Hasr",
+  "name": "Supplier-hasr_blind_receiving",
+  "options": "Use Hasr Settings\nBlind\nNot blind",
+  "default": "Use Hasr Settings",
+  "description": "Blind: hasr workers receiving from this supplier do not see the ordered quantities. Use Hasr Settings follows Hasr Settings → Blind Receiving."
  }
 ]

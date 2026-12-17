@@ -56,7 +56,9 @@ def create_draft_purchase_receipt(
 			key = (row.item_code, str(entry["expiry_date"]))
 			if key not in created_batches:
 				created_batches[key] = create_batch(row.item_code, entry["expiry_date"], entry.get("manufacturing_date"))
-			qty, rej = flt(entry.get("qty")), rejected if i == 0 else 0.0
+			# hasr says which expiry date the rejected goods are; otherwise they go on the first one
+			rej = flt(entry["rejected_qty"]) if "rejected_qty" in entry else (rejected if i == 0 else 0.0)
+			qty = flt(entry.get("qty"))
 			if qty or rej:
 				planned.append((row, qty, rej, created_batches[key]))
 			if flt(entry.get("free_qty")):
@@ -76,7 +78,7 @@ def create_draft_purchase_receipt(
 			if not row.rejected_warehouse:
 				frappe.throw(
 					_(
-						"Row {0}: {1} has a rejected quantity but no rejected warehouse. Set a default in Hasr Settings."
+						"Row {0}: {1} has a rejected quantity but no rejected warehouse. Set the Rejected Goods Warehouse in Hasr Settings."
 					).format(row.idx, row.item_code)
 				)
 		items.append(row)
@@ -138,6 +140,10 @@ def _set_row_quantities(row, accepted_stock_qty: float, rejected_stock_qty: floa
 			),
 			title=_("Not a whole number of {0}").format(row.uom),
 		)
+	if _is_whole(qty):
+		qty = float(round(qty))  # 0.9999999 of a box is one box: ERPNext checks the unit's whole numbers exactly
+	if _is_whole(rejected):
+		rejected = float(round(rejected))
 
 	row.qty = qty
 	row.rejected_qty = rejected
@@ -151,7 +157,7 @@ def _set_row_quantities(row, accepted_stock_qty: float, rejected_stock_qty: floa
 
 
 def _is_whole(value: float) -> bool:
-	return abs(value - round(value)) < 1e-9
+	return abs(value - round(value)) < 1e-6  # the same tolerance as hasr.receiving
 
 
 def submit_purchase_receipt(name: str):

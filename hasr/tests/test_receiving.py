@@ -99,7 +99,7 @@ class TestReceiving(HasrTestCase, FrappeTestCase):
 		sync.push_scans([fx.scan(s["name"], fx.MILK_UNIT), fx.scan(s["name"], fx.MILK_UNIT)])
 		out = api.set_line(s["name"], po_item, 10)
 		self.assertEqual(out["lines"][0]["received_qty"], 10)
-		self.assertNotIn("rejected_qty", out["lines"][0], "no rejected quantity in hasr")
+		self.assertEqual(out["lines"][0]["rejected_qty"], 0, "nothing rejected unless the worker says so")
 		out = sync.push_scans([fx.scan(s["name"], fx.MILK_UNIT)])  # a later scan adds on top
 		self.assertEqual(out["lines"][0]["received_qty"], 11)
 		self.assertRaises(frappe.ValidationError, api.set_line, s["name"], po_item, -1)
@@ -293,3 +293,32 @@ class TestReceiving(HasrTestCase, FrappeTestCase):
 
 		frappe.set_user(fx.COUNTER)
 		self.assertRaises(frappe.PermissionError, api.todays_shipments)
+
+
+class TestSerialItems(HasrTestCase, FrappeTestCase):
+	"""hasr does not take serial numbers yet (owner decision): refused clearly before anything is counted."""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		fx.item("HASR-SCALE-S", "Kitchen Scale (serial)", barcodes=[("6281000000999", "Nos")], has_serial_no=1,
+			serial_no_series="HASR-SC-.#####")
+
+	def test_serial_items_are_refused_on_the_phone_and_left_out_of_counts(self):
+		po = fx.make_po([("HASR-SCALE-S", 2), ("HASR-YOGURT", 1)])
+		frappe.set_user(fx.COUNTER)
+		s = api.start_session(po.name)
+		self.assertEqual(api.identify(s["name"], "6281000000999")["status"], "serial_item")
+		r = sync.push_scans([fx.scan(s["name"], "6281000000999")])["results"][0]
+		self.assertEqual((r["status"], r["code"]), ("rejected", "serial_item"))
+		po_item = line_of(api.get_session(s["name"]), "HASR-SCALE-S")["po_item"]
+		self.assertRaisesRegex(frappe.ValidationError, "serial numbers", api.set_line, s["name"], po_item, 2)
+		self.assertEqual(line_of(api.get_session(s["name"]), "HASR-SCALE-S")["received_qty"], 0)
+
+		from hasr import counting
+
+		frappe.set_user("Administrator")
+		draft = frappe.get_doc(
+			{"doctype": "Hasr Count Session", "warehouse": fx.warehouse("Hasr Main"), "scope_type": "Items",
+			 "scope_items": [{"item_code": "HASR-SCALE-S"}, {"item_code": "HASR-YOGURT"}]}
+		)
+		self.assertEqual(counting.scope_items(draft), ["HASR-YOGURT"])

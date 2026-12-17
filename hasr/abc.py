@@ -13,8 +13,14 @@ ABC = "Hasr ABC Class"
 
 
 def recompute_abc_classes():
-	for warehouse in erp_count.stock_warehouses():
-		classify_warehouse(warehouse)
+	from hasr import activity
+
+	summary = {"A": 0, "B": 0, "C": 0}
+	warehouses = erp_count.stock_warehouses()
+	for warehouse in warehouses:
+		for abc_class in classify_warehouse(warehouse).values():
+			summary[abc_class] = summary.get(abc_class, 0) + 1
+	activity.log("Scheduler", "recompute_abc_classes", details={"warehouses": len(warehouses), **summary})
 
 
 def classify_warehouse(warehouse: str) -> dict[str, str]:

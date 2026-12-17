@@ -380,6 +380,29 @@ class TestCounting(HasrTestCase, FrappeTestCase):
 		frappe.set_user(fx.SUPERVISOR_2)
 		self.assertEqual(api.approve(name)["status"], "Approved")
 
+	def test_a_draft_submitted_later_posts_the_balance_of_then_at_the_rate_of_then(self):
+		cheese = self.balance("HASR-CHEESE")
+		name = new_count(["HASR-CHEESE"])
+		count(name, "HASR-CHEESE", cheese - 1)
+		frappe.set_user(fx.SUPERVISOR)
+		api.close_counting(name)
+		api.assign_recount(name, fx.COUNTER_2)
+		count(name, "HASR-CHEESE", cheese - 1, user=fx.COUNTER_2)
+		frappe.set_user(fx.SUPERVISOR)
+		review = api.finish_review(name)
+		api.set_reasons(name, json.dumps({review["lines"][0]["name"]: {"reason": "Damage"}}))
+		frappe.set_user(fx.SUPERVISOR_2)
+		api.approve(name)  # a draft, submitted later in Desk
+		arrived = stock_entry("Material Receipt", "HASR-CHEESE", 10, self.wh, rate=500)  # in between, dearer
+		rate = erp_count.valuation_rate("HASR-CHEESE", self.wh)
+		frappe.set_user("Administrator")
+		sr = frappe.get_doc("Stock Reconciliation", frappe.db.get_value(COUNT, name, "stock_reconciliation"))
+		sr.submit()
+		self.assertEqual(self.balance("HASR-CHEESE"), cheese - 1 + 10)
+		self.assertAlmostEqual(erp_count.valuation_rate("HASR-CHEESE", self.wh), rate, places=2)
+		sr.cancel()
+		arrived.cancel()  # leaves no usage behind for the ABC classes
+
 	def test_cancelling_the_reconciliation_reopens_the_count_and_its_rate_is_kept(self):
 		cheese = self.balance("HASR-CHEESE")
 		name = new_count(["HASR-CHEESE"])
@@ -442,3 +465,58 @@ class TestCounting(HasrTestCase, FrappeTestCase):
 		execute()
 		s = frappe.get_doc("Hasr Settings")
 		self.assertEqual((s.freeze_max_hours, flt(s.test_count_sample_pct)), (24, 10))
+
+
+class TestDraftCannotHoldCounts(HasrTestCase, FrappeTestCase):
+	"""A draft is set up in Desk or /api/resource; counts in it could be planted in someone else's name."""
+
+	def test_counts_and_results_planted_in_a_draft_are_dropped(self):
+		frappe.set_user(fx.SUPERVISOR)
+		planted = {"round": "Count", "zone": "Aisle 1", "counted_by": fx.COUNTER_2, "item_code": "HASR-MILK", "qty": 99}
+		doc = frappe.get_doc(
+			{
+				"doctype": COUNT,
+				"warehouse": fx.warehouse("Hasr Count"),
+				"count_type": "Cycle",
+				"entry_method": "Scan",
+				"scope_type": "Items",
+				"scope_items": [{"item_code": "HASR-MILK"}],
+				"zones": [{"zone_name": "Aisle 1", "counter": fx.COUNTER, "handed_over": 1}],
+				"entries": [planted],
+				"approved_by": fx.SUPERVISOR,
+			}
+		).insert()
+		self.assertEqual((len(doc.entries), doc.zones[0].handed_over, doc.approved_by), (0, 0, None))
+		doc.append("entries", planted)
+		doc.save()
+		self.assertEqual(len(frappe.get_doc(COUNT, doc.name).entries), 0)
+		api.start(doc.name)
+		started = frappe.get_doc(COUNT, doc.name)
+		self.assertEqual((started.status, len(started.entries)), ("Counting", 0))
+		self.assertNotIn(fx.COUNTER_2, counting.counted_by_users(started))
+
+
+class TestSupervisorWhoCountsIsBlind(HasrTestCase, FrappeTestCase):
+	"""A supervisor given a zone or a recount sees the count like a counter while it is open (owner decision)."""
+
+	def test_system_quantities_are_hidden_from_a_supervisor_who_counts(self):
+		name = new_count(["HASR-MILK"], zones=[{"zone_name": "Aisle 1", "counter": fx.SUPERVISOR_2}])
+		frappe.set_user(fx.SUPERVISOR_2)
+		review = api.review(name)
+		self.assertTrue(review["blind"])
+		self.assertEqual({review["lines"][0][f] for f in ("system_qty", "final_qty", "variance_qty")}, {None})
+		got = frappe.client.get(COUNT, name)
+		self.assertEqual((got["lines"], got["entries"]), ([], []), "the form and /api/resource leave them out")
+		self.assertNotIn(name, frappe.get_list(COUNT, pluck="name"), "not in their Desk list or reports")
+		self.assertFalse(
+			frappe.get_list("Hasr Count Line", filters={"parent": name}, fields=["system_qty"], parent_doctype=COUNT)
+		)
+
+		frappe.set_user(fx.SUPERVISOR)  # who does not count in it sees everything
+		self.assertFalse(api.review(name)["blind"])
+		self.assertIsNotNone(api.review(name)["lines"][0]["system_qty"])
+		self.assertIn(name, frappe.get_list(COUNT, pluck="name"))
+		self.assertIsNotNone(frappe.client.get(COUNT, name)["lines"][0]["system_qty"])
+
+		frappe.set_user("Administrator")
+		self.assertIsNotNone(frappe.get_doc(COUNT, name).lines[0].system_qty, "hasr's own code is not masked")

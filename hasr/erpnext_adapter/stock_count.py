@@ -120,8 +120,9 @@ def create_stock_reconciliation(company: str, warehouse: str, rows: list[dict], 
 			"item_code": r["item_code"],
 			"warehouse": warehouse,
 			"qty": r["qty"],
-			"valuation_rate": r.get("valuation_rate") or None,
 		}
+		if r.get("valuation_rate"):
+			row["valuation_rate"] = r["valuation_rate"]
 		if r.get("batch_no"):
 			row.update(batch_no=r["batch_no"], use_serial_batch_fields=1)
 		sr.append("items", row)
@@ -133,5 +134,6 @@ def create_stock_reconciliation(company: str, warehouse: str, rows: list[dict], 
 def submit_stock_reconciliation(name: str):
 	sr = frappe.get_doc("Stock Reconciliation", name)
 	sr.flags.ignore_permissions = True
-	sr.submit()
+	sr.submit()  # over 100 rows ERPNext queues the submit: the document stays a draft until the job runs
+	sr.reload()
 	return sr

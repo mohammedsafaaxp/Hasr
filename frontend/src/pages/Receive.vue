@@ -22,23 +22,40 @@
           <span v-if="s.editable" class="hidden min-[400px]:inline">{{ __('Invoice') }}</span>
           <span v-if="s.invoices.length" class="tabular rounded-full bg-hasr-ink px-1.5 text-[12px] text-white">{{ s.invoices.length }}</span>
         </button>
-        <Pill v-if="queue && queue.pending.value.length" :theme="queue.offline.value || !online ? 'orange' : 'gray'">
-          <LucideCloudOff v-if="queue.offline.value || !online" class="size-4" />
-          <LucideLoader v-else class="size-4 animate-spin" />
-          {{ __('{0} waiting', [queue.pending.value.length]) }}
-        </Pill>
+        <button v-if="queue && queue.pending.value.length" type="button" class="flex h-11 shrink-0 items-center" :aria-label="__('Waiting to be sent')" @click="queueOpen = true">
+          <Pill :theme="queue.offline.value || queue.paused.value || !online ? 'orange' : 'gray'">
+            <LucideCloudOff v-if="queue.offline.value || queue.paused.value || !online" class="size-4" />
+            <LucideLoader v-else class="size-4 animate-spin" />
+            {{ __('{0} waiting', [queue.pending.value.length]) }}
+          </Pill>
+        </button>
         <Pill v-else-if="!online" theme="orange"><LucideCloudOff class="size-4" />{{ __('Offline') }}</Pill>
       </div>
 
       <p v-if="loadError" class="rounded-hasr bg-hasr-danger-bg p-3 text-sm text-hasr-danger">{{ loadError }}</p>
+      <QueueNotice :queue="queue" />
+      <div v-if="!s && !loadError" class="space-y-3" role="status" :aria-label="__('Loading…')">
+        <div class="h-5 w-2/3 animate-pulse rounded bg-hasr-surface2" />
+        <div class="h-1.5 animate-pulse rounded-full bg-hasr-surface2" />
+        <div class="h-14 animate-pulse rounded-hasr bg-hasr-surface2" />
+        <div v-for="n in 4" :key="n" class="flex items-center gap-3">
+          <div class="size-[72px] shrink-0 animate-pulse rounded-tile bg-hasr-surface2" />
+          <div class="h-10 flex-1 animate-pulse rounded bg-hasr-surface2" />
+        </div>
+      </div>
 
       <template v-if="s">
+        <!-- sent back: what the supervisor wants fixed comes first -->
         <div
           v-if="s.status === 'Sent Back'"
-          class="rounded-hasr bg-hasr-warning-bg p-3 text-sm text-hasr-warning"
+          class="flex gap-2 rounded-hasr bg-hasr-danger-bg p-3 text-[15px] text-hasr-danger"
+          role="alert"
         >
-          <b>{{ __('Sent back by the supervisor') }}</b>
-          <span v-if="s.review_note">: {{ s.review_note }}</span>
+          <LucideUndo2 class="mt-0.5 size-5 shrink-0" />
+          <div class="min-w-0 space-y-0.5">
+            <p class="font-semibold">{{ __('Sent back by the supervisor') }}</p>
+            <p v-if="s.review_note" class="whitespace-pre-line" dir="auto">{{ s.review_note }}</p>
+          </div>
         </div>
         <div v-else-if="!s.editable" class="flex items-center gap-2 rounded-hasr bg-hasr-info-bg p-3 text-sm text-hasr-info">
           <Pill :theme="statusTheme">{{ __(s.status) }}</Pill>
@@ -47,7 +64,7 @@
 
         <div class="space-y-2">
           <div class="flex justify-between text-[15px] text-hasr-secondary">
-            <span>{{ __('{0} of {1} items complete', [counts.done, s.lines.length]) }}</span>
+            <span>{{ s.blind ? __('{0} of {1} items counted', [counts.done, lines.length]) : __('{0} of {1} items complete', [counts.done, lines.length]) }}</span>
             <span class="tabular">{{ formatNumber(percent, 0) }}%</span>
           </div>
           <div class="h-1.5 overflow-hidden rounded-full bg-hasr-line">
@@ -70,7 +87,7 @@
             type="button"
             role="radio"
             :aria-checked="scanMode === m.value"
-            class="h-9 flex-1 rounded-[6px]"
+            class="h-12 flex-1 rounded-[6px]"
             :class="scanMode === m.value ? 'bg-white font-medium shadow-sm' : 'text-hasr-secondary'"
             @click="setScanMode(m.value)"
           >
@@ -92,7 +109,7 @@
             v-for="f in filters"
             :key="f.value"
             type="button"
-            class="tabular h-10 shrink-0 rounded-full px-4 text-[15px]"
+            class="tabular h-12 shrink-0 rounded-full px-4 text-[15px]"
             :class="filterClass(f)"
             @click="filter = f.value"
           >
@@ -108,7 +125,7 @@
         :key="l.po_item"
         :ref="(el) => (rowEls[l.po_item] = el)"
         class="flex items-start gap-3 border-b border-hasr-line px-4 py-3"
-        :class="[isIssue(l) ? 'bg-[#FFFAF0]' : '', lastScan && lastScan.po_item === l.po_item ? 'outline outline-2 -outline-offset-2 outline-hasr-ink' : '']"
+        :class="[isIssue(l) ? 'bg-hasr-warning-faint' : '', lastScan && lastScan.po_item === l.po_item ? 'outline outline-2 -outline-offset-2 outline-hasr-ink' : '']"
       >
         <button type="button" class="shrink-0" :aria-label="__('Photo')" @click="zoom(l.image)">
           <ItemThumb :src="l.image" :size="72" />
@@ -120,15 +137,24 @@
             <span class="whitespace-nowrap rounded bg-hasr-surface2 px-1.5 text-[12px] text-hasr-secondary">{{ b.unit }}</span>
           </p>
           <p v-if="!l.barcodes.length" class="ltr-text text-[15px] text-hasr-muted">{{ l.item_code }}</p>
-          <p class="text-[13px] text-hasr-muted">{{ __('Ordered {0}', [orderedText(l)]) }} · {{ lineHint(l) }}</p>
+          <p class="text-[13px] text-hasr-muted">
+            <template v-if="!isBlind(l)">{{ __('Ordered {0}', [orderedText(l)]) }} · </template>{{ lineHint(l) }}
+          </p>
+          <p v-if="l.is_serial" class="flex items-center gap-1 text-[13px] font-medium text-hasr-warning">
+            <LucideBan class="size-4 shrink-0" />{{ __('Has serial numbers — receive it in ERPNext') }}
+          </p>
+          <p v-else-if="l.rejected_qty" class="flex items-center gap-1 text-[13px] font-medium text-hasr-danger">
+            <LucidePackageX class="size-4 shrink-0" />{{ rejectedText(l) }}<template v-if="l.rejected_reason"> · {{ __(l.rejected_reason) }}</template>
+          </p>
         </button>
         <button type="button" class="tabular flex shrink-0 items-center gap-1.5 self-center text-[17px] font-semibold" :class="qtyClass(l)" @click="openLine(l)">
           <LucideTriangleAlert v-if="isIssue(l)" class="size-5" />
           <LucideCheck v-else-if="isDone(l)" class="size-5" />
-          <span class="ltr-text">{{ formatNumber(paid(l)) }} / {{ formatNumber(l.pending_qty) }}</span>
+          <span v-if="isBlind(l)" class="ltr-text">{{ formatNumber(l.received_qty) }}</span>
+          <span v-else class="ltr-text">{{ formatNumber(paid(l)) }} / {{ formatNumber(l.pending_qty) }}</span>
         </button>
       </li>
-      <li v-for="u in openUnknown" :key="u.name" class="flex items-center gap-3 border-b border-hasr-line bg-[#FFFAF0] px-4 py-3.5">
+      <li v-for="u in openUnknown" :key="u.name" class="flex items-center gap-3 border-b border-hasr-line bg-hasr-warning-faint px-4 py-3.5">
         <div class="flex size-12 shrink-0 items-center justify-center rounded-tile bg-hasr-warning-bg text-hasr-warning">
           <LucideScanBarcode class="size-6" />
         </div>
@@ -143,7 +169,7 @@
     </ul>
 
     <footer v-if="s" class="sticky bottom-0 space-y-3 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-      <ScanToast :toast="toast" @undo="undo" />
+      <ScanToast :toast="toast" @undo="undo" @dismiss="toast = null" />
       <button
         v-if="s.editable"
         type="button"
@@ -161,8 +187,11 @@
       :editable="s && s.editable"
       :expiry-warning-pct="s ? s.expiry_warning_pct : 0"
       :free-enabled="!!(s && s.free_qty_enabled)"
+      :rejected-enabled="!!(s && s.rejected_enabled)"
+      :rejection-reasons="(s && s.rejection_reasons) || []"
       @close="closeLine"
       @saved="onLineSaved"
+      @updated="(session) => (s = session)"
       @queued="onLineQueued"
       @mismatch="(l, code) => openMismatch(l, code || (l.barcodes[0] && l.barcodes[0].barcode), 1)"
       @details="(code) => router.push({ name: 'ItemDetails', params: { itemCode: code } })"
@@ -170,10 +199,11 @@
     <UnknownBarcodeSheet :barcode="unknownBarcode" :session="s && s.name" @close="unknownBarcode = ''" @sent="onUnknownSent" />
     <CameraSheet v-model:open="cameraOpen" @scan="onScanInput" />
     <NotOnOrderSheet :item="notOnOrder" @close="notOnOrder = null" @report="reportNotOnOrder" />
-    <ItemEntrySheet v-model:open="itemEntryOpen" :lines="s ? s.lines : []" :item-code="itemEntryCode" @confirm="onItemEntry" />
+    <ItemEntrySheet v-model:open="itemEntryOpen" :lines="lines" :item-code="itemEntryCode" @confirm="onItemEntry" />
     <FinishSheet v-if="s" v-model:open="finishOpen" :session="s" @finished="onFinished" />
     <InvoiceSheet v-if="s" v-model:open="invoiceOpen" :session="s" />
     <ImageZoom v-model:open="zoomOpen" :src="zoomSrc" />
+    <QueueSheet v-model:open="queueOpen" :queue="queue" :describe="describeEntry" />
     <MismatchSheet
       :line="mismatch.line"
       :session="s && s.name"
@@ -203,13 +233,16 @@ import MismatchSheet from '../components/MismatchSheet.vue'
 import NotOnOrderSheet from '../components/NotOnOrderSheet.vue'
 import ItemEntrySheet from '../components/ItemEntrySheet.vue'
 import ImageZoom from '../components/ImageZoom.vue'
+import QueueNotice from '../components/QueueNotice.vue'
+import QueueSheet from '../components/QueueSheet.vue'
 import { barcodeRows, orderedText } from '../uom'
 import { api, deviceId, errorMessage, uuid4 } from '../api'
 import { __, formatNumber } from '../i18n'
 import { feedbackError, feedbackSuccess, feedbackWarning } from '../sound'
-import { createScanQueue } from '../scanQueue'
-import { gtinCandidates, parseGs1 } from '../gs1'
-import { cachedApi, writeCache } from '../offline'
+import { createScanQueue, queuedReceipts } from '../scanQueue'
+import { applyQueuedCall, findLocal as findLine, isBlind, isDone, localScan, paid, rejectedText } from '../lines'
+import { useWakeLock } from '../wakeLock'
+import { cachedApi, cacheWriter } from '../offline'
 
 const props = defineProps({ session: String, poItem: String })
 const route = useRoute()
@@ -227,6 +260,7 @@ const zoomOpen = ref(false)
 const zoomSrc = ref('')
 const lastScan = ref(null)
 const mismatch = ref({})
+const queueOpen = ref(false)
 
 function openMismatch(line, barcode, qty) {
   if (route.name === 'ReceiveLine') router.replace({ name: 'Receive', params: { session: props.session } })
@@ -239,7 +273,7 @@ function onMismatchSent(session) {
   showToast({ title: __('Sent to the supervisor') })
 }
 const rowEls = {}
-const lastLine = computed(() => (lastScan.value && s.value ? s.value.lines.find((l) => l.po_item === lastScan.value.po_item) : null))
+const lastLine = computed(() => (lastScan.value ? lines.value.find((l) => l.po_item === lastScan.value.po_item) : null))
 
 function zoom(src) {
   if (!src) return
@@ -248,43 +282,48 @@ function zoom(src) {
 }
 const online = ref(navigator.onLine)
 let toastTimer = null
+// the screen stays on while the shipment can still be received
+useWakeLock(() => !!(s.value && s.value.editable))
 
-const activeLine = computed(() => (s.value && props.poItem ? s.value.lines.find((l) => l.po_item === props.poItem) : null))
+// the lines as the server last sent them, plus what the scans still waiting on the phone add: a scan shows at once
+const lines = computed(() => {
+  if (!s.value) return []
+  const add = queue.value ? queuedReceipts(queue.value.pending.value) : {}
+  return s.value.lines.map((l) => (add[l.po_item] ? { ...l, received_qty: l.received_qty + add[l.po_item] } : l))
+})
+const activeLine = computed(() => (props.poItem ? lines.value.find((l) => l.po_item === props.poItem) : null))
 const sheetOpen = computed(
   () =>
-    !!(activeLine.value || unknownBarcode.value || cameraOpen.value || finishOpen.value || invoiceOpen.value || zoomOpen.value || mismatch.value.line || notOnOrder.value || itemEntryOpen.value),
+    !!(activeLine.value || unknownBarcode.value || cameraOpen.value || queueOpen.value || finishOpen.value || invoiceOpen.value || zoomOpen.value || mismatch.value.line || notOnOrder.value || itemEntryOpen.value),
 )
 const openUnknown = computed(() => (s.value ? s.value.unknown_barcodes.filter((u) => u.status === 'Open') : []))
 
 const isOver = (l) => ['Over', 'Accepted'].includes(l.over_allowance_state)
-// free goods of a supplier offer are not on the order
-const paid = (l) => l.received_qty - (l.free_qty || 0)
-const isDone = (l) => paid(l) >= l.pending_qty
 const isIssue = (l) => isOver(l) || l.needs_expiry || l.whole_unit_issue || l.mismatch_open
 const counts = computed(() => {
-  const lines = s.value ? s.value.lines : []
-  const done = lines.filter((l) => isDone(l) && !isIssue(l)).length
-  const issues = lines.filter(isIssue).length + openUnknown.value.length
-  return { all: lines.length, done, open: lines.filter((l) => !isDone(l)).length, issues }
+  const all = lines.value
+  const done = all.filter((l) => isDone(l) && !isIssue(l)).length
+  const issues = all.filter(isIssue).length + openUnknown.value.length
+  return { all: all.length, done, open: all.filter((l) => !isDone(l)).length, issues }
 })
 const percent = computed(() => (counts.value.all ? Math.round((counts.value.done / counts.value.all) * 100) : 0))
 const filters = computed(() => {
   const list = [
     { value: 'all', label: __('All'), count: counts.value.all },
-    { value: 'open', label: __('Open'), count: counts.value.open },
-    { value: 'done', label: __('Done'), count: counts.value.done },
+    { value: 'open', label: s.value && s.value.blind ? __('Not counted') : __('Open'), count: counts.value.open },
+    { value: 'done', label: s.value && s.value.blind ? __('Counted') : __('Done'), count: counts.value.done },
   ]
   if (counts.value.issues) list.push({ value: 'issues', label: __('Issues'), count: counts.value.issues, warn: true })
   return list
 })
 const shownLines = computed(() => {
-  const lines = s.value ? s.value.lines : []
-  if (filter.value === 'open') return lines.filter((l) => !isDone(l))
-  if (filter.value === 'done') return lines.filter((l) => isDone(l) && !isIssue(l))
-  if (filter.value === 'issues') return lines.filter(isIssue)
+  const all = lines.value
+  if (filter.value === 'open') return all.filter((l) => !isDone(l))
+  if (filter.value === 'done') return all.filter((l) => isDone(l) && !isIssue(l))
+  if (filter.value === 'issues') return all.filter(isIssue)
   // problems first, then lines still to do, then complete ones
   const rank = (l) => (isIssue(l) ? 0 : isDone(l) ? 2 : 1)
-  return [...lines].sort((a, b) => rank(a) - rank(b) || a.idx - b.idx)
+  return [...all].sort((a, b) => rank(a) - rank(b) || a.idx - b.idx)
 })
 const statusTheme = computed(() => ({ 'Pending Approval': 'orange', Approved: 'green', 'Sent Back': 'red' })[s.value.status] || 'gray')
 
@@ -301,6 +340,7 @@ function lineHint(l) {
   if (l.mismatch_open) return __('reported: does not match')
   if (l.whole_unit_issue) return __('whole {0} only', [__(l.uom)])
   if (l.needs_expiry) return __('expiry date needed')
+  if (isBlind(l)) return l.received_qty ? __('counted') : __('not counted yet')
   if (!l.received_qty) return __('not scanned')
   const left = l.pending_qty - paid(l)
   const status = left > 0 ? __('{0} to go', [formatNumber(left)]) : __('complete')
@@ -334,10 +374,11 @@ function mergeLines(lines) {
   s.value.lines = s.value.lines.map((l) => byItem[l.po_item] || l)
 }
 
+// t.sticky: stays until the worker taps it (a scan the server refused)
 function showToast(t) {
   toast.value = t
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => (toast.value = null), t.error ? 6000 : 8000)
+  if (!t.sticky) toastTimer = setTimeout(() => (toast.value = null), t.error ? 6000 : 8000)
 }
 
 const queue = shallowRef(null)
@@ -387,18 +428,13 @@ function onScanInput(code) {
 
 /** The line a code belongs to, from what the phone already has: a barcode (with its unit) or the item code. */
 function findLocal(code) {
-  const upper = code.toUpperCase()
-  // a GS1 code carries the GTIN (in one of the forms a barcode is stored in) and the expiry date
-  const gs1 = parseGs1(code)
-  const codes = gs1 && gs1.gtin ? gtinCandidates(gs1.gtin) : [code]
-  const matches = []
-  for (const l of s.value.lines) {
-    const b = l.barcodes.find((x) => codes.includes(x.barcode))
-    if (b) matches.push({ line: l, uom: b.uom || l.stock_uom, expiry: gs1 ? gs1.expiry : null })
-    else if (!gs1 && l.item_code.toUpperCase() === upper) matches.push({ line: l, uom: null })
-  }
-  // the same item on two lines: the first one still open
-  return matches.find((m) => !isDone(m.line)) || matches[0] || null
+  return findLine(lines.value, code)
+}
+
+// an item with serial numbers is never counted here: say so at once, with the error buzz
+function refuseSerial(message) {
+  feedbackError()
+  showToast({ title: message, error: true, sticky: true })
 }
 
 // Scan, then quantity: open the item so the worker sees it and types how many; a wrong item is refused clearly.
@@ -415,7 +451,7 @@ async function openScanned(code) {
       showToast({ title: errorMessage(e), error: true })
       return
     }
-    if (r.status === 'line') hit = { line: s.value.lines.find((l) => l.po_item === r.po_item), uom: r.uom, expiry: r.expiry_date }
+    if (r.status === 'line') hit = { line: lines.value.find((l) => l.po_item === r.po_item), uom: r.uom, expiry: r.expiry_date }
     else if (r.status === 'not_on_order') {
       feedbackError()
       notOnOrder.value = { ...r, qty: 1 }
@@ -431,6 +467,8 @@ async function openScanned(code) {
     }
   }
   if (!hit || !hit.line) return
+  const seen = localScan(hit)
+  if (seen.refused) return refuseSerial(seen.refused)
   feedbackSuccess()
   openLine(hit.line, { checked: true, uom: hit.uom, expiry: hit.expiry || null })
 }
@@ -454,19 +492,50 @@ function onItemEntry({ item_code, uom, qty }) {
 }
 
 // Every scan goes into the queue at once: none is dropped while another is being sent.
+// A barcode the phone knows counts on screen right away, offline too; if the server refuses it later, the count
+// goes back and a message stays until the worker taps it.
 function onScan(code, qty = 1, extra = {}) {
   if (!s.value || !s.value.editable || !queue.value) return
-  queue.value.add({ ...scanBase(), barcode: code, qty, ...extra })
+  const local = {}
+  const hit = code ? findLocal(String(code).trim()) : null
+  const seen = localScan(hit, qty)
+  // the server refuses it too: not sent, not counted
+  if (seen.refused) return refuseSerial(seen.refused)
+  if (seen.optimistic) {
+    local.optimistic = seen.optimistic
+    lastScan.value = { po_item: hit.line.po_item, barcode: code, uom: hit.uom, conversion_factor: seen.conversion_factor }
+    feedbackSuccess()
+  }
+  queue.value.add({ ...scanBase(), barcode: code, qty, ...extra }, local)
+}
+
+/** One waiting entry in words, for the waiting list. */
+function describeEntry(q) {
+  const line = (id) => lines.value.find((l) => l.po_item === id)
+  if (q.method === 'receiving.set_line') {
+    const l = line(q.args.po_item)
+    return { title: l ? l.item_name : q.args.po_item, subtitle: __('Quantity typed: {0}', [formatNumber(q.args.received_qty)]) }
+  }
+  if (q.method === 'receiving.set_rejected') {
+    const l = line(q.args.po_item)
+    return { title: l ? l.item_name : q.args.po_item, subtitle: q.args.qty ? __('Damaged or rejected: {0}', [formatNumber(q.args.qty)]) : __('Damaged or rejected: none') }
+  }
+  if (q.undo_of) return { title: __('Undo a scan'), subtitle: '' }
+  const o = q._local && q._local.optimistic
+  const title = o ? o.item_name : q.item_code || q.barcode || ''
+  const what = q.report_not_on_order ? __('Not on this order') : __('Scan')
+  return { title, subtitle: `${what} · ${q.barcode || q.item_code || ''} × ${formatNumber(q.qty || 1)}` }
 }
 
 function undo(t) {
   if (queue.value) queue.value.add({ ...scanBase(), undo_of: t.undo })
 }
 
-async function onQueueResult({ result: r, lines, answer, error }, scan) {
+async function onQueueResult({ result: r, lines: serverLines, answer, error }, scan) {
   if (error) {
     feedbackError()
-    showToast({ title: errorMessage(error), error: true })
+    const o = scan._local && scan._local.optimistic
+    showToast({ title: errorMessage(error), subtitle: o ? __('Not counted: {0}', [o.item_name]) : '', error: true, sticky: true })
     if (scan.method) load() // the server refused the line typed offline: show what it has
     return
   }
@@ -474,22 +543,24 @@ async function onQueueResult({ result: r, lines, answer, error }, scan) {
     s.value = answer
     return
   }
-  mergeLines(lines)
+  mergeLines(serverLines)
   if (r.status === 'duplicate') return // a retry of a scan the server already counted
   if (scan.undo_of) {
-    showToast({ title: r.status === 'applied' ? __('Scan undone') : r.message, error: r.status !== 'applied' })
+    showToast({ title: r.status === 'applied' ? __('Scan undone') : r.message, error: r.status !== 'applied', sticky: r.status !== 'applied' })
     return
   }
   if (r.status === 'applied') {
-    const line = s.value.lines.find((l) => l.po_item === r.po_item)
+    const line = lines.value.find((l) => l.po_item === r.po_item)
     if (line && isIssue(line)) feedbackWarning()
-    else feedbackSuccess()
+    else if (!scan._local?.optimistic) feedbackSuccess() // a scan shown at once has beeped already
     const isCase = r.conversion_factor !== 1
     showToast({
       title: isCase ? __('Added {0} {1} of {2}', [formatNumber(r.qty), __(r.uom), r.item_name]) : __('Added {0}', [r.item_name]),
       subtitle: isCase
         ? __('1 {0} = {1} {2}', [__(r.uom), formatNumber(r.conversion_factor), __(line ? line.stock_uom : '')])
-        : __('{0} of {1}', [formatNumber(r.received_qty), formatNumber(line ? line.pending_qty : 0)]),
+        : !line || isBlind(line)
+          ? __('Counted {0}', [formatNumber(r.received_qty)])
+          : __('{0} of {1}', [formatNumber(r.received_qty), formatNumber(line.pending_qty)]),
       undo: r.client_uuid,
     })
     lastScan.value = { po_item: r.po_item, barcode: scan.barcode || scan.item_code, uom: r.uom, conversion_factor: r.conversion_factor }
@@ -509,7 +580,8 @@ async function onQueueResult({ result: r, lines, answer, error }, scan) {
     unknownBarcode.value = scan.barcode
   } else {
     feedbackError()
-    showToast({ title: r.message, error: true })
+    const o = scan._local && scan._local.optimistic
+    showToast({ title: r.message, subtitle: o ? __('Not counted: {0}', [o.item_name]) : '', error: true, sticky: true })
   }
 }
 
@@ -522,19 +594,24 @@ function closeLine() {
   if (route.name === 'ReceiveLine') router.replace({ name: 'Receive', params: { session: props.session } })
 }
 
-// saved on the phone without a connection: shown at once, sent when the connection is back
-function onLineQueued(args) {
+// saved on the phone without a connection: shown at once, sent in order when the connection is back
+// calls: [{ method, args }]; photoLeft: a photo of damaged goods that was not kept (it needs a connection)
+function onLineQueued(calls, { photoLeft = false } = {}) {
   if (!queue.value) return
-  queue.value.add({ method: 'receiving.set_line', client_uuid: uuid4(), args })
-  const line = s.value.lines.find((l) => l.po_item === args.po_item)
-  if (line) {
-    line.received_qty = args.received_qty
-    if (args.free_qty !== undefined) line.free_qty = args.free_qty
-    if (args.batches) line.batches = args.batches
-    line.needs_expiry = !!(line.has_batch_no && line.received_qty && Math.abs((line.batches || []).reduce((t, b) => t + b.qty, 0) - line.received_qty) > 1e-6)
+  for (const c of calls) {
+    queue.value.add({ method: c.method, client_uuid: uuid4(), args: c.args })
+    const line = s.value.lines.find((l) => l.po_item === c.args.po_item)
+    if (line) applyQueuedCall(line, c)
   }
-  feedbackSuccess()
-  showToast({ title: __('Saved on this phone'), subtitle: __('It is sent when the connection is back.') })
+  if (photoLeft) feedbackWarning()
+  else feedbackSuccess()
+  showToast({
+    title: __('Saved on this phone'),
+    subtitle: photoLeft
+      ? __('It is sent when the connection is back. The photo needs a connection: add it again then.')
+      : __('It is sent when the connection is back.'),
+    sticky: photoLeft,
+  })
   closeLine()
 }
 
@@ -571,7 +648,9 @@ const setOnline = () => {
   if (online.value && queue.value) queue.value.flush()
 }
 watch(() => props.session, load)
-watch(s, (v) => v && writeCache(`session_${v.name}`, v), { deep: true })
+// the whole shipment is saved for offline use at most once a second, not on every change
+const cache = cacheWriter()
+watch(s, (v) => v && cache.write(`session_${v.name}`, v), { deep: true })
 onMounted(() => {
   window.addEventListener('online', setOnline)
   window.addEventListener('offline', setOnline)
@@ -581,6 +660,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', setOnline)
   window.removeEventListener('offline', setOnline)
   clearTimeout(toastTimer)
+  cache.flush()
   if (queue.value) queue.value.stop()
 })
 </script>

@@ -44,6 +44,9 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
   shipment, the worker reports it for the supervisor.
 - **Unknown barcodes and items that do not match their photo** are reported with a picture.
 - **Supplier offers** (a setting): enter how many of the received units were free.
+- **Damaged and rejected goods** (a setting): how many, why and a photo; they go to a quarantine warehouse.
+- **Blind receiving** (optional, per supplier too): the worker counts what arrived without seeing the order.
+- **Sent back** shipments show in red with the supervisor's note; the screen stays on while receiving or counting.
 - **Supplier invoice:** the invoice number (required, a setting) and photos or a PDF of the invoice.
 - **Works offline.** The app opens without a connection; scans and quantities wait on the phone and are sent in
   order when it is back. Each scan carries an ID, so a retry never counts twice.
@@ -51,12 +54,22 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 **Stock counts**
 - **Full or cycle counts** of a warehouse, an item group, a brand, chosen items, items due by **ABC class**, or
   problem items, split into **zones** with one counter each.
-- **Blind**: the phone never shows the system quantity. Batch items are counted per batch.
+- **Blind**: the phone never shows the system quantity, nor does Desk to a supervisor who counts. Batch items are
+  counted per batch.
 - Differences outside tolerance are **recounted by someone else**; the supervisor **test-counts** a sample, and a
   test count that changes a quantity is approved by a second person.
 - Optional **stock freeze** during the count, lifted on approval or after a maximum time.
 - Approval creates a **Stock Reconciliation** with a reason for every difference. An **accuracy report** per
   warehouse, ABC class and month.
+
+**Returns to suppliers**
+- Rejected, expired, near-expiry and damaged goods go back from the phone, traced to the receipts they came on;
+  approval creates Purchase Receipt returns, and a draft debit note for what was already invoiced.
+
+**Transfers between warehouses**
+- Scanned onto the truck at one branch and again on arrival at the other, blind; each end's supervisor approves.
+  ERPNext's in-transit flow: one Stock Entry into transit, one out of it, with shortages lost in transit or sent
+  back, damaged units to the rejected goods warehouse. Can start from a Material Request.
 
 **In Desk (supervisor)**
 - **Receipt review:** summary, every line with its status, the invoice, and decision cards.
@@ -65,9 +78,16 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - **Approve** creates the Purchase Receipt as a draft, or submits it. Batches, the invoice files and the invoice
   number go with it, and on to the Purchase Invoice.
 - **Today's Shipments:** one click approves a shipment that matches its order exactly.
+- **Review on the phone:** supervisors review, decide, send back and approve from the phone too, with the same
+  rules as Desk.
+- **Dashboard:** a supplier scorecard and receiving, counting and operations figures for managers, filtered by
+  period, warehouse, supplier and company.
 - **Locked down:** records change only through hasr's checks, never by editing them directly; uploads are checked.
 - **Separation of duties:** approver roles are a setting, nobody approves what they received, and every line is
   checked against the user's warehouses.
+- **Activity log:** every change made through hasr, on the phone, in Desk or by a scheduled job, is recorded:
+  who, when, from which phone, on which shipment or count, and whether it was done, refused or failed. Nobody
+  can edit it.
 
 **In ERPNext**
 - Purchase Receipts keep the order's unit and link to the order; one row per batch.

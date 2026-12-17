@@ -58,11 +58,12 @@ def get_or_create_free_item_rule(
 
 
 def make_free_row(pr, template_row, free_stock_qty: float, rule: str):
-	"""A free row next to the paid one: same item and warehouse, price 0, in the stock unit, not linked to the
-	purchase order (ERPNext counts only what was paid for against the order). The cost of the paid row is spread
-	over all units in the moving average."""
+	"""A free row next to the paid one: same item and warehouse, price 0, in the stock unit, not linked to a line
+	of the purchase order (ERPNext counts only what was paid for against the order). It keeps the order itself, so
+	Buying Settings "Purchase Order Required" is met. The cost of the paid row is spread over all units in the
+	moving average."""
 	data = frappe._dict(template_row.as_dict(no_default_fields=True))
-	for field in ("purchase_order", "purchase_order_item", "material_request", "material_request_item"):
+	for field in ("purchase_order_item", "material_request", "material_request_item"):
 		if field in data:
 			data[field] = None
 	row = pr.append("items", data)

@@ -3,6 +3,7 @@
 import frappe
 
 from hasr import counting
+from hasr.activity import logged
 from hasr.api import parse_json_arg, retry_on_conflict
 from hasr.permissions import require_approver, require_counter, require_supervisor
 
@@ -28,6 +29,7 @@ def identify(session, code):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def set_count(session, item_code, qty, batch_no=None, client_uuid=None, counted_at=None):
 	require_counter()
@@ -35,6 +37,7 @@ def set_count(session, item_code, qty, batch_no=None, client_uuid=None, counted_
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def hand_over(session):
 	require_counter()
@@ -51,6 +54,7 @@ def review(session):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def start(session):
 	require_supervisor()
@@ -58,6 +62,7 @@ def start(session):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def close_counting(session):
 	require_supervisor()
@@ -65,6 +70,7 @@ def close_counting(session):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def assign_recount(session, user):
 	require_supervisor()
@@ -73,6 +79,7 @@ def assign_recount(session, user):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def set_test_count(session, line, qty):
 	require_supervisor()
@@ -80,6 +87,7 @@ def set_test_count(session, line, qty):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def finish_review(session):
 	require_supervisor()
@@ -87,6 +95,7 @@ def finish_review(session):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def set_reasons(session, reasons):
 	require_supervisor()
@@ -94,6 +103,7 @@ def set_reasons(session, reasons):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def approve(session, submit=0):
 	require_approver()
@@ -101,6 +111,7 @@ def approve(session, submit=0):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def cancel(session):
 	require_supervisor()
@@ -108,6 +119,7 @@ def cancel(session):
 
 
 @frappe.whitelist(methods=["POST"])
+@logged("Count", doctype="Hasr Count Session")
 @retry_on_conflict("Hasr Count Session")
 def release_freeze(session):
 	require_supervisor()

@@ -1,5 +1,87 @@
 # Changelog
 
+## Unreleased
+
+### Dashboard
+- **Hasr Dashboard** (`/app/hasr-dashboard`) is a Frappe workspace like ERPNext's own dashboards: 10 Number Cards
+  and 11 Dashboard Charts for receiving (shipments, waiting now, hours to approve, exact lines, sent back; shipment
+  status, waiting time, how lines arrived, problems, rejected goods by reason, day by day) and stock counts
+  (accuracy, recounts, value of differences; accuracy by day and ABC class, differences by reason, gains and losses
+  by warehouse). Each chart filters by period, warehouse, supplier and company; warehouse permissions apply.
+- It explains itself: a paragraph beside every chart (what it shows, how it is counted, how to read it) and under
+  every row of cards (what each number means, higher or lower is better), all in Arabic too.
+- New reports: **Hasr Supplier Scorecard** (fill rate, on time, rejected, over-receipts, reports, missing invoice
+  numbers, time to approval, score), **Hasr Receiving Problem Items**, **Hasr Count Differences by Item** and
+  **Hasr Scans per Worker**, each explaining its columns. The **Scorecard** button on a Supplier opens the report.
+
+### Transfers between warehouses
+- A **Transfer** tab on the phone with *To send* and *On the way to us*. The sending branch scans what goes on the
+  truck (batch from the GS1 code or chosen from the shelf, limited to what is there), records the driver, plate and
+  an optional seal number and photo; its supervisor approves and the goods move into the company's in-transit
+  warehouse. The receiving branch scans what arrived without seeing what was sent, damaged units with a reason and
+  a photo; its supervisor sees sent against received and decides each difference (lost in transit, back to the
+  source; extra units not booked or taken from the source). Optionally started from a Material Request.
+- Neither approval by the person who did the work; the receipt not by the dispatcher either. Warehouse
+  permissions, count freezes, the offline queue and the activity log (area Transfers) at both ends.
+
+### Returns to suppliers
+- A **Return** tab on the phone: rejected goods, expired and near-expiry batches and damaged goods go back to one
+  supplier from one warehouse, limited to what is on the shelf and was bought from that supplier, traced to the
+  receipts they came on. Driver, vehicle plate and a photo of the signed paper at handover; works offline.
+- Approval in Desk creates Purchase Receipt returns (one per original receipt, drafts or submitted); goods
+  already invoiced get a draft debit note when the return is submitted, or a clear note that one is needed.
+- Hasr Settings → Near Expiry (days).
+
+### Receiving
+- **Damaged and rejected goods:** with a Rejected Goods Warehouse set in Hasr Settings, the worker records how
+  many units are refused, why and a photo; approval receives them into that warehouse.
+- **Close the rest of the order** when the supplier will not send it: done when the Purchase Receipt is submitted.
+- Serial-numbered items are refused clearly instead of failing in ERPNext later.
+- The phone records rejected units (quantity, reason, note, photo) and marks serial items.
+- Desk shows "does not match" reports with their photo, to decide them there.
+- **Blind receiving (optional):** Hasr Settings → Blind Receiving, off by default, with a per-supplier choice.
+  The worker's phone gets no ordered quantities and no over-receipt warnings; the supervisor reviews as before.
+  Fixed when the shipment starts.
+- A shipment the supervisor sent back shows as a red *Sent back – fix it* on the home screen, with the note at
+  the top of the shipment.
+- The screen stays on while a shipment or a count zone is open.
+- Arabic: the rejected-goods step's button reads "تم" (no longer "مكتمل", the filter's word); "Send back" and the
+  send-back question use "العادّ" like the rest of the app.
+- **Supervisor review on the phone:** shipments waiting for approval, the full review with photos, every
+  decision, send back with a note and approve, through the same API as Desk. Nothing is queued offline.
+
+### Fixes
+- Capping an over-received line takes the excess off its nearest expiry date first, so approval is no longer
+  blocked by expiry dates that add up to more than is received.
+- "2,5" is refused instead of being read as 25; Arabic-Indic digits are accepted.
+- A count sent twice at the same moment is a duplicate, not a database error; 0.9999999 of a box is one box.
+- A scan that fails no longer leaves its expiry-date change on the line. Barcode parsing on the phone and the
+  server follows the same test cases.
+- A count's Stock Reconciliation submitted later posts the balance of that moment, and no longer re-prices the
+  stock at an old rate.
+- Free goods work with Buying Settings "Purchase Order Required".
+- Queued scans are kept, not lost, when the sign-in expires or the server restarts; sound on iPhone; signing
+  out offline no longer stops the app from opening.
+
+### Security
+- A draft stock count cannot hold counts planted before it starts.
+- A supervisor who counts in a count sees it blind while it is open.
+- An approver who adds an item to the order does not approve that shipment; purchase prices stay off the phone.
+
+### Phone app
+- Instant beep when a known barcode is scanned, offline too; a list of what waits to be sent with "Send now";
+  camera light; larger buttons for gloves.
+
+### Activity log
+- Every change made through hasr is recorded in **Hasr Activity Log**: receiving, stock counts, scans sent from
+  the phone and the scheduled jobs (expired freezes, ABC classes). Each record has the user, the phone, the IP
+  address, the shipment or count, its purchase order or warehouse, how long it took and whether it was done,
+  refused or failed.
+- A refused or failed action changes nothing, and its record is kept, so a supervisor sees what was tried.
+- Photos and invoice files are never copied into the log. Nobody can edit the log by hand; Log Settings clears
+  records after a year by default.
+- An **Activity** button on shipments and stock counts in Desk.
+
 ## 1.0.0 — 2026-11-10
 
 First public release. Works on ERPNext v15 and v16, in English and Arabic.

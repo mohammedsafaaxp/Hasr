@@ -72,6 +72,38 @@ def counted_by_users(doc) -> set[str]:
 	} | {l.recount_by for l in doc.lines if l.recount_by}
 
 
+OPEN_STATUSES = ("Counting", "Recount", "Pending Approval")
+# what a counter must not see while the count is open: the system's numbers, and what others counted
+BLIND_LINE_FIELDS = (
+	"system_qty", "count_1_qty", "count_2_qty", "test_count_qty", "final_qty", "variance_qty", "variance_value",
+	"within_tolerance", "tolerance_pct", "valuation_rate",
+)
+
+
+def is_blind_to(doc, user=None) -> bool:
+	"""A supervisor who counts or recounts in this count sees it like a counter while it is open: blind."""
+	user = user or frappe.session.user
+	return doc.status in OPEN_STATUSES and user in counted_by_users(doc)
+
+
+def mask_lines(doc):
+	for line in doc.lines:
+		for field in BLIND_LINE_FIELDS:
+			line.set(field, None)
+
+
+def count_query_conditions(user=None):
+	"""Desk lists and reports (child-table columns included) leave out open counts the user counts in, so their
+	system quantities cannot be read there; the count's form and review are masked for them instead."""
+	user = frappe.db.escape(user or frappe.session.user)
+	statuses = ", ".join(frappe.db.escape(s) for s in OPEN_STATUSES)
+	return f"""not (`tabHasr Count Session`.status in ({statuses}) and (
+		exists (select 1 from `tabHasr Count Zone` z where z.parent = `tabHasr Count Session`.name
+			and z.parenttype = 'Hasr Count Session' and z.counter = {user})
+		or exists (select 1 from `tabHasr Count Line` l where l.parent = `tabHasr Count Session`.name
+			and l.parenttype = 'Hasr Count Session' and l.recount_by = {user})))"""
+
+
 def deciding_test_counters(doc) -> set[str]:
 	"""Supervisors whose test count replaced what the counters counted: they set a final quantity themselves."""
 	decided = {
@@ -135,7 +167,8 @@ def scope_items(doc) -> list[str]:
 		items = problem_items(wh)
 	else:
 		frappe.throw(_("Choose what to count."))
-	stock = set(erp_count.stock_items({"name": ["in", list(items) or [""]]}))
+	# serial-numbered items are counted in ERPNext, by serial number (hasr does not take serial numbers yet)
+	stock = set(erp_count.stock_items({"name": ["in", list(items) or [""]], "has_serial_no": 0}))
 	return sorted(i for i in dict.fromkeys(items) if i in stock)
 
 
@@ -242,6 +275,7 @@ def start(name):
 		roles = set(frappe.get_roles(z.counter))
 		if not roles & {"Hasr Counter", "Hasr Supervisor", "System Manager"}:
 			frappe.throw(_("{0} needs the Hasr Counter role to count.").format(z.counter))
+	doc.clear_system_fields()  # counting starts from nothing, whatever the draft held
 	build_lines(doc)
 	if not doc.lines:
 		frappe.throw(_("Nothing to count: no stock items match this scope in {0}.").format(doc.warehouse))
@@ -463,7 +497,15 @@ def approve(name, submit=False):
 	save(doc)
 	mark_counted(doc)
 	if differences and cint(submit):
-		erp_count.submit_stock_reconciliation(doc.stock_reconciliation)  # releases the freeze (hooks)
+		sr = erp_count.submit_stock_reconciliation(doc.stock_reconciliation)  # releases the freeze (hooks)
+		if sr.docstatus == 0:
+			# ERPNext posts a large reconciliation in the background; the freeze lasts until it is posted
+			frappe.msgprint(
+				_("Stock Reconciliation {0} is being posted in the background. The freeze ends when it is posted.").format(
+					sr.name
+				),
+				alert=True,
+			)
 	elif not differences:
 		release_freeze(doc.name)
 	return doc
@@ -480,16 +522,18 @@ def reconciliation_rows(doc, lines) -> list[dict]:
 					line.item_name or line.item_code
 				)
 			)
-		rows.append(
-			{"item_code": line.item_code, "batch_no": line.batch_no, "qty": max(qty, 0.0), "valuation_rate": line.valuation_rate}
-		)
+		# no rate: ERPNext keeps what the stock (or the batch) is worth now; a count corrects quantities only
+		rows.append({"item_code": line.item_code, "batch_no": line.batch_no, "qty": max(qty, 0.0)})
 	return rows
 
 
 def refresh_reconciliation(sr, method=None):
-	"""Stock Reconciliation before_validate: a draft made by a count keeps balance now + counted difference."""
-	if sr.docstatus != 0 or not sr.name or sr.is_new():
+	"""Stock Reconciliation before_validate: a draft made by a count keeps balance now + counted difference,
+	also when it is submitted later (Frappe sets docstatus 1 before before_validate on submit)."""
+	if not sr.name or sr.is_new() or sr.docstatus == 2:
 		return
+	if sr.docstatus == 1 and frappe.db.get_value("Stock Reconciliation", sr.name, "docstatus") != 0:
+		return  # already posted
 	name = frappe.db.get_value(COUNT, {"stock_reconciliation": sr.name}, "name")
 	if not name:
 		return
@@ -499,8 +543,8 @@ def refresh_reconciliation(sr, method=None):
 		line = variance.get(key(row.item_code, row.batch_no))
 		if line:
 			row.qty = max(current_balance(doc, line) + flt(line.variance_qty), 0.0)
-			if flt(line.valuation_rate):
-				row.valuation_rate = line.valuation_rate  # a count corrects quantities, never what stock is worth
+			# a count corrects quantities, never what stock is worth: ERPNext takes the rate of now (the batch's own)
+			row.valuation_rate = None
 
 
 def reconciliation_done(sr, method=None):
@@ -546,9 +590,13 @@ def cancel(name):
 
 
 def review(name):
-	"""What the supervisor sees in Desk; quantities included."""
+	"""What the supervisor sees in Desk; quantities included, unless they count in this count (then it is blind
+	for them until it is approved)."""
 	doc = get_count_doc(name)
 	check_count_supervisor(doc)
+	blind = is_blind_to(doc)
+	if blind:
+		mask_lines(doc)
 	lines = doc.lines
 	differences = [l for l in lines if abs(flt(l.variance_qty)) > EPSILON]
 	return {
@@ -574,7 +622,7 @@ def review(name):
 			"unassigned_recount": len([l for l in lines if l.needs_recount and not l.recount_by]),
 			"test_sample": len([l for l in lines if l.test_sample]),
 			"test_counted": len([l for l in lines if l.test_counted]),
-			"differences": len(differences),
+			"differences": None if blind else len(differences),
 			"missing_reasons": len([l for l in differences if not l.reason]),
 			"variance_value": sum(flt(l.variance_value) for l in differences),
 			"gain_value": sum(flt(l.variance_value) for l in differences if flt(l.variance_value) > 0),
@@ -588,21 +636,21 @@ def review(name):
 				"batch_no": l.batch_no,
 				"stock_uom": l.stock_uom,
 				"abc_class": l.abc_class,
-				"system_qty": flt(l.system_qty),
-				"count_1_qty": flt(l.count_1_qty),
+				"system_qty": None if blind else flt(l.system_qty),
+				"count_1_qty": None if blind else flt(l.count_1_qty),
 				"counted": l.counted,
 				"needs_recount": l.needs_recount,
 				"recount_by": l.recount_by,
-				"count_2_qty": flt(l.count_2_qty),
+				"count_2_qty": None if blind else flt(l.count_2_qty),
 				"recounted": l.recounted,
 				"test_sample": l.test_sample,
-				"test_count_qty": flt(l.test_count_qty),
+				"test_count_qty": None if blind else flt(l.test_count_qty),
 				"test_counted": l.test_counted,
-				"final_qty": flt(l.final_qty),
-				"variance_qty": flt(l.variance_qty),
-				"variance_value": flt(l.variance_value),
+				"final_qty": None if blind else flt(l.final_qty),
+				"variance_qty": None if blind else flt(l.variance_qty),
+				"variance_value": None if blind else flt(l.variance_value),
 				"within_tolerance": l.within_tolerance,
-				"tolerance_pct": flt(l.tolerance_pct),
+				"tolerance_pct": None if blind else flt(l.tolerance_pct),
 				"reason": l.reason,
 				"reason_note": l.reason_note,
 				"added_by_counter": l.added_by_counter,
@@ -610,6 +658,7 @@ def review(name):
 			for l in lines
 		],
 		"reasons": list(REASONS),
+		"blind": blind,
 		"approval_block_reason": approval_block_reason(doc),
 		"currency": frappe.get_cached_value("Company", doc.company, "default_currency") if doc.company else None,
 	}
@@ -769,6 +818,8 @@ def identify(name, code):
 		return {"status": "unknown", "barcode": code, "message": _("Barcode {0} is not linked to any item.").format(code)}
 	if resolved.disabled:
 		return {"status": "rejected", "message": _("Item {0} is disabled.").format(resolved.item_code)}
+	if frappe.get_cached_value("Item", resolved.item_code, "has_serial_no"):
+		return {"status": "rejected", "message": _("{0} has serial numbers. Count it in ERPNext, not in hasr.").format(resolved.item_name)}
 	in_count = any(l.item_code == resolved.item_code for l in doc.lines)
 	if not in_count and not (doc.scope_type == "Warehouse" and doc.status == "Counting"):
 		return {
@@ -801,15 +852,22 @@ def set_count(name, item_code, qty, batch_no=None, client_uuid=None, counted_at=
 		return {"status": "duplicate", "client_uuid": uuid}
 
 	doc = get_counter_doc(name, for_update=True)
+	if uuid and frappe.db.exists("Hasr Scan", {"client_uuid": uuid}):
+		# the same count sent twice at once: the second waited for the lock and finds the first's record
+		return {"status": "duplicate", "client_uuid": uuid}
 	user = frappe.session.user
 	round_ = current_round(doc)
 	zone = my_zone(doc, user) if round_ == "Count" else None
 	if zone and zone.handed_over:
 		frappe.throw(_("You handed over zone {0}; it can no longer be changed.").format(zone.zone_name))
 	qty = parse_qty(qty)
-	item = frappe.db.get_value("Item", item_code, ["item_name", "has_batch_no", "is_stock_item", "disabled"], as_dict=True)
+	item = frappe.db.get_value(
+		"Item", item_code, ["item_name", "has_batch_no", "has_serial_no", "is_stock_item", "disabled"], as_dict=True
+	)
 	if not item or not item.is_stock_item:
 		frappe.throw(_("Item {0} not found.").format(item_code))
+	if item.has_serial_no:
+		frappe.throw(_("{0} has serial numbers. Count it in ERPNext, not in hasr.").format(item.item_name))
 	check_whole_units(item_code, item.item_name, qty)
 	batch_no = (batch_no or "").strip() or None
 	if item.has_batch_no and not batch_no:

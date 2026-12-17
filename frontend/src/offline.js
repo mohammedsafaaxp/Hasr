@@ -36,6 +36,40 @@ export async function cachedApi(key, method, args) {
   }
 }
 
+/**
+ * Make room when the phone's storage is full. 'pages' removes the saved copies of pages (they come back from the
+ * server); 'all' also removes the saved translations. Queued scans are never removed here.
+ */
+export function evictCache(level = 'pages') {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIX) && (level === 'all' || !k.startsWith(PREFIX + 'tr_')))
+      .forEach((k) => localStorage.removeItem(k))
+  } catch (e) {
+    /* nothing stored */
+  }
+}
+
+/**
+ * writeCache for something that changes often (a whole shipment while scanning): saved at most once a second,
+ * not on every change. Call flush() before leaving the page.
+ */
+export function cacheWriter(wait = 1000) {
+  let timer = null
+  let next = null
+  function flush() {
+    clearTimeout(timer)
+    timer = null
+    if (next) writeCache(next.key, next.data)
+    next = null
+  }
+  function write(key, data) {
+    next = { key, data }
+    if (!timer) timer = setTimeout(flush, wait)
+  }
+  return { write, flush }
+}
+
 export function clearCache() {
   try {
     Object.keys(localStorage)
@@ -75,6 +109,8 @@ export function registerServiceWorker() {
         () => import('./pages/ItemDetails.vue'),
         () => import('./pages/CountList.vue'),
         () => import('./pages/Count.vue'),
+        () => import('./pages/ReviewList.vue'),
+        () => import('./pages/Review.vue'),
       ])
         page().catch(() => {})
     })

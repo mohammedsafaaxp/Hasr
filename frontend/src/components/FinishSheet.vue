@@ -9,14 +9,19 @@
         <IconButton :label="__('Close')" @click="$emit('update:open', false)"><LucideX class="size-5" /></IconButton>
       </div>
 
-      <div class="divide-y divide-hasr-line rounded-tile border border-hasr-line">
+      <!-- blind receiving: the worker does not know what was ordered, only what they counted -->
+      <div v-if="counts.blind" class="divide-y divide-hasr-line rounded-tile border border-hasr-line">
+        <div class="flex justify-between p-3"><span>{{ __('Counted') }}</span><b class="tabular text-hasr-success">{{ counts.counted }}</b></div>
+        <div class="flex justify-between p-3"><span>{{ __('Not counted yet') }}</span><b class="tabular text-hasr-muted">{{ counts.none }}</b></div>
+      </div>
+      <div v-else class="divide-y divide-hasr-line rounded-tile border border-hasr-line">
         <div class="flex justify-between p-3"><span>{{ __('Arrived in full') }}</span><b class="tabular text-hasr-success">{{ counts.full }}</b></div>
         <div class="flex justify-between p-3"><span>{{ __('Arrived in part') }}</span><b class="tabular">{{ counts.partial }}</b></div>
         <div class="flex justify-between p-3"><span>{{ __('Not in this shipment') }}</span><b class="tabular text-hasr-muted">{{ counts.none }}</b></div>
       </div>
 
-      <template v-if="counts.partial || counts.none">
-        <p class="text-sm text-hasr-secondary">{{ __('What about the rest?') }}</p>
+      <template v-if="askRest">
+        <p class="text-sm text-hasr-secondary">{{ counts.blind ? __('If part of the order did not arrive:') : __('What about the rest?') }}</p>
         <label
           v-for="option in options"
           :key="option.value"
@@ -78,6 +83,7 @@ import IconButton from './IconButton.vue'
 import InvoiceFiles from './InvoiceFiles.vue'
 import { api, errorMessage } from '../api'
 import { __ } from '../i18n'
+import { finishCounts } from '../lines'
 
 const props = defineProps({ open: Boolean, session: Object })
 const emit = defineEmits(['update:open', 'finished'])
@@ -92,16 +98,9 @@ const options = computed(() => [
   { value: 'Supplier will not send', label: __('The supplier will not send the rest'), help: __('The supervisor decides whether to close the order') },
 ])
 
-const counts = computed(() => {
-  const c = { full: 0, partial: 0, none: 0 }
-  for (const l of props.session.lines) {
-    const got = l.received_qty - (l.free_qty || 0)
-    if (got >= l.pending_qty) c.full++
-    else if (got > 0) c.partial++
-    else c.none++
-  }
-  return c
-})
+const counts = computed(() => finishCounts(props.session.lines))
+// blind: whether anything is missing is the supervisor's to see, so the worker is always asked
+const askRest = computed(() => counts.value.blind || counts.value.partial || counts.value.none)
 
 watch(
   () => props.open,
@@ -122,7 +121,7 @@ async function finish() {
       session: props.session.name,
       supplier_delivery_note: deliveryNote.value,
       supplier_invoice_no: invoiceNo.value,
-      remaining_expected: counts.value.partial || counts.value.none ? remaining.value : null,
+      remaining_expected: askRest.value ? remaining.value : null,
     })
     emit('finished', session)
   } catch (e) {

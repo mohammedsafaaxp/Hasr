@@ -15,13 +15,16 @@
           {{ line.needs_expiry ? __('Expiry date needed') : __('Expiry entered') }}
         </Pill>
       </div>
-      <p class="tabular text-[15px]">
+      <p v-if="isBlind(line)" class="tabular text-[15px]">
+        <b>{{ formatNumber(line.received_qty) }}</b> {{ __(line.stock_uom) }}
+      </p>
+      <p v-else class="tabular text-[15px]">
         <b>{{ formatNumber(line.received_qty) }}</b> / {{ formatNumber(line.pending_qty) }} {{ __(line.stock_uom) }}
       </p>
       <button
         v-if="editable"
         type="button"
-        class="inline-flex h-10 items-center gap-1.5 rounded-hasr bg-hasr-warning-bg px-3 text-[14px] font-medium text-hasr-warning"
+        class="inline-flex h-12 items-center gap-1.5 rounded-hasr bg-hasr-warning-bg px-3 text-[14px] font-medium text-hasr-warning"
         @click="$emit('mismatch')"
       >
         <LucideScanSearch class="size-4" />{{ __('Does not match?') }}
@@ -35,6 +38,7 @@ import ItemThumb from './ItemThumb.vue'
 import Pill from './Pill.vue'
 import { formatNumber } from '../i18n'
 import { conversionText } from '../uom'
+import { isBlind } from '../lines'
 
 defineProps({ line: Object, scan: Object, editable: Boolean })
 defineEmits(['zoom', 'mismatch'])

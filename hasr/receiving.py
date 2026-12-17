@@ -192,6 +192,8 @@ def start_session(purchase_order):
 			"shipment_no": shipment_no,
 			"received_by": frappe.session.user,
 			"started_at": now_datetime(),
+			# fixed for the whole shipment: changing the setting later does not flip a shipment being received
+			"blind": blind_for_supplier(po.supplier),
 			"lines": lines,
 		}
 	)
@@ -204,6 +206,47 @@ def start_session(purchase_order):
 			title=_("Session already open"),
 		)
 	return doc
+
+
+# ---------------------------------------------------------------- blind receiving
+
+SUPPLIER_BLIND_FIELD = "hasr_blind_receiving"
+# what the worker must not see on a blind shipment: what was ordered, and so whether it is over or short
+BLIND_LINE_FIELDS = ("ordered_qty", "already_received_qty", "pending_qty", "allowed_qty", "over_allowance_state")
+# a blind shipment stays blind to its worker until it is approved or cancelled
+BLIND_STATUSES = ("Open", "Sent Back", "Pending Approval")
+
+
+def blind_for_supplier(supplier) -> int:
+	"""Blind receiving for a new shipment: the supplier's choice, else Hasr Settings (off by default)."""
+	choice = frappe.db.get_value("Supplier", supplier, SUPPLIER_BLIND_FIELD) if supplier else None
+	if choice == "Blind":
+		return 1
+	if choice == "Not blind":
+		return 0
+	return cint(frappe.get_cached_doc("Hasr Settings").get("blind_receiving"))
+
+
+def is_blind_to(doc, user=None) -> bool:
+	"""The worker who receives a blind shipment does not see the ordered quantities while it is open or waiting
+	for approval, even a supervisor receiving it themselves (they cannot approve it). Everyone else sees them."""
+	user = user or frappe.session.user
+	return bool(cint(doc.get("blind")) and doc.received_by == user and doc.status in BLIND_STATUSES)
+
+
+def mask_line(line: dict) -> dict:
+	for field in BLIND_LINE_FIELDS:
+		line[field] = None
+	return line
+
+
+def receiving_query_conditions(user=None):
+	"""Desk lists and reports (child-table columns included) leave out the blind shipments the user is receiving,
+	so the ordered quantities cannot be read there; the shipment's form and review are masked for them instead."""
+	user = frappe.db.escape(user or frappe.session.user)
+	statuses = ", ".join(frappe.db.escape(s) for s in BLIND_STATUSES)
+	return f"""not (`tabHasr Receiving Session`.blind = 1 and `tabHasr Receiving Session`.received_by = {user}
+		and `tabHasr Receiving Session`.status in ({statuses}))"""
 
 
 def get_session_doc(name, for_update=False):
@@ -296,6 +339,11 @@ def session_payload(doc):
 				"allowed_qty": flt(l.allowed_qty),
 				"received_qty": flt(l.received_qty),
 				"free_qty": flt(l.free_qty),
+				"rejected_qty": flt(l.rejected_qty),
+				"rejected_reason": l.rejected_reason,
+				"rejected_note": l.rejected_note,
+				"rejected_photo": l.rejected_photo,
+				"is_serial": is_serial_item(l.item_code),
 				"over_allowance_state": l.over_allowance_state,
 			}
 		)
@@ -314,11 +362,16 @@ def session_payload(doc):
 				stock_uom=item.get("stock_uom"),
 				has_batch_no=item.get("has_batch_no"),
 				image=item.get("image"),
-				suggested_rate=erp.suggested_purchase_rate(doc.purchase_order, u.item_code),
 			)
+			if is_supervisor():  # purchase prices are not for the phone
+				u.suggested_rate = erp.suggested_purchase_rate(doc.purchase_order, u.item_code)
+	blind = is_blind_to(doc)
+	if blind:
+		lines = [mask_line(l) for l in lines]
 	po = erp.get_purchase_order(doc.purchase_order) or {}
 	return {
 		"name": doc.name,
+		"blind": blind,
 		"purchase_order": doc.purchase_order,
 		"supplier": doc.supplier,
 		"supplier_name": po.get("supplier_name") or doc.supplier,
@@ -340,9 +393,13 @@ def session_payload(doc):
 		"unknown_barcodes": unknown,
 		"invoices": get_invoices(doc.name),
 		"approval_block_reason": approval_block_reason(doc),
+		"approve_block_reason": approve_block_reason(doc),
 		"mismatches": get_mismatches(doc.name),
 		"expiry_warning_pct": flt(frappe.get_cached_doc("Hasr Settings").expiry_warning_pct),
 		"free_qty_enabled": free_qty_enabled(),
+		"rejected_enabled": rejected_enabled(),
+		"rejection_reasons": list(REJECTION_REASONS),
+		"close_rest_of_order": doc.close_rest_of_order,
 	}
 
 
@@ -360,6 +417,60 @@ def _line_uoms(item_code, stock_uom):
 
 def free_qty_enabled() -> bool:
 	return bool(cint(frappe.get_cached_doc("Hasr Settings").enable_free_qty))
+
+
+REJECTION_REASONS = ("Damaged", "Expired or short shelf life", "Wrong temperature", "Other")
+
+
+def rejected_enabled() -> bool:
+	"""Rejected goods are recorded once Hasr Settings names the warehouse they go to."""
+	return bool(frappe.get_cached_doc("Hasr Settings").rejected_warehouse)
+
+
+def set_rejected(session, po_item, qty, reason=None, note=None, photo=None):
+	"""Of what arrived on a line, how much is damaged or refused (stock unit), why, and a photo. It stays part of
+	what was received from the supplier, and goes to the rejected goods warehouse instead of good stock."""
+	doc = get_editable_session(session)
+	line = doc.get_line(po_item)
+	if not rejected_enabled():
+		frappe.throw(_("Set the Rejected Goods Warehouse in Hasr Settings to record rejected goods."))
+	qty = parse_qty(qty)
+	doc.recompute_line(line)
+	if qty > paid_qty(line) + EPSILON:
+		frappe.throw(_("The rejected quantity cannot be more than what was received."))
+	if qty and reason not in REJECTION_REASONS:
+		frappe.throw(_("Choose why the goods are rejected."))
+	issue = whole_unit_issue(frappe._dict(line.as_dict(), received_qty=qty, free_qty=0)) if qty else None
+	if issue:
+		frappe.throw(issue)
+	line.rejected_qty = qty
+	line.rejected_reason = reason if qty else None
+	line.rejected_note = ((note or "").strip()[:140] or None) if qty else None
+	if qty and photo:
+		line.rejected_photo = _save_image(photo, doc, f"rejected-{line.idx}").file_url
+	elif not qty:
+		line.rejected_photo = None
+	doc.recompute_line(line)
+	doc.save(ignore_permissions=True)
+	return doc
+
+
+def accepted_qty(line) -> float:
+	"""What goes into good stock: paid for, and not rejected."""
+	return max(paid_qty(line) - flt(line.rejected_qty), 0.0)
+
+
+def split_rejected(batches, rejected_qty) -> list[dict]:
+	"""Take the rejected part out of the expiry dates, from the first one on: each row gets "qty" (accepted)
+	and "rejected_qty"."""
+	rows = [dict(b, rejected_qty=0.0) for b in batches]
+	left = flt(rejected_qty)
+	for row in rows:
+		take = min(flt(row["qty"]), left)
+		row["qty"] = flt(row["qty"]) - take
+		row["rejected_qty"] = take
+		left -= take
+	return rows
 
 
 def paid_qty(line) -> float:
@@ -380,9 +491,21 @@ def split_free(batches, free_qty) -> list[dict]:
 	return rows
 
 
+def is_serial_item(item_code) -> bool:
+	return bool(frappe.get_cached_value("Item", item_code, "has_serial_no"))
+
+
+def serial_refusal(item_code, item_name=None) -> str:
+	"""hasr does not take serial numbers yet (owner decision): say so before anything is counted, instead of the
+	Purchase Receipt failing in ERPNext later."""
+	return _("{0} has serial numbers. Receive it in ERPNext, not in hasr.").format(item_name or item_code)
+
+
 def set_line(session, po_item, received_qty, batches=None, free_qty=None):
 	doc = get_editable_session(session)
 	line = doc.get_line(po_item)
+	if is_serial_item(line.item_code) and parse_qty(received_qty):
+		frappe.throw(serial_refusal(line.item_code, line.item_name))
 	received_qty = parse_qty(received_qty)
 	if free_qty is not None:
 		free_qty = parse_qty(free_qty)
@@ -543,14 +666,18 @@ def push_scans(scans):
 		scan = frappe._dict(scan)
 		savepoint = "hasr_scan"
 		frappe.db.savepoint(savepoint)
+		# the database goes back to the savepoint on a failure; the sessions held here must go back with it
+		kept = {name: [(l.batches_json, l.manual_adjust_qty) for l in d.lines] for name, d in touched.items()}
 		try:
 			result = _apply_scan(scan, touched)
 		except (frappe.DuplicateEntryError, frappe.UniqueValidationError):
 			# a concurrent request logged the same client_uuid first
+			_restore(touched, kept)
 			frappe.db.rollback(save_point=savepoint)
 			frappe.clear_messages()
 			result = _duplicate_result(scan.client_uuid)
 		except frappe.ValidationError as e:
+			_restore(touched, kept)
 			frappe.db.rollback(save_point=savepoint)
 			frappe.clear_messages()
 			result = {"client_uuid": scan.client_uuid, "status": "rejected", "code": "invalid", "message": str(e)}
@@ -563,10 +690,23 @@ def push_scans(scans):
 	return {"results": results, "lines": lines}
 
 
+def _restore(touched, kept):
+	for name in list(touched):
+		if name not in kept:
+			touched.pop(name)  # loaded by the scan that failed: load it again next time
+			continue
+		for line, (batches_json, manual) in zip(touched[name].lines, kept[name], strict=False):
+			line.batches_json, line.manual_adjust_qty = batches_json, manual
+		for line in touched[name].lines:
+			touched[name].recompute_line(line)
+
+
 def _duplicate_result(client_uuid):
 	prev = frappe.db.get_value(
-		"Hasr Scan", {"client_uuid": client_uuid}, ["status", "message", "po_item", "item_code"], as_dict=True
+		"Hasr Scan", {"client_uuid": client_uuid}, ["status", "message", "po_item", "item_code", "user"], as_dict=True
 	) or {}
+	if prev and prev.get("user") != frappe.session.user:
+		prev = {}  # someone else's scan: tell nothing about it
 	return {
 		"client_uuid": client_uuid,
 		"status": "duplicate",
@@ -661,6 +801,10 @@ def _resolve_typed_item(scan):
 
 
 def apply_item_qty(doc, scan, uuid, resolved, qty):
+	if is_serial_item(resolved.item_code):
+		msg = serial_refusal(resolved.item_code, resolved.item_name)
+		_log_scan(doc, scan, uuid, "Rejected", msg, resolved, qty=qty)
+		return {"client_uuid": uuid, "status": "rejected", "code": "serial_item", "message": msg, "item_code": resolved.item_code}
 	line = _match_line(doc, resolved.item_code, scan.po_item)
 	if not line:
 		code, note = not_on_order_reason(doc, resolved.item_code)
@@ -715,8 +859,10 @@ def apply_item_qty(doc, scan, uuid, resolved, qty):
 			)
 			_log_scan(doc, scan, uuid, "Rejected", msg, resolved, qty=qty, qty_stock=qty_stock)
 			return {"client_uuid": uuid, "status": "rejected", "code": "expired", "message": msg, "item_code": resolved.item_code}
-		add_to_batch(line, resolved.expiry_date, qty_stock)
+	# the scan is logged first: a duplicate scan id fails there, before anything changes on the line
 	_log_scan(doc, scan, uuid, "Applied", None, resolved, po_item=line.po_item, qty=qty, qty_stock=qty_stock)
+	if resolved.get("expiry_date") and erp.get_batch_settings(resolved.item_code).has_batch_no:
+		add_to_batch(line, resolved.expiry_date, qty_stock)
 	doc.recompute_line(line)
 	return {
 		"client_uuid": uuid,
@@ -729,9 +875,28 @@ def apply_item_qty(doc, scan, uuid, resolved, qty):
 		"conversion_factor": cf,
 		"qty_stock_uom": qty_stock,
 		"received_qty": flt(line.received_qty),
-		"over_allowance_state": line.over_allowance_state,
+		"over_allowance_state": None if is_blind_to(doc) else line.over_allowance_state,
 		"message": _("Added {0} {1} of {2}").format(f"{qty:g}", _(resolved.uom), resolved.item_name),
 	}
+
+
+def trim_batches(line, before: float) -> None:
+	"""A line lost quantity by a decision (cap, wrong item): take it off its expiry dates too, the nearest
+	expiry first, so the warehouse keeps the longest shelf life. Dates that did not cover the line are left
+	for the worker to fix."""
+	batches = get_batches(line)
+	total = sum(flt(b["qty"]) for b in batches)
+	if not batches or abs(total - before) > EPSILON:
+		return
+	excess = total - flt(line.received_qty)
+	for b in sorted(batches, key=lambda b: b["expiry_date"]):
+		if excess <= EPSILON:
+			break
+		take = min(flt(b["qty"]), excess)
+		b["qty"] = flt(b["qty"]) - take
+		excess -= take
+	kept = [b for b in batches if flt(b["qty"]) > EPSILON]
+	line.batches_json = frappe.as_json(sorted(kept, key=lambda b: b["expiry_date"])) if kept else None
 
 
 def add_to_batch(line, expiry_date, qty):
@@ -766,6 +931,8 @@ def identify(session, code):
 		return {"status": "unknown", "barcode": code, "message": _("Barcode {0} is not linked to any item.").format(code)}
 	if resolved.disabled:
 		return {"status": "disabled", "message": _("Item {0} is disabled.").format(resolved.item_code)}
+	if is_serial_item(resolved.item_code):
+		return {"status": "serial_item", "message": serial_refusal(resolved.item_code, resolved.item_name)}
 	line = _match_line(doc, resolved.item_code)
 	if line:
 		# a typed item code says nothing about the unit; a barcode does
@@ -921,9 +1088,11 @@ def report_unknown_barcode(session, barcode, qty=1, note=None, photo=None, clien
 	if barcodes.resolve(barcode):
 		frappe.throw(_("Barcode {0} is linked to an item now. Scan it again.").format(barcode))
 	if client_uuid:
-		existing = frappe.db.get_value("Hasr Unknown Barcode", {"client_uuid": client_uuid})
+		existing = frappe.db.get_value("Hasr Unknown Barcode", {"client_uuid": client_uuid}, ["name", "session", "reported_by"], as_dict=True)
 		if existing:
-			return frappe.get_doc("Hasr Unknown Barcode", existing)
+			if existing.session != doc.name or existing.reported_by != frappe.session.user:
+				frappe.throw(_("This report was already sent from another shipment."))
+			return frappe.get_doc("Hasr Unknown Barcode", existing.name)
 
 	unknown = frappe.get_doc(
 		{
@@ -1002,8 +1171,14 @@ def remove_invoice(session, file_name):
 
 
 def receipt_evidence(session):
-	"""Files that travel with the receipt: the supplier invoice and photos of reported item mismatches."""
+	"""Files that travel with the receipt: the supplier invoice, photos of reported item mismatches and of
+	rejected goods."""
 	files = list(get_invoices(session))
+	files += frappe.get_all(
+		"File",
+		filters={"attached_to_doctype": SESSION, "attached_to_name": session, "file_name": ["like", "rejected-%"]},
+		fields=["name", "file_name", "file_url", "is_private"],
+	)
 	for m in frappe.get_all(MISMATCH, filters={"session_doctype": SESSION, "session": session}, pluck="name"):
 		files += frappe.get_all(
 			"File",
@@ -1137,9 +1312,11 @@ def decide_mismatch(name, decision):
 	if decision == "Wrong":
 		line = doc.get_line(mismatch.po_item)
 		doc.recompute_line(line)
-		removed = min(flt(mismatch.qty), flt(line.received_qty))
+		before = flt(line.received_qty)
+		removed = min(flt(mismatch.qty), before)
 		line.manual_adjust_qty = flt(line.manual_adjust_qty) - removed
 		doc.recompute_line(line)
+		trim_batches(line, before)
 		doc.add_comment(
 			"Comment",
 			_("{0} {1} of {2} removed from the receipt: not the ordered item ({3}).").format(
@@ -1240,12 +1417,16 @@ def add_to_order(name, qty, rate=None, expiry_date=None):
 	doc = get_session_doc(unknown.session, for_update=True)
 	_require_pending(doc)
 	check_approver(doc)
-	qty = flt(qty)
+	# typed on the phone or in Desk: Arabic digits are read, "2,5" is refused rather than guessed
+	qty = parse_qty(qty)
 	if qty <= 0:
 		frappe.throw(_("Quantity must be greater than zero."))
-	rate = erp.suggested_purchase_rate(doc.purchase_order, unknown.item_code) if rate in (None, "") else flt(rate)
-	if rate < 0:
+	if rate in (None, ""):
+		rate = erp.suggested_purchase_rate(doc.purchase_order, unknown.item_code)
+	elif isinstance(rate, str) and rate.strip().startswith("-") or not isinstance(rate, str) and flt(rate) < 0:
 		frappe.throw(_("The rate cannot be negative."))
+	else:
+		rate = parse_qty(rate)
 	batches = None
 	if erp.get_batch_settings(unknown.item_code).has_batch_no:
 		if not expiry_date:
@@ -1281,6 +1462,9 @@ def add_to_order(name, qty, rate=None, expiry_date=None):
 	unknown.status = "Added to order"
 	unknown.po_item = po_item
 	unknown.save(ignore_permissions=True)
+	# the quantity and rate are the approver's own numbers: someone else approves this shipment
+	adders = set(filter(None, (doc.added_to_order_by or "").split("\n"))) | {frappe.session.user}
+	doc.db_set("added_to_order_by", "\n".join(sorted(adders)), update_modified=False)
 	return doc
 
 
@@ -1321,10 +1505,24 @@ def _apply_decision(doc, line, decision):
 	if decision == "Accept":
 		line.over_allowance_state = "Accepted"
 		return
+	before = flt(line.received_qty)
 	target = max(flt(line.pending_qty), 0.0)
 	line.manual_adjust_qty = target + flt(line.free_qty) - flt(line.scanned_qty)
 	line.over_allowance_state = "Capped"
 	doc.recompute_line(line)
+	trim_batches(line, before)
+
+
+def approve_block_reason(doc, user=None) -> str | None:
+	"""Why `user` may not approve this shipment: the decision rules, and nobody approves quantities they set
+	themselves by adding an item to the purchase order."""
+	user = user or frappe.session.user
+	reason = approval_block_reason(doc, user)
+	if reason:
+		return reason
+	if user in (doc.added_to_order_by or "").split("\n"):
+		return _("You added items to the purchase order on this shipment. Another approver has to approve it.")
+	return None
 
 
 def _require_pending(doc):
@@ -1332,10 +1530,12 @@ def _require_pending(doc):
 		frappe.throw(_("Session {0} is {1}, not waiting for approval.").format(doc.name, _(doc.status)))
 
 
-def approve(session, decisions=None, submit=False):
+def approve(session, decisions=None, submit=False, close_rest=False):
 	doc = get_session_doc(session, for_update=True)
 	_require_pending(doc)
-	check_approver(doc)
+	reason = approve_block_reason(doc)
+	if reason:
+		frappe.throw(reason, frappe.PermissionError)
 
 	if not frappe.has_permission("Purchase Receipt", "create"):
 		frappe.throw(_("You need permission to create Purchase Receipts."), frappe.PermissionError)
@@ -1361,6 +1561,9 @@ def approve(session, decisions=None, submit=False):
 	if missing_expiry:
 		frappe.throw(_("Enter the expiry date for: {0}").format(", ".join(missing_expiry)), title=_("Expiry date needed"))
 	check_whole_units(doc)
+	serial = [l.item_name or l.item_code for l in doc.lines if flt(l.received_qty) and is_serial_item(l.item_code)]
+	if serial:
+		frappe.throw(serial_refusal(", ".join(serial)))
 	if frappe.db.exists(MISMATCH, {"session_doctype": SESSION, "session": doc.name, "status": "Open"}):
 		frappe.throw(_("Decide on the reported item mismatches first."), title=_("Needs your decision"))
 
@@ -1369,19 +1572,28 @@ def approve(session, decisions=None, submit=False):
 		[
 			{
 				"po_item": l.po_item,
-				"qty": paid_qty(l),
+				"qty": accepted_qty(l),
+				"rejected_qty": flt(l.rejected_qty),
 				"free_qty": flt(l.free_qty),
-				"batches": split_free(get_batches(l), l.free_qty),
+				"batches": split_rejected(split_free(get_batches(l), l.free_qty), l.rejected_qty),
 			}
 			for l in doc.lines
 		],
 		supplier_delivery_note=doc.supplier_delivery_note,
+		default_rejected_warehouse=frappe.get_cached_doc("Hasr Settings").rejected_warehouse,
 		remarks=" ".join(
 			filter(
 				None,
 				[
 					_("Received with hasr, session {0}.").format(doc.name),
 					doc.supplier_invoice_no and _("Supplier invoice {0}.").format(doc.supplier_invoice_no),
+					*(
+						_("Rejected: {0} {1} of {2} ({3}).").format(
+							frappe.format(flt(l.rejected_qty)), _(l.stock_uom), l.item_name or l.item_code, _(l.rejected_reason)
+						)
+						for l in doc.lines
+						if flt(l.rejected_qty)
+					),
 				],
 			)
 		),
@@ -1389,11 +1601,31 @@ def approve(session, decisions=None, submit=False):
 	copy_invoices(doc.name, pr.doctype, pr.name)
 	doc.purchase_receipt = pr.name
 	doc.status = "Approved"
+	if cint(close_rest):
+		if doc.remaining_expected != "Supplier will not send":
+			frappe.throw(_("Close the rest of the order only when the supplier will not send it."))
+		doc.close_rest_of_order = 1  # done when the Purchase Receipt is submitted (an open order is needed until then)
 	doc.save(ignore_permissions=True)
 
 	if cint(submit):
 		erp.submit_purchase_receipt(pr.name)
 	return doc
+
+
+def close_rest_of_order(pr, method=None):
+	"""Purchase Receipt on_submit: the approver said the supplier will not send the rest of the order."""
+	name = frappe.db.get_value(SESSION, {"purchase_receipt": pr.name, "close_rest_of_order": 1}, "name")
+	if not name:
+		return
+	doc = frappe.get_doc(SESSION, name)
+	if erp.close_purchase_order(doc.purchase_order):
+		from hasr import activity
+
+		message = _("The supplier will not send the rest of purchase order {0}: it was closed when {1} was submitted.").format(
+			doc.purchase_order, pr.name
+		)
+		activity.log("Receiving", "close_rest_of_order", reference_doctype=SESSION, reference_name=name, message=message)
+		frappe.get_doc("Purchase Order", doc.purchase_order).add_comment("Comment", message)
 
 
 def send_back(session, note=None):
@@ -1428,6 +1660,8 @@ def match_problems(doc) -> list[str]:
 		if flt(l.free_qty):
 			# an offer is checked against the supplier's invoice before it is approved
 			problems.append(_("{0}: {1} free (supplier offer)").format(name, frappe.format(flt(l.free_qty))))
+		if flt(l.rejected_qty):
+			problems.append(_("{0}: {1} rejected").format(name, frappe.format(flt(l.rejected_qty))))
 		if needs_expiry(l):
 			problems.append(_("{0}: expiry date needed").format(name))
 		if whole_unit_issue(l):
@@ -1467,6 +1701,7 @@ def todays_shipments():
 				"received_by": doc.received_by,
 				"received_by_name": frappe.utils.get_fullname(doc.received_by),
 				"finished_at": doc.finished_at,
+				"waiting_minutes": waiting_minutes(doc.finished_at),
 				"shipment_no": doc.shipment_no,
 				"lines": len(doc.lines),
 				"supplier_invoice_no": doc.supplier_invoice_no,
@@ -1474,7 +1709,7 @@ def todays_shipments():
 				"purchase_receipt": doc.purchase_receipt,
 				"matches": doc.status == "Pending Approval" and not problems,
 				"problems": problems,
-				"approval_block_reason": approval_block_reason(doc) if doc.status == "Pending Approval" else None,
+				"approval_block_reason": approve_block_reason(doc) if doc.status == "Pending Approval" else None,
 			}
 		)
 	return out
@@ -1494,6 +1729,14 @@ def quick_approve(session):
 	return approve(session, submit=submit)
 
 
+def waiting_minutes(finished_at) -> int | None:
+	"""Minutes since a shipment was sent for review, on the server's clock: the phone may be in another time zone
+	than the site, so it must not compare the site's local times with its own."""
+	if not finished_at:
+		return None
+	return max(0, int(frappe.utils.time_diff_in_seconds(frappe.utils.now_datetime(), finished_at) // 60))
+
+
 def get_review(session):
 	doc = get_session_doc(session)
 	payload = session_payload(doc)
@@ -1504,6 +1747,12 @@ def get_review(session):
 		as_dict=True,
 	)
 	payload["scan_counts"] = {s.status: s.n for s in scans}
+	payload["waiting_minutes"] = waiting_minutes(doc.finished_at)
+	if payload["blind"]:
+		# the problems name ordered quantities; the supervisor's review has them
+		payload["allowance"], payload["match_problems"] = {}, []
+		return payload
 	payload["allowance"] = {l.po_item: erp.get_over_receipt_allowance(l.item_code) for l in doc.lines}
 	payload["match_problems"] = match_problems(doc)
+	payload["received_by_name"] = frappe.utils.get_fullname(doc.received_by)
 	return payload
