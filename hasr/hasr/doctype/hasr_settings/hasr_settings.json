@@ -32,7 +32,13 @@
   "column_break_freq",
   "frequency_a_days",
   "frequency_b_days",
-  "frequency_c_days"
+  "frequency_c_days",
+  "reports_section",
+  "weekly_scorecard",
+  "scorecard_recipients",
+  "column_break_rep",
+  "scorecard_company",
+  "scorecard_warehouse"
  ],
  "fields": [
   {
@@ -208,12 +214,52 @@
    "fieldname": "frequency_c_days",
    "fieldtype": "Int",
    "label": "Count Class C Every (Days)"
+  },
+  {
+   "fieldname": "reports_section",
+   "fieldtype": "Section Break",
+   "label": "Weekly Supplier Scorecard",
+   "description": "Every Monday morning, the supplier scorecard of the last 7 days goes by email, with the same figures as the Hasr Dashboard."
+  },
+  {
+   "default": "0",
+   "fieldname": "weekly_scorecard",
+   "fieldtype": "Check",
+   "label": "Send the Weekly Scorecard"
+  },
+  {
+   "depends_on": "weekly_scorecard",
+   "fieldname": "scorecard_recipients",
+   "fieldtype": "Small Text",
+   "label": "Send It To",
+   "description": "Email addresses, one per line.",
+   "mandatory_depends_on": "weekly_scorecard"
+  },
+  {
+   "fieldname": "column_break_rep",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "weekly_scorecard",
+   "fieldname": "scorecard_company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "description": "Leave empty for every company."
+  },
+  {
+   "depends_on": "weekly_scorecard",
+   "fieldname": "scorecard_warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "description": "Leave empty for every warehouse."
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 18:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Settings",
