@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Item locations and missing items
+- **Hasr Item Location**: one shelf, rack or bin per item and warehouse (`A-03-2`). The phone shows it when
+  receiving, counting and on the item's details; counts list their items in shelf order.
+- A count can cover a **location**: every item whose shelf starts with what is typed (`A-03`).
+- **Item missing from its shelf** on the phone: one report per item and warehouse, reporting again adds to it.
+  The supervisor starts a **quick count** of that one item or dismisses the report; approving the count resolves
+  the open reports with what it found. Open reports also count as problem items.
+
+### Weekly supplier scorecard
+- Hasr Settings → **Send the Weekly Scorecard**: the scorecard for the last 7 days by email every week, to a list
+  of addresses, for all or one company and warehouse. **Send it now** sends it at once; sends are in the
+  activity log.
+
+### Upgrade from 1.0
+- CI installs 1.0.0 with data, migrates to this version and checks the data and the new doctypes.
+
+### Demo data
+- `hasr.demo.setup` also fills the dashboard: approved shipments of every kind, an approved count of shelf C-03
+  with a recount, shelf locations and a missing item report.
+
 ### Dashboard
 - **Hasr Dashboard** (`/app/hasr-dashboard`) is a Frappe workspace like ERPNext's own dashboards: 10 Number Cards
   and 11 Dashboard Charts for receiving (shipments, waiting now, hours to approve, exact lines, sent back; shipment
@@ -51,6 +71,10 @@
   decision, send back with a note and approve, through the same API as Desk. Nothing is queued offline.
 
 ### Fixes
+- An accepted over-receipt that would be submitted explains that ERPNext lets only the role in Stock Settings →
+  *Role Allowed to Over Deliver/Receive* submit it, instead of failing in ERPNext.
+- Percentages on the dashboard cards show one decimal.
+- Shelf location and item code on a count line are no longer run together.
 - Capping an over-received line takes the excess off its nearest expiry date first, so approval is no longer
   blocked by expiry dates that add up to more than is received.
 - "2,5" is refused instead of being read as 25; Arabic-Indic digits are accepted.

@@ -48,12 +48,15 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - **Blind receiving** (optional, per supplier too): the worker counts what arrived without seeing the order.
 - **Sent back** shipments show in red with the supervisor's note; the screen stays on while receiving or counting.
 - **Supplier invoice:** the invoice number (required, a setting) and photos or a PDF of the invoice.
+- **Shelf locations** on every line, and **Item missing from its shelf**: the worker reports it, the supervisor
+  starts a quick count of that one item.
 - **Works offline.** The app opens without a connection; scans and quantities wait on the phone and are sent in
   order when it is back. Each scan carries an ID, so a retry never counts twice.
 
 **Stock counts**
-- **Full or cycle counts** of a warehouse, an item group, a brand, chosen items, items due by **ABC class**, or
-  problem items, split into **zones** with one counter each.
+- **Full or cycle counts** of a warehouse, an item group, a brand, chosen items, items due by **ABC class**,
+  problem items or a **shelf location** (every item on A-03), split into **zones** with one counter each. Items
+  are listed in shelf order.
 - **Blind**: the phone never shows the system quantity, nor does Desk to a supervisor who counts. Batch items are
   counted per batch.
 - Differences outside tolerance are **recounted by someone else**; the supervisor **test-counts** a sample, and a
@@ -81,7 +84,7 @@ The full guide, with screenshots: **[docs/FEATURES.md](docs/FEATURES.md)**
 - **Review on the phone:** supervisors review, decide, send back and approve from the phone too, with the same
   rules as Desk.
 - **Dashboard:** a supplier scorecard and receiving, counting and operations figures for managers, filtered by
-  period, warehouse, supplier and company.
+  period, warehouse, supplier and company. The scorecard can go out **by email every week**.
 - **Locked down:** records change only through hasr's checks, never by editing them directly; uploads are checked.
 - **Separation of duties:** approver roles are a setting, nobody approves what they received, and every line is
   checked against the user's warehouses.
@@ -126,6 +129,10 @@ On a test site (it adds invented items, orders and stock):
 ```bash
 bench --site your-test-site.local execute hasr.demo.setup
 ```
+
+It also fills the dashboard: eight approved shipments over the last days (exact, short, over, with rejected and
+free goods, one sent back first), an approved count of shelf C-03 with a recount and reasons, shelf locations and
+an open missing item report. It prints the demo users; set their passwords in Desk.
 
 ### Frappe Cloud
 

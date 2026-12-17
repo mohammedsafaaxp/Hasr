@@ -163,8 +163,9 @@ is recounted by someone else, and every posted difference has a reason.
 Open **Hasr Count Session → New**:
 - **Warehouse** and **Count Type**: *Full* (everything in scope at one moment) or *Cycle* (a small batch while
   work goes on).
-- **Scope**: the whole warehouse, an item group, a brand, chosen items, the items *due by ABC class*, or
-  *problem items* (a difference in the last 180 days, or a negative balance).
+- **Scope**: the whole warehouse, an item group, a brand, chosen items, the items *due by ABC class*,
+  *problem items* (a difference in the last 180 days, a negative balance, or an open missing item report), or a
+  **location**: every item whose shelf starts with what you type (`A-03` takes A-03-1, A-03-2…).
 - **How counters enter counts**: *Scan* each item, or pick from a *List*.
 - **Zones**: an aisle, a shelf or a cold room, with one counter each.
 - **Freeze stock** (optional): sales, receipts and transfers of these items in this warehouse are refused until the
@@ -206,6 +207,35 @@ who counted them, also when someone else uses the phone in between.
   by default). The class sets the tolerance and how often an item is due for a count (*ABC Due* scope).
 - **Hasr Inventory Accuracy** (report): the share of counted lines within tolerance per warehouse, ABC class or
   month, with the value of gains and losses.
+
+## Item locations
+
+Each item can have one **location** per warehouse: the shelf, rack or bin as the warehouse labels it (`A-03-2`).
+Add them in Desk under **Hasr Item Location** (one row per item and warehouse, or import a sheet with Data
+Import). They are written in capitals without spaces around the dashes, so `a - 03 -2` is saved as `A-03-2`.
+
+- The phone shows the location on every line when receiving, so the worker knows where the goods go, and on the
+  item's details.
+- A count lists its items in **shelf order**, so the counter walks the aisle once, and shows each item's shelf.
+- A count can cover **part of the warehouse** by location (see *Scope* above).
+
+<img src="screenshots/en-count-location.png" width="230" alt="A count of aisle C in shelf order">
+
+## Missing items
+
+When a worker cannot find an item on its shelf, they say so from the phone (**Home → Item missing from its
+shelf**): choose the warehouse, scan the item or type its code, add a note if they want. One report is kept per
+item and warehouse: reporting it again while it is open adds to the same report (*reported 2 times*).
+
+The supervisor sees the reports in Desk (**Hasr Missing Report**) and either:
+- **Quick count**: a count of that one item, started at once and given to the counter they choose. When it is
+  approved, every open report of that item in that warehouse is resolved with what the count found.
+- **Dismiss**, with a reason.
+
+Open reports also put the item into a *problem items* count. The worker sees what they reported and where it
+stands.
+
+<img src="screenshots/en-missing.png" width="230" alt="Reporting a missing item"> <img src="screenshots/ar-missing.png" width="230" alt="The same in Arabic">
 
 ## Returns to suppliers
 
@@ -370,6 +400,21 @@ in the Inventory Accuracy report.
 | Start to approval | Average time from starting to receive to the approval, for approved shipments. |
 | Score | Mean of fill rate, on-time rate and 100 − rejected %, less 5 points per problem report (over-receipt, mismatch, unknown or unexpected item) per shipment; 0–100. |
 
+<img src="screenshots/desk-dashboard-receiving.png" width="760" alt="Receiving on the dashboard">
+
+<img src="screenshots/desk-dashboard-counting.png" width="760" alt="Stock counts on the dashboard">
+
+<img src="screenshots/desk-dashboard-scorecard.png" width="760" alt="Hasr Supplier Scorecard">
+
+<img src="screenshots/ar-desk-dashboard.png" width="760" alt="The dashboard in Arabic">
+
+### Weekly scorecard by email
+Turn on **Hasr Settings → Send the Weekly Scorecard** and list who gets it (one address per line), optionally
+for one company or warehouse. Every week the scorecard for the 7 days that ended yesterday goes out: the
+receiving totals, then one row per supplier, worst score first. **Send it now** sends it at once. Each send is
+recorded in the activity log, and a send that fails is recorded as failed. The site needs an outgoing email
+account.
+
 **Shortcuts:** Today's Shipments, and Refused and Failed Calls (the activity log filtered to refused and failed
 calls, with their number).
 
@@ -446,6 +491,8 @@ a System Manager. Records older than a year are deleted by ERPNext's daily clean
 | Class A / B share (%) | Cut-offs of the usage value for classes A and B. Default 80 / 95. |
 | Tolerance A / B / C (%) | How far a count may differ from the system before it is recounted. |
 | Count Class A / B / C Every (Days) | When an item is due for a count again. Default 30 / 90 / 180. |
+| Send the Weekly Scorecard | Emails the supplier scorecard every week to the addresses in *Send It To*. |
+| Company / Warehouse (scorecard) | Limit the weekly email to one company or warehouse. Empty: all. |
 
 ## Languages
 
