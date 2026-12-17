@@ -177,7 +177,7 @@ class TestDashboard(HasrTestCase, FrappeTestCase):
 		frappe.set_user(fx.SUPERVISOR)
 		f = {"supplier": self.supplier}
 		self.assertEqual(w.card_shipments(f)["value"], 2)
-		self.assertEqual(w.card_exact_lines_pct(f), {"value": 33.3, "fieldtype": "Percent"})
+		self.assertEqual(w.card_exact_lines_pct(f), {"value": 33.3, "fieldtype": "Percent", "precision": 1})
 		self.assertEqual(w.card_median_hours_to_approve(f)["value"], 3.0)
 		self.assertEqual(w.chart_line_outcomes(f)["datasets"][0]["values"], [1, 1, 1, 1, 0])
 		self.assertEqual(w.chart_approval_wait(f)["datasets"][0]["values"], [0, 1, 1, 0, 0])

@@ -59,7 +59,7 @@
           <span class="min-w-0 flex-1">
             <span class="block text-[17px] leading-snug" dir="auto">{{ i.item_name }}</span>
             <span class="block text-[14px] text-hasr-muted">
-              <span v-if="i.location" class="inline-flex items-center gap-1 font-medium text-hasr-secondary"><LucideMapPin class="size-4 shrink-0" /><span class="ltr-text">{{ i.location }}</span> · </span>
+              <span v-if="i.location" class="inline-flex items-center gap-1 font-medium text-hasr-secondary"><LucideMapPin class="size-4 shrink-0" /><span class="ltr-text">{{ i.location }}</span></span><span v-if="i.location"> · </span>
               <span class="ltr-text">{{ i.item_code }}</span>
             </span>
           </span>
