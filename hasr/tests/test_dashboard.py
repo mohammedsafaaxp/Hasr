@@ -236,6 +236,27 @@ class TestDashboard(HasrTestCase, FrappeTestCase):
 		self.assertRaises(frappe.ValidationError, dashboard.get_dashboard, from_date=nowdate(), to_date=add_days(nowdate(), -1))
 		self.assertRaises(frappe.ValidationError, dashboard.get_dashboard, from_date=add_days(nowdate(), -400))
 
+	def test_edge_cases(self):
+		# one day only, today: both shipments are in it
+		today = self.board(from_date=nowdate(), to_date=nowdate())
+		self.assertEqual(today["receiving"]["shipments"], 2)
+		self.assertEqual(today["series"]["labels"], [str(nowdate())])
+		# warehouse and supplier together: the second warehouse's one shipment of this supplier
+		both = self.board(warehouse=fx.warehouse("Hasr Second"), supplier=self.supplier)
+		self.assertEqual([r["supplier"] for r in both["suppliers"]], [self.supplier])
+		self.assertEqual(both["suppliers"][0]["shipments"], 1)
+		# a warehouse this supplier never delivered to: nothing, and no division by zero anywhere
+		none = self.board(warehouse=fx.warehouse("Hasr Rejected"))
+		self.assertEqual((none["suppliers"], none["receiving"]["shipments"]), ([], 0))
+		for key in ("exact_lines_pct", "sent_back_pct", "median_hours_to_approve"):
+			self.assertIsNone(none["receiving"][key], key)
+		# the longest period allowed is accepted, one day more is not
+		frappe.set_user(fx.SUPERVISOR)
+		dashboard.get_receiving_kpis(from_date=add_days(nowdate(), -(dashboard.MAX_DAYS - 1)), to_date=nowdate())
+		self.assertRaises(
+			frappe.ValidationError, dashboard.get_receiving_kpis, from_date=add_days(nowdate(), -dashboard.MAX_DAYS), to_date=nowdate()
+		)
+
 	def test_counters_are_refused(self):
 		for fn in (
 			dashboard.get_dashboard,
