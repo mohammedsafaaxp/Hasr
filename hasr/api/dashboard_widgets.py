@@ -24,6 +24,8 @@ def _card(value, fieldtype="Int", **extra):
 	"""A Number Card result; a figure with nothing to compute yet shows a dash."""
 	if value is None:
 		return "—"
+	if fieldtype in ("Float", "Percent"):
+		extra.setdefault("precision", 1)  # the figures are rounded to one decimal; Desk would show three
 	return {"value": value, "fieldtype": fieldtype, **extra}
 
 

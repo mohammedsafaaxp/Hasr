@@ -8,9 +8,10 @@ from frappe import _
 from frappe.utils import cint, flt, now_datetime, strip_html_tags
 
 from hasr import barcodes
-from hasr.api import MAX_QTY, parse_qty
 from hasr import erpnext_adapter as erp
+from hasr.api import MAX_QTY, parse_qty
 from hasr.hasr.doctype.hasr_receiving_session.hasr_receiving_session import EDITABLE_STATUSES, EPSILON
+from hasr.locations import locations_by_warehouse
 from hasr.permissions import (
 	approval_block_reason,
 	check_approver,
@@ -308,6 +309,7 @@ def session_payload(doc):
 		item_barcodes.setdefault(b.parent, []).append({"barcode": b.barcode, "uom": b.uom})
 
 	mismatch_lines = open_mismatch_lines(doc.name)
+	shelves = locations_by_warehouse((l.item_code, l.warehouse or doc.warehouse) for l in doc.lines)
 	lines = []
 	for l in doc.lines:
 		item = items.get(l.item_code) or frappe._dict()
@@ -321,6 +323,7 @@ def session_payload(doc):
 				"image": item.image,
 				"description": short_description(item.description, l.item_name),
 				"brand": item.brand,
+				"location": shelves.get((l.item_code, l.warehouse or doc.warehouse)),
 				"has_batch_no": item.has_batch_no,
 				"has_expiry_date": item.has_expiry_date,
 				"shelf_life_in_days": item.shelf_life_in_days,
@@ -1551,6 +1554,15 @@ def approve(session, decisions=None, submit=False, close_rest=False):
 	if undecided:
 		frappe.throw(
 			_("Decide on the over-receipt first: {0}").format(", ".join(undecided)), title=_("Needs your decision")
+		)
+	if cint(submit) and any(l.over_allowance_state == "Accepted" for l in doc.lines) and not erp.can_receive_over_allowance():
+		frappe.throw(
+			_(
+				"ERPNext submits a receipt above the over-receipt allowance only for the role in Stock Settings "
+				"(Role Allowed to Over Deliver/Receive). Approve it without submitting, and someone with that role "
+				"submits the Purchase Receipt in Desk."
+			),
+			title=_("Over the allowance"),
 		)
 	if frappe.db.exists("Hasr Unknown Barcode", {"session_doctype": SESSION, "session": doc.name, "status": "Open"}):
 		frappe.throw(

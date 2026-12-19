@@ -62,7 +62,7 @@ has_permission = {"Hasr Transfer": "hasr.transfers.has_permission"}
 
 scheduler_events = {
 	"hourly": ["hasr.stock_freeze.release_expired_freezes"],
-	"weekly": ["hasr.abc.recompute_abc_classes"],
+	"weekly": ["hasr.abc.recompute_abc_classes", "hasr.scorecard_email.send_weekly"],
 }
 
 # the activity log keeps a year by default; change it in Log Settings

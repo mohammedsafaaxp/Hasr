@@ -12,8 +12,8 @@ from hasr.erpnext_adapter.items import (
 	uom_must_be_whole,
 )
 from hasr.erpnext_adapter.purchase_order import (
-	close_purchase_order,
 	add_item_to_purchase_order,
+	close_purchase_order,
 	get_open_purchase_orders,
 	get_po_lines_with_remaining,
 	get_purchase_order,
@@ -38,6 +38,12 @@ from hasr.erpnext_adapter.purchase_return import (
 	stock_balance,
 	supplier_receipt_balances,
 )
+from hasr.erpnext_adapter.stock import (
+	can_receive_over_allowance,
+	get_over_receipt_allowance,
+	get_over_receipt_limit,
+	get_warehouses,
+)
 from hasr.erpnext_adapter.stock_transfer import (
 	create_transfer_entry,
 	is_transit,
@@ -48,7 +54,6 @@ from hasr.erpnext_adapter.stock_transfer import (
 	transfer_material_request,
 	transit_warehouse,
 )
-from hasr.erpnext_adapter.stock import get_over_receipt_allowance, get_over_receipt_limit, get_warehouses
 from hasr.erpnext_adapter.version import erpnext_major, erpnext_version, uses_serial_batch_bundle
 
 __all__ = [
@@ -80,6 +85,7 @@ __all__ = [
 	"get_conversion_factor",
 	"get_item_details",
 	"get_open_purchase_orders",
+	"can_receive_over_allowance",
 	"get_over_receipt_allowance",
 	"get_over_receipt_limit",
 	"get_po_lines_with_remaining",

@@ -24,9 +24,11 @@
   "scope_type",
   "item_group",
   "brand",
+  "location_prefix",
   "scope_items",
   "column_break_3",
   "note",
+  "missing_report",
   "zones_section",
   "zones",
   "review_section",
@@ -162,10 +164,10 @@
    "fieldname": "scope_type",
    "fieldtype": "Select",
    "label": "Scope",
-   "options": "Warehouse\nItem Group\nBrand\nItems\nABC Due\nProblem Items",
+   "options": "Warehouse\nItem Group\nBrand\nItems\nABC Due\nProblem Items\nLocation",
    "default": "Warehouse",
    "reqd": 1,
-   "description": "Warehouse: every item with stock there. ABC Due: items whose next count is due by their ABC class. Problem Items: items with a variance in the last 180 days or a negative balance."
+   "description": "Warehouse: every item with stock there. ABC Due: items whose next count is due by their ABC class. Problem Items: items with a variance in the last 180 days or a negative balance. Location: every item whose shelf location starts with what you type (A-03 counts A-03-1, A-03-2 …)."
   },
   {
    "fieldname": "item_group",
@@ -184,6 +186,14 @@
    "mandatory_depends_on": "eval:doc.scope_type=='Brand'"
   },
   {
+   "fieldname": "location_prefix",
+   "fieldtype": "Data",
+   "label": "Location Starts With",
+   "depends_on": "eval:doc.scope_type=='Location'",
+   "mandatory_depends_on": "eval:doc.scope_type=='Location'",
+   "description": "From Hasr Item Location, such as A-03."
+  },
+  {
    "fieldname": "scope_items",
    "fieldtype": "Table MultiSelect",
    "label": "Items",
@@ -199,6 +209,13 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Note for the Counters"
+  },
+  {
+   "fieldname": "missing_report",
+   "fieldtype": "Link",
+   "label": "Missing Item Report",
+   "options": "Hasr Missing Report",
+   "read_only": 1
   },
   {
    "fieldname": "zones_section",
@@ -253,7 +270,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-10 12:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Hasr",
  "name": "Hasr Count Session",

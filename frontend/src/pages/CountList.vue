@@ -1,5 +1,16 @@
 <template>
   <main class="flex-1 pt-4">
+    <div class="px-4 pb-4">
+      <button
+        type="button"
+        class="flex h-12 w-full items-center gap-2 rounded-hasr border border-hasr-line px-3 text-[15px] active:bg-hasr-surface2"
+        @click="router.push({ name: 'MissingReport', query: warehouse ? { warehouse } : {} })"
+      >
+        <LucideSearchX class="size-5 shrink-0 text-hasr-secondary" />
+        <span class="flex-1 text-start">{{ __('Item missing from its shelf?') }}</span>
+        <LucideChevronRight class="size-5 shrink-0 text-hasr-muted rtl:-scale-x-100" />
+      </button>
+    </div>
     <div class="flex items-center justify-between border-b border-hasr-line px-4 pb-3 text-[15px] text-hasr-secondary">
       <span>{{ __('Your stock counts') }}</span>
       <span class="tabular">{{ counts.length }}</span>
@@ -43,6 +54,7 @@ import { errorMessage } from '../api'
 import { cachedApi } from '../offline'
 import { __ } from '../i18n'
 
+defineProps({ warehouse: { type: String, default: '' } })
 const emit = defineEmits(['loaded'])
 const router = useRouter()
 const counts = ref([])

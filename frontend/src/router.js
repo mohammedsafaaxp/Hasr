@@ -17,6 +17,7 @@ const routes = [
   { path: '/review/:session', name: 'Review', component: () => import('./pages/Review.vue'), props: true },
   { path: '/return/:session', name: 'Return', component: () => import('./pages/Return.vue'), props: true },
   { path: '/transfer/:session', name: 'Transfer', component: () => import('./pages/Transfer.vue'), props: true },
+  { path: '/missing', name: 'MissingReport', component: () => import('./pages/MissingReport.vue') },
   { path: '/items/:itemCode', name: 'ItemDetails', component: () => import('./pages/ItemDetails.vue'), props: true },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
