@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-19
+
+Shelf locations, missing item reports, the weekly scorecard email and the Hasr Dashboard. Works on ERPNext v15
+and v16; a 1.0.0 site upgrades with `bench migrate`.
 
 ### Item locations and missing items
 - **Hasr Item Location**: one shelf, rack or bin per item and warehouse (`A-03-2`). The phone shows it when
