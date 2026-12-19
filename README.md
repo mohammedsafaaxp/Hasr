@@ -122,6 +122,18 @@ On a production bench, restart afterwards:
 bench restart
 ```
 
+### Staging and production
+
+Each version is first published as a pre-release for a test site, then as a normal release for production.
+
+- **Staging:** the `staging` branch, or the newest pre-release such as `v1.1.0-rc.1`.
+- **Production:** the newest release such as `v1.1.0`, or `main`.
+
+```bash
+bench get-app https://github.com/mohammedsafaaxp/Hasr --branch staging   # test site
+bench get-app https://github.com/mohammedsafaaxp/Hasr --branch v1.1.0    # production
+```
+
 ### Try it with demo data
 
 On a test site (it adds invented items, orders and stock):

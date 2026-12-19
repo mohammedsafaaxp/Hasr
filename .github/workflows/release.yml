@@ -1,6 +1,7 @@
 name: Release
 
-# Pushing a tag such as v1.0.0 publishes a GitHub release with that version's notes from CHANGELOG.md.
+# Pushing a tag such as v1.1.0 publishes a production release with that version's notes from CHANGELOG.md.
+# A tag with a suffix, such as v1.1.0-rc.1, publishes a pre-release for staging with the notes of 1.1.0.
 on:
   push:
     tags: ["v*"]
@@ -16,9 +17,19 @@ jobs:
       - name: Notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"
-          awk -v v="$version" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-          test -s notes.md || { echo "No CHANGELOG.md section for $version"; exit 1; }
+          base="${version%%-*}"
+          if [ "$version" != "$base" ]; then
+            printf 'Staging build of %s for a test site. Use the %s release in production.\n\n' "$base" "v$base" > notes.md
+          fi
+          awk -v v="$base" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > section.md
+          test -s section.md || { echo "No CHANGELOG.md section for $base"; exit 1; }
+          cat section.md >> notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "hasr $GITHUB_REF_NAME" --notes-file notes.md
+        run: |
+          if [ "${GITHUB_REF_NAME#*-}" != "$GITHUB_REF_NAME" ]; then
+            gh release create "$GITHUB_REF_NAME" --title "hasr $GITHUB_REF_NAME (staging)" --notes-file notes.md --prerelease
+          else
+            gh release create "$GITHUB_REF_NAME" --title "hasr $GITHUB_REF_NAME" --notes-file notes.md --latest
+          fi
