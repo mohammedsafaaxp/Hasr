@@ -50,6 +50,17 @@
         {{ item.description }}
       </p>
 
+      <!-- where it sits, in the warehouses this person works in -->
+      <section v-if="item.locations && item.locations.length" class="space-y-2">
+        <h3 class="text-[13px] font-medium text-hasr-muted">{{ __('Where it is') }}</h3>
+        <ul class="divide-y divide-hasr-line rounded-tile border border-hasr-line">
+          <li v-for="loc in item.locations" :key="loc.warehouse" class="flex items-center justify-between gap-3 px-3 py-2.5">
+            <span class="min-w-0 truncate text-[15px]" dir="auto">{{ loc.warehouse_name }}</span>
+            <span class="flex shrink-0 items-center gap-1 text-[17px] font-medium"><LucideMapPin class="size-4 text-hasr-secondary" /><span class="ltr-text">{{ loc.location }}</span></span>
+          </li>
+        </ul>
+      </section>
+
       <!-- what the worker checks while receiving: which barcode counts what -->
       <section class="space-y-2">
         <h3 class="text-[13px] font-medium text-hasr-muted">{{ __('Barcodes and units') }}</h3>

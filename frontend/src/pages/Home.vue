@@ -76,7 +76,7 @@
       </ul>
     </main>
 
-    <CountList v-else-if="tab === 'count'" ref="countList" />
+    <CountList v-else-if="tab === 'count'" ref="countList" :warehouse="warehouse" />
     <ReturnList v-else-if="tab === 'return'" ref="returnList" :warehouses="warehouses" :warehouse="warehouse" />
     <TransferList v-else ref="transferList" :warehouses="warehouses" :warehouse="warehouse" />
 
