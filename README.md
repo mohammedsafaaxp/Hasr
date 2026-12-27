@@ -207,3 +207,5 @@ v16 working. Translations live in [`hasr/translations/ar.csv`](hasr/translations
 ## License
 
 [GNU General Public License v3](LICENSE). Test data and screenshots use invented names.
+
+Help: [SUPPORT.md](SUPPORT.md) · Privacy: [PRIVACY.md](PRIVACY.md) · Terms: [TERMS.md](TERMS.md)
