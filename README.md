@@ -26,7 +26,9 @@ purchase order and scan what arrives, or count their zone of a stock count. The 
 supervisor reviews them in Desk and approves. ERPNext stays the source of truth for items, barcodes, units, orders and stock, and hasr never changes
 ERPNext's code.
 
-> **Version 1.0:** receiving against purchase orders and stock counts, online and offline, in English and Arabic.
+> **Version 1.1:** receiving against purchase orders, stock counts, shelf locations, missing item reports, transfers
+> between warehouses, returns to suppliers, the Hasr Dashboard and a weekly supplier scorecard by email, online and
+> offline, in English and Arabic. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
