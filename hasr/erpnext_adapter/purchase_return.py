@@ -262,7 +262,10 @@ def create_debit_note(return_receipt: str, remarks: str | None = None):
 	shows as billed; rejected goods (never invoiced) and what an earlier debit note covers are left out. When one
 	invoice billed everything, the debit note is `return_against` it, which settles that invoice.
 	"""
-	from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
+	try:
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_invoice
+	except ImportError:  # ERPNext 16 and older
+		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
 
 	existing = frappe.db.sql(
 		"""select pi.name from `tabPurchase Invoice` pi join `tabPurchase Invoice Item` pii on pii.parent = pi.name

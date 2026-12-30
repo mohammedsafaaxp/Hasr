@@ -23,7 +23,10 @@ def create_draft_purchase_receipt(
 	one). `free_qty` (a supplier offer) becomes a free row at price 0, linked to a Pricing Rule.
 	Returns the inserted (docstatus 0) Purchase Receipt.
 	"""
-	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+	try:
+		from erpnext.buying.doctype.purchase_order.mapper import make_purchase_receipt
+	except ImportError:  # ERPNext 16 and older
+		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 
 	wanted = {
 		line["po_item"]: line

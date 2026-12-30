@@ -45,7 +45,10 @@ def _complete_setup():
 
 def invoice_receipt(purchase_receipt, submit=True):
 	"""Tests: the supplier's invoice for a submitted Purchase Receipt, as ERPNext's "Create → Purchase Invoice"."""
-	from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
+	try:
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_invoice
+	except ImportError:  # ERPNext 16 and older
+		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
 
 	pi = make_purchase_invoice(purchase_receipt)
 	pi.bill_no = frappe.generate_hash(length=8)
